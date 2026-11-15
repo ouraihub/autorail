@@ -4623,7 +4623,6 @@ dependencies = [
 [[package]]
 name = "lumakit-design"
 version = "0.1.0"
-source = "git+https://github.com/ouraihub/LumaKit.git?rev=6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68#6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68"
 dependencies = [
  "anyhow",
  "gpui-kit",
@@ -4636,7 +4635,6 @@ dependencies = [
 [[package]]
 name = "lumakit-gpui"
 version = "0.1.0"
-source = "git+https://github.com/ouraihub/LumaKit.git?rev=6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68#6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68"
 dependencies = [
  "gpui-kit",
  "lumakit-design",
@@ -4645,7 +4643,6 @@ dependencies = [
 [[package]]
 name = "lumakit-model-picker"
 version = "0.1.0"
-source = "git+https://github.com/ouraihub/LumaKit.git?rev=6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68#6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68"
 dependencies = [
  "gpui-kit",
 ]
@@ -4653,21 +4650,21 @@ dependencies = [
 [[package]]
 name = "lumakit-observability"
 version = "0.1.0"
-source = "git+https://github.com/ouraihub/LumaKit.git?rev=6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68#6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68"
 dependencies = [
  "lumakit-support",
  "serde",
  "serde_json",
  "sha2 0.10.9",
  "thiserror 2.0.21",
+ "time",
  "tracing",
+ "tracing-appender",
  "tracing-subscriber",
 ]
 
 [[package]]
 name = "lumakit-support"
 version = "0.1.0"
-source = "git+https://github.com/ouraihub/LumaKit.git?rev=6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68#6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68"
 dependencies = [
  "getrandom 0.3.4",
  "rusqlite",
@@ -4681,7 +4678,6 @@ dependencies = [
 [[package]]
 name = "lumakit-usage-status"
 version = "0.1.0"
-source = "git+https://github.com/ouraihub/LumaKit.git?rev=6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68#6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68"
 dependencies = [
  "gpui-kit",
 ]
@@ -8140,10 +8136,7 @@ dependencies = [
  "lumakit-observability",
  "tempfile",
  "thinkrail-core",
- "time",
  "tracing",
- "tracing-appender",
- "tracing-subscriber",
 ]
 
 [[package]]

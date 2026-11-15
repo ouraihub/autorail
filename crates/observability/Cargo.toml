@@ -9,10 +9,7 @@ publish.workspace = true
 lumakit-observability.workspace = true
 thinkrail-core.workspace = true
 anyhow.workspace = true
-time.workspace = true
 tracing.workspace = true
-tracing-appender.workspace = true
-tracing-subscriber.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

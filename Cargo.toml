@@ -85,3 +85,15 @@ print_stdout = "deny"
 print_stderr = "warn"
 todo = "deny"
 unimplemented = "deny"
+
+# TEMPORARY (T1.23 in-progress): point LumaKit at the local checkout to
+# verify the lumakit-observability DailyBuilder migration. Remove this
+# block and update the `rev =` pins above once the LumaKit commits
+# containing DailyLogHandle + DailyBuilder are pushed.
+[patch."https://github.com/ouraihub/LumaKit.git"]
+lumakit-observability = { path = "../LumaKit/crates/lumakit-observability" }
+lumakit-support = { path = "../LumaKit/crates/lumakit-support" }
+lumakit-model-picker = { path = "../LumaKit/crates/lumakit-model-picker" }
+lumakit-usage-status = { path = "../LumaKit/crates/lumakit-usage-status" }
+lumakit-gpui = { path = "../LumaKit/crates/lumakit-gpui" }
+lumakit-design = { path = "../LumaKit/crates/lumakit-design" }
