@@ -39,13 +39,13 @@ lumakit-model-picker = { git = "https://github.com/ouraihub/LumaKit.git", rev = 
 lumakit-usage-status = { git = "https://github.com/ouraihub/LumaKit.git", rev = "6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68" }
 lumakit-gpui = { git = "https://github.com/ouraihub/LumaKit.git", rev = "6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68", default-features = false }
 lumakit-design = { git = "https://github.com/ouraihub/LumaKit.git", rev = "6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68" }
+lumakit-pty = { git = "https://github.com/ouraihub/LumaKit.git", rev = "6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68" }
 anyhow = "=1.0.104"
 async-channel = "=2.5.0"
 base64 = "=0.23.1"
 fs2 = "=0.4.3"
 interprocess = "=2.4.7"
 parking_lot = "=0.13.0"
-portable-pty = "=0.9.0"
 pollster = "=1.0.1"
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = "=1.0.154"
@@ -87,9 +87,9 @@ todo = "deny"
 unimplemented = "deny"
 
 # TEMPORARY (T1.23 in-progress): point LumaKit at the local checkout to
-# verify the lumakit-observability DailyBuilder migration. Remove this
-# block and update the `rev =` pins above once the LumaKit commits
-# containing DailyLogHandle + DailyBuilder are pushed.
+# verify the lumakit-observability DailyBuilder and lumakit-pty migrations.
+# Remove this block and update every LumaKit `rev =` pin above to the same
+# pushed commit once the LumaKit work is pushed.
 [patch."https://github.com/ouraihub/LumaKit.git"]
 lumakit-observability = { path = "../LumaKit/crates/lumakit-observability" }
 lumakit-support = { path = "../LumaKit/crates/lumakit-support" }
@@ -97,3 +97,4 @@ lumakit-model-picker = { path = "../LumaKit/crates/lumakit-model-picker" }
 lumakit-usage-status = { path = "../LumaKit/crates/lumakit-usage-status" }
 lumakit-gpui = { path = "../LumaKit/crates/lumakit-gpui" }
 lumakit-design = { path = "../LumaKit/crates/lumakit-design" }
+lumakit-pty = { path = "../LumaKit/crates/lumakit-pty" }

@@ -1,32 +1,25 @@
+//! One live shell: the PTY, its threads and exit handling come from `lumakit-pty`; this layer
+//! keeps ThinkRail's replay history with contiguous byte offsets, the size it reports on attach,
+//! and the `TerminalEvent` publishing the panel consumes.
+
 use std::{
-    io::{self, Read, Write},
     path::Path,
-    sync::{
-        Arc,
-        atomic::{AtomicBool, Ordering},
-        mpsc::{self, SyncSender, TrySendError},
-    },
+    sync::{Arc, mpsc::Receiver},
     thread::{self, JoinHandle},
-    time::{Duration, Instant},
 };
 
+use lumakit_pty::{PtyRuntime, RuntimeError, RuntimeEvent, SpawnOptions, TermSize};
 use parking_lot::Mutex;
-use portable_pty::{ChildKiller, MasterPty, PtySize, native_pty_system};
 use thinkrail_core::{
     Attached, Error, ErrorKind, GridSize, Result, Shell, TerminalEvent, TerminalRuntimeId,
     TerminalSink, WorkspaceId,
 };
 use tracing::{info, warn};
 
-use crate::{decode::decode_utf8, shell};
+use crate::shell;
 
 const HISTORY_BYTES: usize = 131_072;
-const READ_BUFFER: usize = 8192;
 const MAX_INPUT: usize = 65_536;
-/// Chunks buffered between the reader and the sink; when full the reader stops reading the PTY.
-const QUEUE_CHUNKS: usize = 64;
-const POLL: Duration = Duration::from_millis(5);
-const EXIT_TIMEOUT: Duration = Duration::from_secs(5);
 
 #[derive(Debug, Default)]
 struct History {
@@ -53,26 +46,15 @@ impl History {
     }
 }
 
-struct Shared {
-    id: TerminalRuntimeId,
-    master: Mutex<Option<Box<dyn MasterPty + Send>>>,
-    history: Mutex<History>,
-    exit_code: Mutex<Option<u32>>,
-    exited: AtomicBool,
-    stopped: AtomicBool,
-}
-
-/// One live shell behind a PTY, with its waiter, reader and publisher threads.
+/// One live shell behind a PTY, with the publisher thread that forwards its output.
 pub(crate) struct Runtime {
     pub(crate) id: TerminalRuntimeId,
     pub(crate) workspace: WorkspaceId,
     pub(crate) tab_key: String,
-    shared: Arc<Shared>,
+    pty: PtyRuntime,
+    history: Arc<Mutex<History>>,
     size: Mutex<GridSize>,
-    writer: Mutex<Option<Box<dyn Write + Send>>>,
-    killer: Mutex<Box<dyn ChildKiller + Send + Sync>>,
-    waiter: Mutex<Option<JoinHandle<()>>>,
-    reader: Mutex<Option<JoinHandle<()>>>,
+    publisher: Mutex<Option<JoinHandle<()>>>,
 }
 
 pub(crate) struct SpawnRequest<'a> {
@@ -91,17 +73,11 @@ pub(crate) fn validate_size(size: GridSize) -> Result<()> {
     Ok(())
 }
 
-fn pty_size(size: GridSize) -> PtySize {
-    PtySize {
-        rows: size.rows,
+fn term_size(size: GridSize) -> TermSize {
+    TermSize {
         cols: size.cols,
-        pixel_width: 0,
-        pixel_height: 0,
+        rows: size.rows,
     }
-}
-
-fn pty_error(what: &str, _error: impl std::fmt::Display) -> Error {
-    Error::external(what)
 }
 
 /// The worktree as a shell expects it: Windows verbatim prefixes (`\\?\`) stripped, else shells
@@ -117,98 +93,69 @@ fn plain_path(path: &Path) -> std::path::PathBuf {
     }
 }
 
+fn closed() -> Error {
+    Error::new(ErrorKind::SessionClosed, "终端已退出，请重新连接")
+}
+
+/// Maps a `lumakit-pty` failure to the domain error; the message stays generic because the
+/// underlying text can carry paths.
+fn pty_error(what: &str, error: RuntimeError) -> Error {
+    match error {
+        RuntimeError::Closed => closed(),
+        RuntimeError::InvalidSize(_, _) => Error::invalid("终端尺寸须为 1..32767"),
+        RuntimeError::ExitTimeout(_) => Error::timeout("终端进程未在 5 秒内退出"),
+        _ => Error::external(what),
+    }
+}
+
 impl Runtime {
     pub(crate) fn spawn(request: SpawnRequest<'_>) -> Result<Self> {
         validate_size(request.size)?;
         let program = shell::program(request.shell)?;
-        let pair = native_pty_system()
-            .openpty(pty_size(request.size))
-            .map_err(|e| pty_error("无法创建终端", e))?;
-        let reader = pair
-            .master
-            .try_clone_reader()
-            .map_err(|e| pty_error("无法读取终端", e))?;
-        let writer = pair
-            .master
-            .take_writer()
-            .map_err(|e| pty_error("无法写入终端", e))?;
-        let mut command = shell::command(request.shell, program);
-        command.cwd(plain_path(request.cwd));
-        let mut child = pair
-            .slave
-            .spawn_command(command)
-            .map_err(|e| pty_error("无法启动终端 shell", e))?;
-        drop(pair.slave);
-        let killer = child.clone_killer();
+        let pty = PtyRuntime::spawn(SpawnOptions {
+            program: program.into(),
+            args: shell::args(request.shell),
+            cwd: plain_path(request.cwd),
+            size: term_size(request.size),
+            encoding: "utf-8".into(),
+            env: shell::env(),
+            ..SpawnOptions::default()
+        })
+        .map_err(|error| pty_error("无法启动终端 shell", error))?;
+        let events = pty
+            .take_events()
+            .ok_or_else(|| Error::external("无法读取终端"))?;
         let id = TerminalRuntimeId::generate();
-        let shared = Arc::new(Shared {
-            id: id.clone(),
-            master: Mutex::new(Some(pair.master)),
-            history: Mutex::new(History::default()),
-            exit_code: Mutex::new(None),
-            exited: AtomicBool::new(false),
-            stopped: AtomicBool::new(false),
-        });
-        let waiter = {
-            let shared = shared.clone();
+        let history = Arc::new(Mutex::new(History::default()));
+        let publisher = {
+            let id = id.clone();
+            let history = history.clone();
+            let sink = request.sink;
             let span = tracing::Span::current();
-            thread::spawn(move || {
-                let _guard = span.enter();
-                let status = child.wait();
-                let code = status
-                    .as_ref()
-                    .ok()
-                    .map(portable_pty::ExitStatus::exit_code);
-                *shared.exit_code.lock() = code;
-                shared.exited.store(true, Ordering::Release);
-                // Closing the master is what ends the reader on Windows ConPTY.
-                drop(shared.master.lock().take());
-                match status {
-                    Ok(_) => {
-                        info!(runtime = %shared.id, exit_code = ?code, "terminal.runtime.exited")
-                    }
-                    Err(_) => {
-                        warn!(runtime = %shared.id, code = "EXTERNAL", "terminal.runtime.wait_failed")
-                    }
-                }
-            })
-        };
-        let (tx, rx) = mpsc::sync_channel::<TerminalEvent>(QUEUE_CHUNKS);
-        let sink = request.sink;
-        // Detached: a sink that never returns must not be able to stall shutdown.
-        let span = tracing::Span::current();
-        thread::spawn(move || {
-            let _guard = span.enter();
-            for event in rx {
-                sink.publish(event);
-            }
-        });
-        let reader = {
-            let shared = shared.clone();
-            let span = tracing::Span::current();
-            thread::spawn(move || span.in_scope(|| read_loop(reader, &shared, &tx)))
+            thread::Builder::new()
+                .name("thinkrail-terminal-publisher".into())
+                .spawn(move || span.in_scope(|| publish(&events, &id, &history, sink.as_ref())))
+                .map_err(|_| Error::external("无法读取终端"))?
         };
         info!(runtime = %id, workspace = %request.workspace, shell = ?request.shell, "terminal.runtime.started");
         Ok(Self {
             id,
             workspace: request.workspace,
             tab_key: request.tab_key,
-            shared,
+            pty,
+            history,
             size: Mutex::new(request.size),
-            writer: Mutex::new(Some(writer)),
-            killer: Mutex::new(killer),
-            waiter: Mutex::new(Some(waiter)),
-            reader: Mutex::new(Some(reader)),
+            publisher: Mutex::new(Some(publisher)),
         })
     }
 
     pub(crate) fn is_exited(&self) -> bool {
-        self.shared.exited.load(Ordering::Acquire)
+        self.pty.is_exited()
     }
 
-    /// Replay and its end offset come from the same lock the reader assigns offsets under.
+    /// Replay and its end offset come from the same lock the publisher assigns offsets under.
     pub(crate) fn attached(&self, created: bool) -> Attached {
-        let history = self.shared.history.lock();
+        let history = self.history.lock();
         Attached {
             runtime: self.id.clone(),
             created,
@@ -223,15 +170,9 @@ impl Runtime {
         if data.len() > MAX_INPUT {
             return Err(Error::invalid("终端输入超过 64 KiB"));
         }
-        let mut writer = self.writer.lock();
-        let writer = writer
-            .as_mut()
-            .filter(|_| !self.is_exited())
-            .ok_or_else(closed)?;
-        writer
-            .write_all(data.as_bytes())
-            .and_then(|()| writer.flush())
-            .map_err(|e| pty_error("终端写入失败", e))
+        self.pty
+            .write(data.as_bytes())
+            .map_err(|error| pty_error("终端写入失败", error))
     }
 
     pub(crate) fn resize(&self, size: GridSize) -> Result<()> {
@@ -240,41 +181,28 @@ impl Runtime {
         if *current == size {
             return Ok(());
         }
-        let master = self.shared.master.lock();
-        master
-            .as_ref()
-            .ok_or_else(closed)?
-            .resize(pty_size(size))
-            .map_err(|e| pty_error("终端调整尺寸失败", e))?;
+        self.pty
+            .resize(term_size(size))
+            .map_err(|error| pty_error("终端调整尺寸失败", error))?;
         *current = size;
         Ok(())
     }
 
-    /// Ends the shell and joins its threads. Success means the process was observed to exit:
-    /// portable-pty 0.9.0's Windows `kill` reports success as an error, so its result is not proof.
+    /// Ends the shell and joins the PTY threads. Success means the process was observed to exit.
+    /// The publisher is detached when the sink is blocked: a stalled sink must not stall
+    /// shutdown, and it stops once the PTY's queue is dropped.
     pub(crate) fn shutdown(&self) -> Result<()> {
-        self.shared.stopped.store(true, Ordering::Release);
-        let kill_error = if self.is_exited() {
-            None
-        } else {
-            self.killer.lock().kill().err()
-        };
-        self.writer.lock().take();
-        let deadline = Instant::now() + EXIT_TIMEOUT;
-        while !self.is_exited() && Instant::now() < deadline {
-            thread::sleep(POLL);
-        }
-        if !self.is_exited() {
-            return Err(match kill_error {
-                Some(error) => pty_error("无法结束终端进程", error),
-                None => Error::timeout("终端进程未在 5 秒内退出"),
-            });
-        }
-        join(&self.waiter);
-        drop(self.shared.master.lock().take());
-        join(&self.reader);
-        if self.shared.exit_code.lock().is_none() {
+        self.pty
+            .shutdown()
+            .map_err(|error| pty_error("无法结束终端进程", error))?;
+        if self.pty.exit_code().is_none() {
             return Err(Error::external("无法确认终端进程退出状态"));
+        }
+        if let Some(handle) = self.publisher.lock().take()
+            && handle.is_finished()
+            && let Err(payload) = handle.join()
+        {
+            std::panic::resume_unwind(payload);
         }
         Ok(())
     }
@@ -288,94 +216,37 @@ impl Drop for Runtime {
     }
 }
 
-fn closed() -> Error {
-    Error::new(ErrorKind::SessionClosed, "终端已退出，请重新连接")
-}
-
-fn join(handle: &Mutex<Option<JoinHandle<()>>>) {
-    if let Some(handle) = handle.lock().take()
-        && let Err(payload) = handle.join()
-    {
-        std::panic::resume_unwind(payload);
-    }
-}
-
-fn read_loop(mut reader: Box<dyn Read + Send>, shared: &Shared, tx: &SyncSender<TerminalEvent>) {
-    let mut buffer = [0u8; READ_BUFFER];
-    let mut pending = Vec::with_capacity(READ_BUFFER + 4);
-    loop {
-        let (count, end) = match reader.read(&mut buffer) {
-            Ok(0) => (0, true),
-            Ok(count) => (count, false),
-            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-            Err(error) => {
-                if !shared.exited.load(Ordering::Acquire) && !shared.stopped.load(Ordering::Acquire)
-                {
-                    warn!(runtime = %shared.id, code = "IO", io_kind = ?error.kind(), "terminal.runtime.read_failed");
+/// Forwards PTY output in order. Offsets are assigned under the history lock so a concurrent
+/// attach sees a replay whose end offset matches the next published chunk.
+fn publish(
+    events: &Receiver<RuntimeEvent>,
+    id: &TerminalRuntimeId,
+    history: &Mutex<History>,
+    sink: &dyn TerminalSink,
+) {
+    for event in events {
+        match event {
+            RuntimeEvent::Data { text, .. } => {
+                if text.is_empty() {
+                    continue;
                 }
-                (0, true)
-            }
-        };
-        if shared.stopped.load(Ordering::Acquire) {
-            if end {
-                return;
-            }
-            continue;
-        }
-        pending.extend_from_slice(&buffer[..count]);
-        let data = decode_utf8(&mut pending, end);
-        if !data.is_empty() {
-            let byte_offset = shared.history.lock().append(&data);
-            if !send(
-                tx,
-                &shared.stopped,
-                TerminalEvent::Data {
-                    runtime: shared.id.clone(),
+                let byte_offset = history.lock().append(&text);
+                sink.publish(TerminalEvent::Data {
+                    runtime: id.clone(),
                     byte_offset,
-                    data,
-                },
-            ) {
+                    data: text,
+                });
+            }
+            RuntimeEvent::Exited { exit_code } => {
+                let exit_code = exit_code.and_then(|code| u32::try_from(code).ok());
+                info!(runtime = %id, exit_code = ?exit_code, "terminal.runtime.exited");
+                sink.publish(TerminalEvent::Exit {
+                    runtime: id.clone(),
+                    exit_code,
+                });
                 return;
             }
-        }
-        if end {
-            break;
-        }
-    }
-    let deadline = Instant::now() + EXIT_TIMEOUT;
-    while !shared.exited.load(Ordering::Acquire)
-        && !shared.stopped.load(Ordering::Acquire)
-        && Instant::now() < deadline
-    {
-        thread::sleep(POLL);
-    }
-    if !shared.exited.load(Ordering::Acquire) && !shared.stopped.load(Ordering::Acquire) {
-        warn!(runtime = %shared.id, code = "TIMEOUT", limit_ms = EXIT_TIMEOUT.as_millis() as u64, "terminal.runtime.exit_unconfirmed");
-    }
-    let exit_code = *shared.exit_code.lock();
-    send(
-        tx,
-        &shared.stopped,
-        TerminalEvent::Exit {
-            runtime: shared.id.clone(),
-            exit_code,
-        },
-    );
-}
-
-/// Blocks while the queue is full (backpressure) but gives up as soon as the runtime is stopped.
-fn send(tx: &SyncSender<TerminalEvent>, stopped: &AtomicBool, mut event: TerminalEvent) -> bool {
-    loop {
-        match tx.try_send(event) {
-            Ok(()) => return true,
-            Err(TrySendError::Disconnected(_)) => return false,
-            Err(TrySendError::Full(back)) => {
-                if stopped.load(Ordering::Acquire) {
-                    return false;
-                }
-                event = back;
-                thread::sleep(POLL);
-            }
+            _ => {}
         }
     }
 }

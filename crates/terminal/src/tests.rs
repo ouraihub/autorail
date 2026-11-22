@@ -128,6 +128,11 @@ fn windows_pty_lifecycle_smoke() {
             }) => {
                 assert_eq!(runtime, id);
                 assert_eq!(byte_offset, offset);
+                // ConPTY waits for a cursor-position report before running the shell; the
+                // panel's terminal emulator answers it in the app.
+                if data.contains("\u{1b}[6n") {
+                    svc.write(&id, "\u{1b}[1;1R").unwrap();
+                }
                 offset += data.len() as u64;
                 output.push_str(&data);
             }
@@ -180,6 +185,19 @@ fn windows_pty_lifecycle_smoke() {
     svc.close(&w, "cmd").unwrap();
     assert!(svc.tabs(&w).unwrap().is_empty());
     let busy = svc.attach(request()).unwrap();
+    let deadline = Instant::now() + Duration::from_secs(15);
+    loop {
+        assert!(
+            Instant::now() < deadline,
+            "no cursor query from the busy shell"
+        );
+        match rx.try_recv() {
+            Ok(TerminalEvent::Data { data, .. }) if data.contains("\u{1b}[6n") => break,
+            Ok(_) => {}
+            Err(_) => thread::sleep(Duration::from_millis(5)),
+        }
+    }
+    svc.write(&busy.runtime, "\u{1b}[1;1R").unwrap();
     svc.write(
         &busy.runtime,
         "for /L %i in (1,1,10000) do @echo BACKPRESSURE_%i\r",

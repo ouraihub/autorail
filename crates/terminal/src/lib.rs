@@ -1,7 +1,7 @@
-//! PTY lifecycle, tab catalog and replay: implements `TerminalService`.
+//! PTY lifecycle, tab catalog and replay: implements `TerminalService`. The PTY runtime itself
+//! comes from `lumakit-pty`.
 
 mod catalog;
-mod decode;
 mod runtime;
 mod service;
 mod shell;

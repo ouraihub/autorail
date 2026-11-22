@@ -1,4 +1,3 @@
-use portable_pty::CommandBuilder;
 use thinkrail_core::{Error, Result, Shell};
 
 /// Executable for an explicitly chosen shell; shells foreign to this platform are rejected.
@@ -14,14 +13,19 @@ pub(crate) fn program(shell: Shell) -> Result<&'static str> {
     }
 }
 
-pub(crate) fn command(shell: Shell, program: &str) -> CommandBuilder {
-    let mut command = CommandBuilder::new(program);
+/// Launch arguments for `shell`.
+pub(crate) fn args(shell: Shell) -> Vec<String> {
     match shell {
-        Shell::Cmd => command.arg("/D"),
-        Shell::PowerShell | Shell::Pwsh => command.args(["-NoLogo", "-NoProfile"]),
-        Shell::Bash => {}
+        Shell::Cmd => vec!["/D".into()],
+        Shell::PowerShell | Shell::Pwsh => vec!["-NoLogo".into(), "-NoProfile".into()],
+        Shell::Bash => Vec::new(),
     }
-    command.env("TERM", "xterm-256color");
-    command.env("COLORTERM", "truecolor");
-    command
+}
+
+/// Environment every ThinkRail shell gets on top of the inherited one.
+pub(crate) fn env() -> Vec<(String, String)> {
+    vec![
+        ("TERM".into(), "xterm-256color".into()),
+        ("COLORTERM".into(), "truecolor".into()),
+    ]
 }
