@@ -1,51 +1,31 @@
-//! vt100 grid behavior, theme palette mapping and the panel's tab lifecycle.
+//! Theme palette mapping and the panel's tab lifecycle. Grid behaviour (wide cells, colours,
+//! alternate screen, scrollback) is covered by `lumakit_term`.
 
 use std::sync::Arc;
 
-use gpui_kit::{AppContext as _, ElementId, Rgba, TestAppContext, test::TestWindowExt as _};
+use gpui_kit::{AppContext as _, ElementId, TestAppContext, test::TestWindowExt as _};
+use lumakit_term::SnapshotRgba;
 use thinkrail_core::TerminalTab;
+use thinkrail_ui::ThinkrailTheme;
 
-use super::{Link, TerminalPanel, nonzero, screen::color};
+use super::{Link, TerminalPanel, screen::palette};
 use crate::testing;
 
-#[test]
-fn vt_grid_keeps_wide_cells_colors_and_alternate_screen() {
-    let mut p = vt100::Parser::new(nonzero(2), nonzero(8), 20);
-    p.process("\x1b[31m中文\x1b[0m\r\nsecond\r\nthird".as_bytes());
-    p.screen_mut().set_scrollback(1);
-    let cell = p.screen().cell(0, 0).cloned();
-    assert_eq!(
-        cell.as_ref().map(vt100::Cell::fgcolor),
-        Some(vt100::Color::Idx(1))
-    );
-    assert!(cell.is_some_and(|c| c.is_wide()));
-    p.screen_mut().set_scrollback(0);
-    p.process(b"\x1b[?1049hALT");
-    assert!(p.screen().alternate_screen());
-    p.process(b"\x1b[?1049l");
-    assert!(p.screen().contents().contains("third"));
-}
-
-#[test]
-fn palette_maps_ansi_cube_and_gray() {
-    let ansi = [Rgba {
-        r: 0.5,
-        g: 0.,
-        b: 0.,
-        a: 1.,
-    }; 16];
-    let default = Rgba {
-        r: 1.,
-        g: 1.,
-        b: 1.,
-        a: 1.,
-    };
-    assert_eq!(color(vt100::Color::Default, default, &ansi), default);
-    assert_eq!(color(vt100::Color::Idx(3), default, &ansi), ansi[3]);
-    let cube = color(vt100::Color::Idx(196), default, &ansi);
-    assert!((cube.r - 1.).abs() < 1e-6 && cube.g == 0. && cube.b == 0.);
-    let gray = color(vt100::Color::Idx(232), default, &ansi);
-    assert!((gray.r - 8. / 255.).abs() < 1e-6);
+#[gpui_kit::test]
+fn palette_follows_the_theme_and_hides_the_cursor_without_a_shell(cx: &mut TestAppContext) {
+    let (_fixture, _panel) = testing::open(cx, TerminalPanel::new);
+    cx.update(|cx| {
+        let theme = ThinkrailTheme::global(cx);
+        let byte = |v: f32| (v * 255.).round() as u8;
+        let red = theme.ansi.red;
+        let live = palette(theme, true);
+        assert_eq!(
+            live.ansi[1],
+            SnapshotRgba::new(byte(red.r), byte(red.g), byte(red.b), byte(red.a))
+        );
+        assert_eq!(live.cursor.a, byte(theme.roles.primary.a));
+        assert_eq!(palette(theme, false).cursor.a, 0);
+    });
 }
 
 #[gpui_kit::test]
@@ -67,8 +47,8 @@ fn closing_the_shown_tab_clears_its_screen(cx: &mut TestAppContext) {
                 offset: 0,
             };
             panel
-                .parser
-                .process(b"PS C:\\> echo LEFTOVER\r\nLEFTOVER\r\n");
+                .term
+                .advance(b"PS C:\\> echo LEFTOVER\r\nLEFTOVER\r\n");
             panel.truncated = true;
             cx.notify();
         });
@@ -86,7 +66,7 @@ fn closing_the_shown_tab_clears_its_screen(cx: &mut TestAppContext) {
         assert!(panel.tabs.is_empty());
         assert_eq!(panel.selected, None);
         assert!(matches!(panel.link, Link::Detached));
-        assert_eq!(panel.parser.screen().contents().trim(), "");
+        assert_eq!(panel.term.screen_text().trim(), "");
         assert!(!panel.truncated);
     });
 }

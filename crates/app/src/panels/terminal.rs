@@ -1,16 +1,19 @@
 //! Bottom terminal panel (04 §5, §9.2): workspace-scoped tabs over real PTYs. The PTY lives in
-//! `TerminalService`; this view keeps a vt100 grid, paints it with the theme's ANSI palette and
-//! sends keys / IME text. Replay and live output are joined by byte offset, never duplicated.
+//! `TerminalService`; this view keeps a `lumakit_term` grid, paints it with the theme's ANSI
+//! palette through `lumakit_term_view` and sends keys / IME text. Replay and live output are
+//! joined by byte offset, never duplicated.
 //! Not supported: mouse reporting, drag selection, OSC clipboard, images.
 
-mod input;
 mod input_handler;
 mod screen;
 mod session;
 #[cfg(test)]
 mod tests;
 
-use std::{num::NonZeroU16, ops::Range};
+use std::{
+    ops::Range,
+    sync::{Arc, Mutex, PoisonError},
+};
 
 use gpui_kit::{
     App, Bounds, Context, ElementInputHandler, Entity, FocusHandle, Focusable,
@@ -22,6 +25,7 @@ use gpui_kit::{
     prelude::FluentBuilder as _,
     px,
 };
+use lumakit_term::TermHandle;
 use thinkrail_core::{GridSize, Shell, TerminalRuntimeId, TerminalTab, WorkspaceId};
 use thinkrail_ui::{
     TerminalFont, ThinkrailTheme,
@@ -45,12 +49,41 @@ const SHELL: Shell = Shell::PowerShell;
 #[cfg(not(windows))]
 const SHELL: Shell = Shell::Bash;
 
-fn nonzero(value: u16) -> NonZeroU16 {
-    NonZeroU16::new(value.max(1)).unwrap_or(NonZeroU16::MIN)
+/// Replies the emulator owes the shell (DA, DSR cursor reports). The grid collects them while
+/// it parses; the panel writes live-output replies to the PTY afterwards and drops replies to
+/// replayed history, whose shell asked long ago.
+#[derive(Debug, Default)]
+struct Replies(Mutex<Vec<u8>>);
+
+impl Replies {
+    fn take(&self) -> Vec<u8> {
+        std::mem::take(&mut *self.0.lock().unwrap_or_else(PoisonError::into_inner))
+    }
 }
 
-fn parser(size: GridSize) -> vt100::Parser {
-    vt100::Parser::new(nonzero(size.rows), nonzero(size.cols), HISTORY)
+impl lumakit_term::PtyWriter for Replies {
+    fn write(&self, bytes: &[u8]) {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .extend_from_slice(bytes);
+    }
+}
+
+fn grid(size: GridSize) -> lumakit_term::GridSize {
+    lumakit_term::GridSize {
+        cols: size.cols.max(1),
+        rows: size.rows.max(1),
+    }
+}
+
+fn term(size: GridSize, replies: &Arc<Replies>) -> TermHandle {
+    TermHandle::new(
+        grid(size),
+        HISTORY,
+        replies.clone(),
+        Arc::new(lumakit_term::NullSink),
+    )
 }
 
 enum Link {
@@ -72,7 +105,8 @@ pub struct TerminalPanel {
     link: Link,
     /// Bumped on every attach/workspace change; late results for an older attempt are dropped.
     attempt: u64,
-    parser: vt100::Parser,
+    term: TermHandle,
+    replies: Arc<Replies>,
     size: GridSize,
     truncated: bool,
     composition: String,
@@ -95,6 +129,7 @@ impl TerminalPanel {
         })];
         let workspace = state.read(cx).workspace.clone();
         let font = TerminalFont::measure(cx);
+        let replies = Arc::new(Replies::default());
         let mut panel = Self {
             state,
             focus: cx.focus_handle(),
@@ -103,7 +138,8 @@ impl TerminalPanel {
             selected: None,
             link: Link::Detached,
             attempt: 0,
-            parser: parser(DEFAULT_SIZE),
+            term: term(DEFAULT_SIZE, &replies),
+            replies,
             size: DEFAULT_SIZE,
             truncated: false,
             composition: String::new(),

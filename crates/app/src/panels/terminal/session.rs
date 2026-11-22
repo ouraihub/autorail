@@ -4,7 +4,7 @@ use gpui_kit::Context;
 use thinkrail_core::{AttachRequest, Attached, TerminalEvent, TerminalRuntimeId, WorkspaceId};
 use tracing::debug;
 
-use super::{Link, SHELL, TerminalPanel, parser};
+use super::{Link, SHELL, TerminalPanel, grid, term};
 use crate::{state::run, strings::terminal as s};
 
 impl TerminalPanel {
@@ -48,7 +48,7 @@ impl TerminalPanel {
     fn deselect(&mut self) {
         self.selected = None;
         self.detach();
-        self.parser = parser(self.size);
+        self.term = term(self.size, &self.replies);
         self.truncated = false;
     }
 
@@ -103,15 +103,27 @@ impl TerminalPanel {
                 }
                 match result {
                     Ok(attached) => {
-                        this.parser = parser(attached.size);
-                        this.size = attached.size;
-                        this.parser.process(attached.replay.as_bytes());
+                        // Replay was produced at the runtime's size; parse it there, then follow
+                        // the view's size.
+                        let view = this.size;
+                        this.term = term(attached.size, &this.replies);
+                        this.term.advance(attached.replay.as_bytes());
                         this.truncated = attached.replay_truncated;
                         this.link = Link::Attached {
                             runtime: attached.runtime,
                             offset: attached.replay_end_offset,
                         };
-                        if attached.size != this.size {
+                        // A shell started by this attach may still be waiting on a query in its
+                        // first output (ConPTY asks for the cursor position before it runs the
+                        // shell). A re-attached shell asked long ago; answering would type stale
+                        // reports into its prompt.
+                        if attached.created {
+                            this.reply(cx);
+                        } else {
+                            this.replies.take();
+                        }
+                        if view != attached.size {
+                            this.term.resize(grid(view));
                             this.resize(cx);
                         }
                     }
@@ -177,8 +189,9 @@ impl TerminalPanel {
                     }
                     return;
                 }
-                self.parser.process(data.as_bytes());
+                self.term.advance(data.as_bytes());
                 *offset = byte_offset + data.len() as u64;
+                self.reply(cx);
                 cx.notify();
             }
             TerminalEvent::Exit { runtime, exit_code } => {
@@ -191,15 +204,28 @@ impl TerminalPanel {
         }
     }
 
-    /// Writes go through the background executor in order (one task per chunk).
+    /// User input: returns the viewport to the newest output, then sends.
     pub(super) fn write(&mut self, data: &str, cx: &mut Context<Self>) {
+        if self.runtime().is_none() || data.is_empty() {
+            return;
+        }
+        self.term.scroll_to_bottom();
+        self.send(data, cx);
+    }
+
+    /// Emulator replies (DA / DSR) owed to the shell; the viewport stays where the user put it.
+    fn reply(&mut self, cx: &mut Context<Self>) {
+        let replies = self.replies.take();
+        if !replies.is_empty() {
+            self.send(&String::from_utf8_lossy(&replies), cx);
+        }
+    }
+
+    /// Writes go through the background executor in order (one task per chunk).
+    fn send(&mut self, data: &str, cx: &mut Context<Self>) {
         let Some(runtime) = self.runtime().cloned() else {
             return;
         };
-        if data.is_empty() {
-            return;
-        }
-        self.parser.screen_mut().set_scrollback(0);
         let service = self.state.read(cx).services.terminals.clone();
         let data = data.to_owned();
         run(

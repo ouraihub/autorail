@@ -6,16 +6,15 @@ use gpui_kit::{
     Bounds, ClipboardItem, Context, EntityInputHandler, KeyDownEvent, Pixels, Point,
     UTF16Selection, Window,
 };
+use lumakit_term::TermMode;
+use lumakit_term_view::{encode_key, replace_composition, utf16_byte};
 
-use super::{
-    TerminalPanel,
-    input::{encode_key, replace_composition, utf16_byte},
-};
+use super::TerminalPanel;
 
 impl TerminalPanel {
     fn paste_text(&mut self, text: &str, cx: &mut Context<Self>) {
         let text = text.replace("\r\n", "\r").replace('\n', "\r");
-        let text = if self.parser.screen().bracketed_paste() {
+        let text = if self.term.mode().contains(TermMode::BRACKETED_PASTE) {
             format!("\x1b[200~{text}\x1b[201~")
         } else {
             text
@@ -44,7 +43,7 @@ impl TerminalPanel {
             return;
         }
         if ((m.control && m.shift) || m.platform) && key.key == "c" {
-            cx.write_to_clipboard(ClipboardItem::new_string(self.parser.screen().contents()));
+            cx.write_to_clipboard(ClipboardItem::new_string(self.term.screen_text()));
             cx.stop_propagation();
             return;
         }
@@ -54,7 +53,8 @@ impl TerminalPanel {
             cx.stop_propagation();
             return;
         }
-        if let Some(data) = encode_key(key, self.parser.screen().application_cursor()) {
+        let application_cursor = self.term.mode().contains(TermMode::APP_CURSOR);
+        if let Some(data) = encode_key(key, application_cursor) {
             self.write(&data, cx);
             cx.stop_propagation();
             window.prevent_default();

@@ -54,7 +54,7 @@ flowchart TB
 | 引擎 transcript、模型、压缩、原生子任务 | 对应引擎的原生存储 | `SessionSnapshot` 投影，按 revision 单调更新 |
 | 计划项、审查评论 | `PlanReviewService`（`<data>/review-plan.json`） | 视图投影 |
 | 待回答的交互 | 引擎持有 continuation；`AgentSession` 持有可路由的请求 | 界面展示；关闭界面视为取消 |
-| PTY 进程 | `TerminalService` | vt100 屏幕网格（只在视图里） |
+| PTY 进程 | `TerminalService` | `lumakit-term` 屏幕网格（只在视图里） |
 | 终端标签目录 | `TerminalService`（`<data>/terminals.json`） | 视图投影 |
 | 窗口布局、当前标签、选区 | 各 GPUI 窗口 | 不持久化（本期） |
 | 引擎凭据、模型路由 | 引擎自己的配置目录 | 档案只保存配置目录路径和环境变量名 |

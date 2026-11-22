@@ -37,7 +37,7 @@ PR 创建与查看、Specs 图、十一类资源专用预览（图片 / SVG / CS
 | A07 | `Capabilities` 按后端如实声明 | UI 只提供真实可用的功能 |
 | A08 | 引擎拥有执行历史；宿主拥有绑定、业务数据和界面投影 | 不复制引擎会话状态；DSH 不能回放历史，必须如实提示 |
 | A09 | 宿主 TODO / 审查工具通过宿主内置的 MCP server 提供 | 三个引擎走同一条路径；具体接法见 04 §6 |
-| A10 | PTY 由 Rust portable-pty 管理，GPUI 用 vt100 解析并绘制 | 同一个 shell 只有一个所有者 |
+| A10 | PTY 由 LumaKit `lumakit-pty` 管理，GPUI 用 `lumakit-term`（alacritty_terminal）解析、`lumakit-term-view` 绘制 | 同一个 shell 只有一个所有者 |
 | A11 | 不开网络监听 | 进程内调用，不存在本机端口被其他程序访问的风险 |
 | A12 | 不自动切换后端，不跨崩溃重发 | 执行状态无法确定，重发可能重复修改文件或产生费用 |
 | A13 | 三个 crate：core / services / app | 面向接口、可单独测试；app 只依赖 trait（U05） |
@@ -49,7 +49,7 @@ PR 创建与查看、Specs 图、十一类资源专用预览（图片 / SVG / CS
 |---|---|
 | 工具链 | Rust 1.99.1，edition 2024 |
 | UI | gpui-kit 0.9.0（启用 `gpui-fast` 特性：gpui-fast 0.1.13、gpui-component 0.9.0） |
-| 终端 | portable-pty 0.9.0、vt100 0.18.1 |
+| 终端 | lumakit-pty（portable-pty 0.9.0）、lumakit-term（alacritty_terminal 0.26.0）、lumakit-term-view；与其他 LumaKit crate 同一 `rev` |
 | 错误 | thiserror 2.0.21（库层），anyhow 1.0.104（仅 `main`） |
 | 日志 | tracing 0.1.44、tracing-subscriber 0.3.23、tracing-appender 0.2.5 |
 | 序列化 | serde 1.0.229、serde_json 1.0.154 |

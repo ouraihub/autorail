@@ -63,7 +63,7 @@ flowchart TB
 | T13 | 顶栏、活动栏、Projects 面板、工作区切换 | 真实窗口中打开项目、新建和切换工作区，与截图对照 |
 | T14 | 聊天页签、消息流、交互卡、输入框、模型和档案显示 | 用 pi 真实会话发送（需用户同意）；或者只握手不发送，并如实标注 |
 | T15 | 文件阅读、Changes 列表 / 树、Diff | 真实仓库中查看改动和 diff，与截图对照 |
-| T16 | 底部终端面板（vt100 绘制、IME、复制） | 真实窗口中新建终端、输入命令、看到输出 |
+| T16 | 底部终端面板（`lumakit-term-view` 绘制、IME、复制） | 真实窗口中新建终端、输入命令、看到输出 |
 | T17 | 设置对话框：档案增删改、设为默认 | 窗口中完成一次档案创建并设为默认 |
 | T18 | 组合验收、清理旧的扁平模块、更新 SPEC 和 README | 第 4 节中适用的项全部有证据 |
 
@@ -78,7 +78,7 @@ flowchart TB
 | V03 | 新建 / 删除 worktree，归属保护 | 🟡 | 单测覆盖；窗口中未操作 |
 | V04 | Git 状态、diff、checkout | 🟡 | 单测覆盖；窗口中未操作 |
 | V05 | 终端 ConPTY 生命周期 | ✅ | ignored 测试 `windows_pty_lifecycle_smoke` 通过 |
-| V06 | 终端窗口交互 | ✅ | 真实窗口中打开终端面板，经 WM_CHAR 输入 `echo 终端中文-ok2; (Get-Location).Path`，看到中文输出与普通 `C:\…` 路径（已去掉 `\\?\` 前缀） |
+| V06 | 终端窗口交互 | ✅ | 真实窗口中打开终端面板，经 WM_CHAR 输入 `echo 终端中文-ok2; (Get-Location).Path`，看到中文输出与普通 `C:\…` 路径（已去掉 `\\?\` 前缀）。T1.23 换成 `lumakit-term` / `lumakit-term-view` 后在隔离数据目录复测：中文输出、`-ForegroundColor Red` 红字、`-BackgroundColor DarkBlue` 背景带覆盖中文宽字符且其后 `X` 对齐、PowerShell 语法着色、滚轮上翻历史、再输入回到底部 |
 | V07 | pi 官方 RPC 握手 | ✅ | `PiRuntime`，pi 1.4.0 + Node v24.21.0，隔离配置目录：`get_state` 得到 locator、`get_messages` 回放、dispose 后 `Closed` 且无错误（ignored 测试 `smoke::pi_rpc_handshake`） |
 | V08 | OMP 官方 RPC 握手 | 🟡 | 现有实测证据为 OMP 18.13.3 + Bun 1.4.4：`ready` → v2 协商 → delta 事件过滤 → `set_ask_dialog` →（启用时）`set_host_tools` → `get_state` → 分页回放；npm 最新版已更新为 18.14.1，升级后的真实握手待复测 |
 | V09 | DSH ACP 握手 | ✅ | `DshRuntime`，npm 0.2.1-rc.5 + Node v24.21.0：`initialize`、`session/new`、`session/close`，新进程 `session/resume` 同一 locator（`smoke::dsh_acp_handshake_and_resume`）；启用宿主工具时带 `--patch` 关闭 `tool-todo` |
