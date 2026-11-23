@@ -78,7 +78,7 @@ flowchart TB
 | V03 | 新建 / 删除 worktree，归属保护 | 🟡 | 单测覆盖；窗口中未操作 |
 | V04 | Git 状态、diff、checkout | 🟡 | 单测覆盖；窗口中未操作 |
 | V05 | 终端 ConPTY 生命周期 | ✅ | ignored 测试 `windows_pty_lifecycle_smoke` 通过 |
-| V06 | 终端窗口交互 | ✅ | 真实窗口中打开终端面板，经 WM_CHAR 输入 `echo 终端中文-ok2; (Get-Location).Path`，看到中文输出与普通 `C:\…` 路径（已去掉 `\\?\` 前缀）。T1.23 换成 `lumakit-term` / `lumakit-term-view` 后在隔离数据目录复测：中文输出、`-ForegroundColor Red` 红字、`-BackgroundColor DarkBlue` 背景带覆盖中文宽字符且其后 `X` 对齐、PowerShell 语法着色、滚轮上翻历史、再输入回到底部 |
+| V06 | 终端窗口交互 | ✅ | 真实窗口中打开终端面板，经 WM_CHAR 输入 `echo 终端中文-ok2; (Get-Location).Path`，看到中文输出与普通 `C:\…` 路径（已去掉 `\\?\` 前缀）。T1.23 换成 `lumakit-term` / `lumakit-term-view` 后在隔离数据目录复测：中文输出、`-ForegroundColor Red` 红字、`-BackgroundColor DarkBlue` 背景带覆盖中文宽字符且其后 `X` 对齐、PowerShell 语法着色、滚轮上翻历史、再输入回到底部；面板内运行 pwsh 7.6.9 与 `wsl -d Ubuntu`（中文、SGR 绿色/粗体、`ls --color` 带背景色）；窗口缩到 1500×1000 后面板显示 83×4，WSL 内 `stty size` 同为 `4 83`；关闭标签后页签消失，powershell/conhost 子进程退出。中文 IME 与选区复制未测（IME 需真实输入法；面板未实现拖选，`Ctrl+Shift+C` 复制当前屏未验证剪贴板内容） |
 | V07 | pi 官方 RPC 握手 | ✅ | `PiRuntime`，pi 1.4.0 + Node v24.21.0，隔离配置目录：`get_state` 得到 locator、`get_messages` 回放、dispose 后 `Closed` 且无错误（ignored 测试 `smoke::pi_rpc_handshake`） |
 | V08 | OMP 官方 RPC 握手 | 🟡 | 现有实测证据为 OMP 18.13.3 + Bun 1.4.4：`ready` → v2 协商 → delta 事件过滤 → `set_ask_dialog` →（启用时）`set_host_tools` → `get_state` → 分页回放；npm 最新版已更新为 18.14.1，升级后的真实握手待复测 |
 | V09 | DSH ACP 握手 | ✅ | `DshRuntime`，npm 0.2.1-rc.5 + Node v24.21.0：`initialize`、`session/new`、`session/close`，新进程 `session/resume` 同一 locator（`smoke::dsh_acp_handshake_and_resume`）；启用宿主工具时带 `--patch` 关闭 `tool-todo` |
