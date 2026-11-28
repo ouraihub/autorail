@@ -4653,6 +4653,7 @@ dependencies = [
 [[package]]
 name = "lumakit-design"
 version = "0.1.0"
+source = "git+https://github.com/ouraihub/LumaKit.git?rev=099d603d0d5755579908bdbceb5a14cee854fa8e#099d603d0d5755579908bdbceb5a14cee854fa8e"
 dependencies = [
  "anyhow",
  "gpui-kit",
@@ -4665,6 +4666,7 @@ dependencies = [
 [[package]]
 name = "lumakit-gpui"
 version = "0.1.0"
+source = "git+https://github.com/ouraihub/LumaKit.git?rev=099d603d0d5755579908bdbceb5a14cee854fa8e#099d603d0d5755579908bdbceb5a14cee854fa8e"
 dependencies = [
  "gpui-kit",
  "lumakit-design",
@@ -4673,6 +4675,7 @@ dependencies = [
 [[package]]
 name = "lumakit-model-picker"
 version = "0.1.0"
+source = "git+https://github.com/ouraihub/LumaKit.git?rev=099d603d0d5755579908bdbceb5a14cee854fa8e#099d603d0d5755579908bdbceb5a14cee854fa8e"
 dependencies = [
  "gpui-kit",
 ]
@@ -4680,6 +4683,7 @@ dependencies = [
 [[package]]
 name = "lumakit-observability"
 version = "0.1.0"
+source = "git+https://github.com/ouraihub/LumaKit.git?rev=099d603d0d5755579908bdbceb5a14cee854fa8e#099d603d0d5755579908bdbceb5a14cee854fa8e"
 dependencies = [
  "lumakit-support",
  "serde",
@@ -4695,6 +4699,7 @@ dependencies = [
 [[package]]
 name = "lumakit-pty"
 version = "0.1.0"
+source = "git+https://github.com/ouraihub/LumaKit.git?rev=099d603d0d5755579908bdbceb5a14cee854fa8e#099d603d0d5755579908bdbceb5a14cee854fa8e"
 dependencies = [
  "encoding_rs",
  "parking_lot 0.12.5",
@@ -4707,6 +4712,7 @@ dependencies = [
 [[package]]
 name = "lumakit-support"
 version = "0.1.0"
+source = "git+https://github.com/ouraihub/LumaKit.git?rev=099d603d0d5755579908bdbceb5a14cee854fa8e#099d603d0d5755579908bdbceb5a14cee854fa8e"
 dependencies = [
  "getrandom 0.3.4",
  "rusqlite",
@@ -4720,6 +4726,7 @@ dependencies = [
 [[package]]
 name = "lumakit-term"
 version = "0.1.0"
+source = "git+https://github.com/ouraihub/LumaKit.git?rev=099d603d0d5755579908bdbceb5a14cee854fa8e#099d603d0d5755579908bdbceb5a14cee854fa8e"
 dependencies = [
  "alacritty_terminal",
  "async-channel",
@@ -4731,6 +4738,7 @@ dependencies = [
 [[package]]
 name = "lumakit-term-view"
 version = "0.1.0"
+source = "git+https://github.com/ouraihub/LumaKit.git?rev=099d603d0d5755579908bdbceb5a14cee854fa8e#099d603d0d5755579908bdbceb5a14cee854fa8e"
 dependencies = [
  "gpui-kit",
  "lumakit-term",
@@ -4740,6 +4748,7 @@ dependencies = [
 [[package]]
 name = "lumakit-usage-status"
 version = "0.1.0"
+source = "git+https://github.com/ouraihub/LumaKit.git?rev=099d603d0d5755579908bdbceb5a14cee854fa8e#099d603d0d5755579908bdbceb5a14cee854fa8e"
 dependencies = [
  "gpui-kit",
 ]

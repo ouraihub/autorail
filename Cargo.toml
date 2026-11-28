@@ -33,15 +33,15 @@ thinkrail-observability = { path = "crates/observability" }
 thinkrail-ui = { path = "crates/ui" }
 gpui-kit = { version = "=0.11.0", features = ["gpui-fast"] }
 # Shared desktop components; pinned to a pushed LumaKit commit so CI and other machines resolve it.
-lumakit-support = { git = "https://github.com/ouraihub/LumaKit.git", rev = "6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68" }
-lumakit-observability = { git = "https://github.com/ouraihub/LumaKit.git", rev = "6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68" }
-lumakit-model-picker = { git = "https://github.com/ouraihub/LumaKit.git", rev = "6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68" }
-lumakit-usage-status = { git = "https://github.com/ouraihub/LumaKit.git", rev = "6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68" }
-lumakit-gpui = { git = "https://github.com/ouraihub/LumaKit.git", rev = "6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68", default-features = false }
-lumakit-design = { git = "https://github.com/ouraihub/LumaKit.git", rev = "6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68" }
-lumakit-pty = { git = "https://github.com/ouraihub/LumaKit.git", rev = "6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68" }
-lumakit-term = { git = "https://github.com/ouraihub/LumaKit.git", rev = "6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68" }
-lumakit-term-view = { git = "https://github.com/ouraihub/LumaKit.git", rev = "6ce7bb51ff366b37cfcd8a82617dcb7b361b7c68" }
+lumakit-support = { git = "https://github.com/ouraihub/LumaKit.git", rev = "099d603d0d5755579908bdbceb5a14cee854fa8e" }
+lumakit-observability = { git = "https://github.com/ouraihub/LumaKit.git", rev = "099d603d0d5755579908bdbceb5a14cee854fa8e" }
+lumakit-model-picker = { git = "https://github.com/ouraihub/LumaKit.git", rev = "099d603d0d5755579908bdbceb5a14cee854fa8e" }
+lumakit-usage-status = { git = "https://github.com/ouraihub/LumaKit.git", rev = "099d603d0d5755579908bdbceb5a14cee854fa8e" }
+lumakit-gpui = { git = "https://github.com/ouraihub/LumaKit.git", rev = "099d603d0d5755579908bdbceb5a14cee854fa8e", default-features = false }
+lumakit-design = { git = "https://github.com/ouraihub/LumaKit.git", rev = "099d603d0d5755579908bdbceb5a14cee854fa8e" }
+lumakit-pty = { git = "https://github.com/ouraihub/LumaKit.git", rev = "099d603d0d5755579908bdbceb5a14cee854fa8e" }
+lumakit-term = { git = "https://github.com/ouraihub/LumaKit.git", rev = "099d603d0d5755579908bdbceb5a14cee854fa8e" }
+lumakit-term-view = { git = "https://github.com/ouraihub/LumaKit.git", rev = "099d603d0d5755579908bdbceb5a14cee854fa8e" }
 anyhow = "=1.0.104"
 async-channel = "=2.5.0"
 base64 = "=0.23.1"
@@ -86,18 +86,3 @@ print_stdout = "deny"
 print_stderr = "warn"
 todo = "deny"
 unimplemented = "deny"
-
-# TEMPORARY (T1.23 in-progress): point LumaKit at the local checkout to verify
-# the lumakit-observability DailyBuilder, lumakit-pty and lumakit-term migrations.
-# Remove this block and update every LumaKit `rev =` pin above to the same
-# pushed commit once the LumaKit work is pushed.
-[patch."https://github.com/ouraihub/LumaKit.git"]
-lumakit-observability = { path = "../LumaKit/crates/lumakit-observability" }
-lumakit-support = { path = "../LumaKit/crates/lumakit-support" }
-lumakit-model-picker = { path = "../LumaKit/crates/lumakit-model-picker" }
-lumakit-usage-status = { path = "../LumaKit/crates/lumakit-usage-status" }
-lumakit-gpui = { path = "../LumaKit/crates/lumakit-gpui" }
-lumakit-design = { path = "../LumaKit/crates/lumakit-design" }
-lumakit-pty = { path = "../LumaKit/crates/lumakit-pty" }
-lumakit-term = { path = "../LumaKit/crates/lumakit-term" }
-lumakit-term-view = { path = "../LumaKit/crates/lumakit-term-view" }
