@@ -91,6 +91,7 @@ impl TerminalPanel {
             line_height: self.line_height,
             font_size: self.font.size,
             font: self.font.font.clone(),
+            symbols: None,
         };
         self.term.take_dirty();
         let frame = self.term.snapshot(&palette);
