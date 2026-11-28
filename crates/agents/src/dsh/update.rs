@@ -1,10 +1,10 @@
 //! Projection of ACP `session/update` notifications and of DSH config options (model and
 //! thinking level) into the session snapshot, plus the `session/set_config_option` params.
 
-use serde_json::{Value, json};
-use thinkrail_core::{
+use autorail_core::{
     ContentBlock, Error, Message, ModelInfo, Result, Role, ThinkingLevel, ToolStatus,
 };
+use serde_json::{Value, json};
 
 use super::str_of;
 use crate::{projection::Projection, projection_engine::level_name, rpc, session::new_id};

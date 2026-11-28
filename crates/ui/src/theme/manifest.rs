@@ -12,7 +12,7 @@ use std::fmt;
 use serde_json::Value;
 
 use self::colors::{ANSI_KEYS, SYNTAX_KEYS, ansi, block, note_unexpected_keys, palette, syntax};
-use super::{Appearance, Contrast, Roles, ThinkrailTheme};
+use super::{Appearance, AutorailTheme, Contrast, Roles};
 
 /// JSON nested deeper than this is rejected before parsing (a manifest needs 2).
 pub const MAX_NESTING: usize = 32;
@@ -113,7 +113,7 @@ fn integer(value: &Value) -> Option<i64> {
         .or_else(|| value.as_f64().filter(|f| f.fract() == 0.).map(|f| f as i64))
 }
 
-impl ThinkrailTheme {
+impl AutorailTheme {
     /// Parses one v2 theme file. The id is the manifest's own; the catalog prefixes user ids.
     pub fn parse(json: &str) -> Result<Self, ManifestError> {
         if nesting_depth(json) > MAX_NESTING {

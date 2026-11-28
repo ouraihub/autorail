@@ -1,6 +1,6 @@
 //! Launch routing assembly: projected providers, launch environment and the routing signature.
 
-use thinkrail_core::{
+use autorail_core::{
     EngineRouting, EnvBinding, ProjectedProvider, Provider, Result, RouteRequest, Secret,
 };
 
@@ -44,7 +44,7 @@ impl Router {
         for route in &routes {
             let provider = route.provider;
             let short = short_id(provider.id.as_str()).to_uppercase();
-            let key_var = format!("THINKRAIL_PROVIDER_{short}_KEY");
+            let key_var = format!("AUTORAIL_PROVIDER_{short}_KEY");
             let first_route_of_provider = !keyed.iter().any(|p| p.id == provider.id);
             if first_route_of_provider {
                 keyed.push(provider);
@@ -70,7 +70,7 @@ impl Router {
                     .enumerate()
                     .map(|(index, header)| EnvBinding {
                         name: header.name.clone(),
-                        var: format!("THINKRAIL_HDR_{short}_{index}"),
+                        var: format!("AUTORAIL_HDR_{short}_{index}"),
                     })
                     .collect();
                 if mode == Mode::Prepare && first_route_of_provider {

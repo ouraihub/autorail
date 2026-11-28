@@ -67,8 +67,8 @@ pub(super) fn save<V: Render>(
     window: &mut Window,
     cx: &mut Context<V>,
     job: impl FnOnce(
-        &dyn thinkrail_core::ProviderService,
-    ) -> thinkrail_core::Result<thinkrail_core::Provider>
+        &dyn autorail_core::ProviderService,
+    ) -> autorail_core::Result<autorail_core::Provider>
     + Send
     + 'static,
     select: bool,

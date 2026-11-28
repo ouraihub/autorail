@@ -1,8 +1,8 @@
 //! `AppState`: the window's shared projection of projects, workspaces and the current selection,
 //! plus the error notice. Panels read it and subscribe to [`AppEvent`]; only its methods write it.
 
+use autorail_core::{Error, ErrorCode, Project, ProjectId, Result, Workspace, WorkspaceId};
 use gpui_kit::{Context, EventEmitter};
-use thinkrail_core::{Error, ErrorCode, Project, ProjectId, Result, Workspace, WorkspaceId};
 use tracing::debug;
 
 use crate::services::Services;
@@ -18,7 +18,7 @@ pub fn run<V: 'static, T: Send + 'static>(
     done: impl FnOnce(&mut V, Result<T>, &mut Context<V>) + 'static,
 ) {
     let caller = std::panic::Location::caller();
-    let (trace, root) = thinkrail_observability::TraceContext::root("ui.background", "ui");
+    let (trace, root) = autorail_observability::TraceContext::root("ui.background", "ui");
     let span = root.span().clone();
     span.in_scope(|| debug!(at = %caller, "ui.background.issued"));
     let job_span = span.clone();
@@ -156,7 +156,7 @@ impl AppState {
         self.notice = Some(if CurrentTrace::get().is_some() {
             Notice::from_error(error)
         } else {
-            let (trace, root) = thinkrail_observability::TraceContext::root("ui.notice", "ui");
+            let (trace, root) = autorail_observability::TraceContext::root("ui.notice", "ui");
             let _current = CurrentTrace::set(trace.trace_id());
             let notice = Notice::from_error(error);
             root.fail(error.code());
@@ -269,7 +269,7 @@ impl AppState {
         let workspace = self.services.workspace.clone();
         run(
             cx,
-            move || workspace.create_workspace(&project, thinkrail_core::NewWorkspace::default()),
+            move || workspace.create_workspace(&project, autorail_core::NewWorkspace::default()),
             |this, result, cx| match result {
                 Ok(created) => {
                     this.workspace = None;

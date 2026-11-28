@@ -1,5 +1,6 @@
 //! 服务商栏：搜索、筛选、服务商行（头像、名称、状态点、⋯ 菜单）、新建。
 
+use autorail_core::Provider;
 use gpui_kit::{
     AnyElement, Context, IntoElement, Styled as _,
     assets::IconName,
@@ -12,7 +13,6 @@ use gpui_kit::{
     prelude::FluentBuilder as _,
 };
 use lumakit_gpui::providers as ui;
-use thinkrail_core::Provider;
 
 use super::{Filter, ProvidersPage, theme};
 use crate::strings::settings_providers as s;

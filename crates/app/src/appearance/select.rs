@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use thinkrail_core::{AppearancePrefs, SystemThemePair, ThemeMode};
-use thinkrail_ui::{
-    Appearance, Contrast, ThemeCatalog, ThinkrailTheme,
+use autorail_core::{AppearancePrefs, SystemThemePair, ThemeMode};
+use autorail_ui::{
+    Appearance, AutorailTheme, Contrast, ThemeCatalog,
     theme::{Resolution, SystemThemes},
 };
 
@@ -98,7 +98,7 @@ impl ThemeView {
         &'a self,
         catalog: &'a ThemeCatalog,
         appearance: Appearance,
-    ) -> Option<&'a Arc<ThinkrailTheme>> {
+    ) -> Option<&'a Arc<AutorailTheme>> {
         if self.system_mode {
             return Some(match appearance {
                 Appearance::Light => &self.light.theme,

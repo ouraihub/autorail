@@ -1,5 +1,5 @@
 [package]
-name = "thinkrail-observability"
+name = "autorail-observability"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -7,7 +7,7 @@ publish.workspace = true
 
 [dependencies]
 lumakit-observability.workspace = true
-thinkrail-core.workspace = true
+autorail-core.workspace = true
 anyhow.workspace = true
 tracing.workspace = true
 

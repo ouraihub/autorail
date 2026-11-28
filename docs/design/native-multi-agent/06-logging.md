@@ -22,9 +22,9 @@
 
 ## 3. 文件、时间、级别
 
-- `<data>/logs/thinkrail-native.YYYY-MM-DD.log`，UTC 日期轮换，保留 14 个；行时间为 RFC3339 `+08:00`。
+- `<data>/logs/autorail-native.YYYY-MM-DD.log`，UTC 日期轮换，保留 14 个；行时间为 RFC3339 `+08:00`。
 - 默认 INFO；调试模式仅打开应用 crate 和 `lumakit_observability` 的 DEBUG，不放开数据库/渲染器全部细节。
-- `THINKRAIL_LOG`（EnvFilter 语法）优先于设置。panic 专用 ERROR 不受 `off` 过滤。
+- `AUTORAIL_LOG`（EnvFilter 语法）优先于设置。panic 专用 ERROR 不受 `off` 过滤。
 - 日常日志使用非阻塞 writer，LogHandle 持有到正常退出。panic 同步写同一滚动文件；不能依赖队列 Drop，因为进程可能直接 abort。
 - 初始化在服务和窗口前完成。debug 构建同时输出普通日志到 stderr；panic 不向默认 stderr hook 泄露任意载荷。
 - 日志失败不阻断正常业务，不重试业务副作用。Rust hook 不保证处理访问违规/断电/系统强杀，应结合 Windows Application/WER 与匹配符号。

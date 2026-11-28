@@ -6,15 +6,15 @@
     reason = "integration test helpers fail loudly"
 )]
 
-use tempfile::TempDir;
-use thinkrail_core::{
+use autorail_core::{
     Access, Endpoint, ErrorKind, PROVIDER_PRESETS, Protocol, Provider, ProviderInput,
     ProviderService, provider_preset,
 };
-use thinkrail_settings_store::SqliteSettingsStore;
+use autorail_settings_store::SqliteSettingsStore;
+use tempfile::TempDir;
 
 fn open(directory: &TempDir) -> SqliteSettingsStore {
-    SqliteSettingsStore::open(&directory.path().join("thinkrail.db")).unwrap()
+    SqliteSettingsStore::open(&directory.path().join("autorail.db")).unwrap()
 }
 
 fn user_provider(name: &str) -> ProviderInput {
@@ -140,7 +140,7 @@ fn preset_lookup_matches_the_table_and_key_links_are_https() {
 #[test]
 fn an_earlier_development_schema_is_refused_with_a_recreate_hint() {
     let directory = TempDir::new().unwrap();
-    let path = directory.path().join("thinkrail.db");
+    let path = directory.path().join("autorail.db");
     drop(SqliteSettingsStore::open(&path).unwrap());
     pollster::block_on(async {
         let db = turso::Builder::new_local(path.to_str().unwrap())
@@ -155,5 +155,5 @@ fn an_earlier_development_schema_is_refused_with_a_recreate_hint() {
     });
     let error = SqliteSettingsStore::open(&path).unwrap_err();
     assert_eq!(error.kind(), Some(ErrorKind::Corrupt), "{error}");
-    assert!(error.to_string().contains("删除 thinkrail.db"), "{error}");
+    assert!(error.to_string().contains("删除 autorail.db"), "{error}");
 }

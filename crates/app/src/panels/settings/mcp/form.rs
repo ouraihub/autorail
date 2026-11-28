@@ -1,6 +1,6 @@
 //! MCP server form values and their validation into a server input.
 
-use thinkrail_core::{EnvValue, McpScope, McpServerInput, McpTransport};
+use autorail_core::{EnvValue, McpScope, McpServerInput, McpTransport};
 
 use super::TransportKind;
 use crate::strings::settings_mcp as s;

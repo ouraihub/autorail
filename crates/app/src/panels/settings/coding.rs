@@ -1,6 +1,14 @@
 //! 编码搭档 (agent-settings 04 §7.10, after Cherry Studio `CodeCliPage`): engines on the left with
 //! their install state; on the right install / 设为默认 and the one provider row the engine uses.
 
+use autorail_core::{
+    BackendKind, EngineInstall, EngineProvider, EngineSource, Error, Launch, ModelPrefs, Provider,
+};
+use autorail_ui::{
+    AutorailTheme,
+    components::label,
+    metrics::{radius, space, text},
+};
 use gpui_kit::{
     AppContext as _, Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
     Render, StatefulInteractiveElement as _, Styled as _, Subscription, Window,
@@ -14,14 +22,6 @@ use gpui_kit::{
     div,
     prelude::FluentBuilder as _,
     px,
-};
-use thinkrail_core::{
-    BackendKind, EngineInstall, EngineProvider, EngineSource, Error, Launch, ModelPrefs, Provider,
-};
-use thinkrail_ui::{
-    ThinkrailTheme,
-    components::label,
-    metrics::{radius, space, text},
 };
 
 use super::providers::avatar;
@@ -193,7 +193,7 @@ impl CodingPage {
 
 impl Render for CodingPage {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let rows = BackendKind::ALL.map(|backend| {
             let current = backend == self.selected;
             let status = match (
@@ -246,7 +246,7 @@ impl Render for CodingPage {
 
 impl CodingPage {
     fn render_header(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let backend = self.selected;
         let install = self.installs[index(backend)].clone();
         let installing = self.installing == Some(backend);
@@ -338,7 +338,7 @@ impl CodingPage {
     }
 
     fn render_providers(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let backend = self.selected;
         let chosen = self.prefs.engine_provider(backend).cloned();
         let query = self.search.read(cx).value().trim().to_lowercase();

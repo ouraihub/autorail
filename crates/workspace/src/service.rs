@@ -11,7 +11,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use thinkrail_core::{
+use autorail_core::{
     Branch, Commit, DiffRequest, DirEntry, Error, FileContent, GitStatus, IoContext, NewWorkspace,
     Project, ProjectId, Result, Workspace, WorkspaceId, WorkspaceRoots, WorkspaceService,
 };

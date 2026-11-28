@@ -7,8 +7,8 @@ use std::{
     time::Duration,
 };
 
+use autorail_core::{BackendKind, EngineRouting};
 use serde_json::json;
-use thinkrail_core::{BackendKind, EngineRouting};
 
 use super::SessionTrace;
 use crate::{
@@ -179,12 +179,12 @@ fn turn_failure_and_cancellation_do_not_become_success_or_unlock_before_settle()
     );
     projection.set_running(false);
     projection.set_running(true);
-    projection.error(thinkrail_core::SessionError {
+    projection.error(autorail_core::SessionError {
         code: "EXTERNAL".into(),
         message: "private response".into(),
         trace_id: None,
     });
-    projection.error(thinkrail_core::SessionError {
+    projection.error(autorail_core::SessionError {
         code: "EXTERNAL".into(),
         message: "duplicate engine failure frame".into(),
         trace_id: None,
@@ -281,7 +281,7 @@ fn pending_real_process_request_records_timeout_with_configured_limit() {
             Duration::from_millis(20),
         )
         .unwrap_err();
-    assert_eq!(error.kind(), Some(thinkrail_core::ErrorKind::Timeout));
+    assert_eq!(error.kind(), Some(autorail_core::ErrorKind::Timeout));
     live.shutdown();
     let output = String::from_utf8(bytes.lock().unwrap().clone()).unwrap();
     let terminals: Vec<_> = output

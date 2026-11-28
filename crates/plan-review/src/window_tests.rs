@@ -1,10 +1,10 @@
 use std::{cell::RefCell, path::PathBuf, sync::Arc};
 
-use tempfile::TempDir;
-use thinkrail_core::{
+use autorail_core::{
     Commit, ItemChange, PlanItemId, PlanReviewService, PlanScope, PlanStatus, Result, ReviewRecord,
     Verdict, WorkspaceId, WorkspaceRoots,
 };
+use tempfile::TempDir;
 
 use crate::{
     JsonPlanReviewStore,
@@ -182,7 +182,7 @@ fn a_closed_window_commits_only_its_delta_with_the_commit_subject() {
     assert_eq!((base.paths.len(), base.head.as_deref()), (0, Some("root")));
 
     git.edit("src/login.rs");
-    git.edit(".thinkrail/context/TASK-x.md");
+    git.edit(".autorail/context/TASK-x.md");
     chat.set(&step, PlanStatus::Done, Some("feat: login\nbody"));
     chat.reconcile(&git);
     assert_eq!(

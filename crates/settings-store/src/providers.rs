@@ -1,7 +1,7 @@
 //! `ProviderService`: providers, endpoints, models, keys and round-robin key selection
 //! (agent-settings 04 §2.2, §3.2–§3.4).
 
-use thinkrail_core::{
+use autorail_core::{
     Endpoint, Error, Provider, ProviderId, ProviderInput, ProviderKeyId, ProviderKeyInput,
     ProviderKeySummary, ProviderKeyUpdate, ProviderModel, ProviderService, Result, Secret,
     SelectedKey,

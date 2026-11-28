@@ -1,7 +1,7 @@
 //! Reading tool arguments: string fields, clearable fields and plan statuses.
 
+use autorail_core::{PlanStatus, Result};
 use serde_json::Value;
-use thinkrail_core::{PlanStatus, Result};
 
 use super::{Refusal, refuse};
 

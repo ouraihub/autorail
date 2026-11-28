@@ -1,5 +1,5 @@
 //! One live shell: the PTY, its threads and exit handling come from `lumakit-pty`; this layer
-//! keeps ThinkRail's replay history with contiguous byte offsets, the size it reports on attach,
+//! keeps AutoRail's replay history with contiguous byte offsets, the size it reports on attach,
 //! and the `TerminalEvent` publishing the panel consumes.
 
 use std::{
@@ -8,12 +8,12 @@ use std::{
     thread::{self, JoinHandle},
 };
 
-use lumakit_pty::{PtyRuntime, RuntimeError, RuntimeEvent, SpawnOptions, TermSize};
-use parking_lot::Mutex;
-use thinkrail_core::{
+use autorail_core::{
     Attached, Error, ErrorKind, GridSize, Result, Shell, TerminalEvent, TerminalRuntimeId,
     TerminalSink, WorkspaceId,
 };
+use lumakit_pty::{PtyRuntime, RuntimeError, RuntimeEvent, SpawnOptions, TermSize};
+use parking_lot::Mutex;
 use tracing::{info, warn};
 
 use crate::shell;
@@ -133,7 +133,7 @@ impl Runtime {
             let sink = request.sink;
             let span = tracing::Span::current();
             thread::Builder::new()
-                .name("thinkrail-terminal-publisher".into())
+                .name("autorail-terminal-publisher".into())
                 .spawn(move || span.in_scope(|| publish(&events, &id, &history, sink.as_ref())))
                 .map_err(|_| Error::external("无法读取终端"))?
         };
@@ -211,7 +211,7 @@ impl Runtime {
 impl Drop for Runtime {
     fn drop(&mut self) {
         if let Err(error) = self.shutdown() {
-            warn!(runtime = %self.id, code = %thinkrail_core::ErrorCode::code(&error), "terminal.runtime.drop_cleanup_failed");
+            warn!(runtime = %self.id, code = %autorail_core::ErrorCode::code(&error), "terminal.runtime.drop_cleanup_failed");
         }
     }
 }

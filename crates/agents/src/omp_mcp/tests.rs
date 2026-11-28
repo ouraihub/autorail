@@ -1,7 +1,7 @@
 use std::{fs, path::Path};
 
+use autorail_core::ErrorKind;
 use serde_json::{Value, json};
-use thinkrail_core::ErrorKind;
 
 use super::*;
 use crate::testing::{SECRETS, sample_routing};
@@ -19,7 +19,8 @@ fn merge_keeps_user_entries_and_unknown_fields_and_drops_stale_host_entries() {
     let current = json!({
         "mcpServers": {
             "user-tool": {"command": "uvx", "args": ["tool"], "timeout": 5000},
-            "thinkrail-gone": {"command": "old"},
+            "autorail-gone": {"command": "old"},
+            "thinkrail-docs": {"command": "before-rename"},
         },
         "disabledServers": ["user-other"],
         "futureField": {"x": 1},
@@ -32,10 +33,10 @@ fn merge_keeps_user_entries_and_unknown_fields_and_drops_stale_host_entries() {
         json!({
             "mcpServers": {
                 "user-tool": {"command": "uvx", "args": ["tool"], "timeout": 5000},
-                "thinkrail-echo": {"type": "stdio", "command": "node", "args": ["echo.js"],
-                                   "env": {"ECHO_TOKEN": "${THINKRAIL_MCP_5E6F7A8B_E0}"}},
-                "thinkrail-docs": {"type": "http", "url": "https://mcp.example.com/mcp",
-                                   "headers": {"Authorization": "${THINKRAIL_MCP_0A0B0C0D_H0}"}},
+                "autorail-echo": {"type": "stdio", "command": "node", "args": ["echo.js"],
+                                   "env": {"ECHO_TOKEN": "${AUTORAIL_MCP_5E6F7A8B_E0}"}},
+                "autorail-docs": {"type": "http", "url": "https://mcp.example.com/mcp",
+                                   "headers": {"Authorization": "${AUTORAIL_MCP_0A0B0C0D_H0}"}},
             },
             "disabledServers": ["user-other"],
             "futureField": {"x": 1},
@@ -86,7 +87,7 @@ fn sync_writes_references_never_values_and_leaves_invalid_files_alone() {
     for secret in SECRETS {
         assert!(!text.contains(secret), "mcp.json contains {secret}");
     }
-    assert!(text.contains("${THINKRAIL_MCP_5E6F7A8B_E0}"));
+    assert!(text.contains("${AUTORAIL_MCP_5E6F7A8B_E0}"));
 
     let modified = fs::metadata(&file).unwrap().modified().unwrap();
     sync(root.path(), &servers).unwrap();

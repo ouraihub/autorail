@@ -1,4 +1,4 @@
-use thinkrail_core::{
+use autorail_core::{
     ItemChange, Origin, PlanItem, PlanItemId, PlanStatus, ReviewOutcome, StepReviews, Verdict,
 };
 

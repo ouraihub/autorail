@@ -1,8 +1,8 @@
-use serde_json::json;
-use thinkrail_core::{
+use autorail_core::{
     ContentBlock, EngineRouting, ErrorKind, Interaction, InteractionAnswer, InteractionKind,
     InteractionOption, Role, ThinkingLevel, ToolStatus,
 };
+use serde_json::json;
 
 use super::{
     launch::{mcp_executable, preserve_user_routes},
@@ -66,7 +66,7 @@ fn tool_lifecycle_and_model_option() {
 /// The `configOptions` DSH returns for a reasoning model (`model-control.ts`).
 fn reasoning_options(current: &str) -> Value {
     json!([
-        {"id":"model","category":"model","type":"select","currentValue":"[\"thinkrail-1a2b3c4d-am\",\"claude-x\"]"},
+        {"id":"model","category":"model","type":"select","currentValue":"[\"autorail-1a2b3c4d-am\",\"claude-x\"]"},
         {"id":"reasoning_effort","category":"thought_level","type":"select","currentValue":current,
          "options":[{"value":"low","name":"Low"},{"value":"high","name":"High"}]}
     ])
@@ -75,8 +75,8 @@ fn reasoning_options(current: &str) -> Value {
 #[test]
 fn model_switch_sets_the_model_option_then_the_thought_level_option() {
     assert_eq!(
-        model_option("s1", "thinkrail-1a2b3c4d-am", "claude-x"),
-        json!({"sessionId":"s1","configId":"model","value":"[\"thinkrail-1a2b3c4d-am\",\"claude-x\"]"})
+        model_option("s1", "autorail-1a2b3c4d-am", "claude-x"),
+        json!({"sessionId":"s1","configId":"model","value":"[\"autorail-1a2b3c4d-am\",\"claude-x\"]"})
     );
     assert_eq!(
         effort_option("s1", &reasoning_options(""), ThinkingLevel::High).unwrap(),
@@ -97,7 +97,7 @@ fn effort_is_the_thought_level_current_value() {
     assert_eq!(
         (info.provider.as_deref(), info.id.as_str(), info.effort),
         (
-            Some("thinkrail-1a2b3c4d-am"),
+            Some("autorail-1a2b3c4d-am"),
             "claude-x",
             Some(ThinkingLevel::High)
         )
@@ -178,7 +178,7 @@ fn a_failed_turn_is_visible_in_the_transcript() {
 #[test]
 fn every_launch_patches_in_the_workflow() {
     let f = Fixture::new();
-    let patch = f.support_arg("dsh-thinkrail.patch.yml");
+    let patch = f.support_arg("dsh-autorail.patch.yml");
     for host_tools in [false, true] {
         let request = f.request(BackendKind::Dsh, None, host_tools, EngineRouting::default());
         let (spec, _) = launch_spec(&request).unwrap();
@@ -237,7 +237,7 @@ fn routing_env_is_the_whole_launch_environment() {
             "--profile",
             "acp",
             "--patch",
-            f.support_arg("dsh-thinkrail.patch.yml").as_str()
+            f.support_arg("dsh-autorail.patch.yml").as_str()
         ]
     );
     assert_eq!(spec.host_env, routing_vars(&routing));
@@ -250,7 +250,7 @@ fn routing_writes_the_provider_patch() {
     let routing = dsh_routing();
     let request = f.request(BackendKind::Dsh, None, false, routing.clone());
     let (spec, _) = launch_spec(&request).unwrap();
-    let patch = f.support_arg("dsh-thinkrail.patch.yml");
+    let patch = f.support_arg("dsh-autorail.patch.yml");
     assert_eq!(
         spec.host_args,
         ["--profile", "acp", "--patch", patch.as_str()]
@@ -268,7 +268,7 @@ fn session_parameters_append_the_projected_mcp_servers() {
     let f = Fixture::new();
     let mut routing = dsh_routing();
     let executable = std::env::current_exe().unwrap();
-    if let thinkrail_core::ProjectedMcpTransport::Stdio { command, .. } =
+    if let autorail_core::ProjectedMcpTransport::Stdio { command, .. } =
         &mut routing.mcp[0].transport
     {
         *command = executable.display().to_string();
@@ -285,7 +285,7 @@ fn session_parameters_append_the_projected_mcp_servers() {
         .iter()
         .map(|s| s["name"].as_str().unwrap())
         .collect();
-    assert_eq!(names, ["thinkrail", "thinkrail-echo", "thinkrail-docs"]);
+    assert_eq!(names, ["autorail", "autorail-echo", "autorail-docs"]);
     assert_eq!(
         params["mcpServers"][1]["env"],
         json!([{"name": "ECHO_TOKEN", "value": "sk-test-c"}])
@@ -320,7 +320,7 @@ fn a_failed_session_with_mcp_points_at_the_settings() {
     assert_eq!(error.kind(), Some(ErrorKind::External));
     assert!(
         error.to_string().contains("设置 → MCP 服务器")
-            && error.to_string().contains("thinkrail-echo"),
+            && error.to_string().contains("autorail-echo"),
         "{error}"
     );
     let without = f.request(BackendKind::Dsh, None, false, EngineRouting::default());
@@ -339,7 +339,7 @@ fn mcp_command_must_resolve_to_an_existing_absolute_file() {
         process::plain_path(&executable)
     );
     assert_eq!(
-        mcp_executable("thinkrail-surely-missing-mcp-command")
+        mcp_executable("autorail-surely-missing-mcp-command")
             .unwrap_err()
             .kind(),
         Some(ErrorKind::Invalid)
@@ -373,7 +373,7 @@ fn merging_dsh_routes_keeps_user_values_out_of_generated_files() {
         "\"Mine\""
     );
     assert_eq!(
-        config["projected"]["providers"]["thinkrail-1a2b3c4d-am"]["models"][0]["id"],
+        config["projected"]["providers"]["autorail-1a2b3c4d-am"]["models"][0]["id"],
         "claude-x"
     );
 }

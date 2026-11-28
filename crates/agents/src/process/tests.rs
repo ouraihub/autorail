@@ -13,7 +13,7 @@ fn credentials_and_engine_config_are_never_inherited() {
         "ANTHROPIC_BASE_URL",
         "GITHUB_TOKEN",
         "CUSTOM_BASE_URL",
-        "THINKRAIL_HOST_TOKEN",
+        "AUTORAIL_HOST_TOKEN",
     ] {
         assert!(is_isolated(name), "{name}");
     }
@@ -68,7 +68,7 @@ fn verbatim_prefixes_are_stripped_for_engines() {
 fn routing_env_is_applied_as_launch_variables() {
     let f = crate::testing::Fixture::new();
     let request = f.request(
-        thinkrail_core::BackendKind::Pi,
+        autorail_core::BackendKind::Pi,
         None,
         false,
         crate::testing::secret_routing(),

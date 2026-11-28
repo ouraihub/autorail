@@ -1,6 +1,7 @@
 //! Authenticated upstream forwarding and response streaming; no token or listener ownership.
 use super::{Body, blocking, error_response};
 use crate::{runtime, url};
+use autorail_core::{Protocol, Provider, ProviderService};
 use futures_util::TryStreamExt;
 use http_body_util::{BodyExt, StreamBody};
 use hyper::{
@@ -9,7 +10,6 @@ use hyper::{
     header::{self, HeaderMap, HeaderName, HeaderValue},
 };
 use std::{io, sync::Arc, time::Instant};
-use thinkrail_core::{Protocol, Provider, ProviderService};
 use tracing::{debug, warn};
 
 /// Headers never forwarded in either direction (RFC 9110 §7.6.1).
@@ -73,7 +73,7 @@ pub(super) async fn forward(
                 );
             }
             Err(error) => {
-                warn!(code = %thinkrail_core::ErrorCode::code(&error), "routing.gateway.key_lookup_failed");
+                warn!(code = %autorail_core::ErrorCode::code(&error), "routing.gateway.key_lookup_failed");
                 return error_response(StatusCode::BAD_GATEWAY, "无法读取网关 API 密钥");
             }
         }

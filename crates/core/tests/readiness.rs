@@ -4,7 +4,7 @@
     reason = "integration test helpers fail loudly"
 )]
 
-use thinkrail_core::{
+use autorail_core::{
     BackendKind::{Dsh, Omp, Pi},
     Readiness, readiness,
 };

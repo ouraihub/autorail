@@ -6,16 +6,16 @@ use gpui_kit::component::{
     menu::{DropdownMenu as _, PopupMenuItem},
 };
 
+use autorail_core::{ProjectId, WorkspaceKind};
+use autorail_ui::{
+    AutorailTheme,
+    components::{IconButton, PanelHeader, TreeRow, label},
+    metrics::{size, space, text},
+};
 use gpui_kit::{
     Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _, Render,
     StatefulInteractiveElement as _, Styled as _, Subscription, Window, assets::IconName,
     base::v_flex, prelude::FluentBuilder as _, px,
-};
-use thinkrail_core::{ProjectId, WorkspaceKind};
-use thinkrail_ui::{
-    ThinkrailTheme,
-    components::{IconButton, PanelHeader, TreeRow, label},
-    metrics::{size, space, text},
 };
 
 use crate::{
@@ -52,7 +52,7 @@ impl ProjectsPanel {
 
 impl Render for ProjectsPanel {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let (create, open) = (self.state.clone(), self.state.clone());
         let add = Button::new("project-open")
             .ghost()

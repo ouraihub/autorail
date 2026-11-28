@@ -42,7 +42,7 @@ pub fn bundled_theme_name(id: &str) -> Option<&'static str> {
 }
 
 pub const FONTS_TITLE: &str = "字体";
-pub const FONTS_DESCRIPTION: &str = "改动立即应用到 ThinkRail 的所有窗口。";
+pub const FONTS_DESCRIPTION: &str = "改动立即应用到 AutoRail 的所有窗口。";
 pub const PREVIEW_TITLE: &str = "重构设置对话框";
 pub const PREVIEW_META: &str = "main · 3 个文件 · 2 分钟前";
 pub const PREVIEW_BEFORE_BOLD: &str = "我把字体令牌集中到了一处，并更新了";
@@ -111,7 +111,7 @@ pub fn picker_use(family: &str) -> String {
 }
 
 pub const CUSTOM_FONTS_TITLE: &str = "自定义字体";
-pub const CUSTOM_FONTS_DESCRIPTION: &str = "这个文件夹里的字体不用安装就能在 ThinkRail 中使用。";
+pub const CUSTOM_FONTS_DESCRIPTION: &str = "这个文件夹里的字体不用安装就能在 AutoRail 中使用。";
 pub const CUSTOM_FONTS_CHOOSE: &str = "选择文件…";
 pub const CUSTOM_FONTS_HINT: &str = ".ttf 或 .otf。同名文件会替换旧文件。";
 pub const CUSTOM_FONTS_FOLDER: &str = "字体文件夹";

@@ -1,26 +1,26 @@
 @echo off
 setlocal
 
-rem Build and collect the ThinkRail Native release EXE.
+rem Build and collect the AutoRail Native release EXE.
 rem Keep this file CRLF and ASCII-only: cmd.exe reads batch files in the OEM code page.
 
 for %%R in ("%~dp0..\..") do set "ROOT=%%~fR\"
 set "TARGET=%ROOT%target\release"
-set "DIST=%ROOT%dist\thinkrail-native"
-set "ARCHIVE=%ROOT%dist\thinkrail-native-%~1-x64.zip"
-if "%~1"=="" set "ARCHIVE=%ROOT%dist\thinkrail-native-x64.zip"
+set "DIST=%ROOT%dist\autorail-native"
+set "ARCHIVE=%ROOT%dist\autorail-native-%~1-x64.zip"
+if "%~1"=="" set "ARCHIVE=%ROOT%dist\autorail-native-x64.zip"
 
 echo ============================================
-echo   ThinkRail Native - release package
+echo   AutoRail Native - release package
 echo ============================================
 echo.
 
 echo [1/3] Building the release EXE...
 call "%~dp0cargo-msvc.bat" build --workspace --release
 if errorlevel 1 goto fail
-if not exist "%TARGET%\thinkrail-native.exe" (
+if not exist "%TARGET%\autorail-native.exe" (
   echo ERROR: release EXE was not created. 1>&2
-  echo        %TARGET%\thinkrail-native.exe 1>&2
+  echo        %TARGET%\autorail-native.exe 1>&2
   goto fail
 )
 
@@ -29,7 +29,7 @@ if not exist "%ROOT%dist" mkdir "%ROOT%dist"
 if errorlevel 1 goto fail
 if not exist "%DIST%" mkdir "%DIST%"
 if errorlevel 1 goto fail
-copy /y "%TARGET%\thinkrail-native.exe" "%DIST%\thinkrail-native.exe" >nul
+copy /y "%TARGET%\autorail-native.exe" "%DIST%\autorail-native.exe" >nul
 if errorlevel 1 goto fail
 
 echo [3/3] Creating the portable archive...
@@ -44,17 +44,17 @@ if not defined POWERSHELL (
   goto fail
 )
 echo Using PowerShell: %POWERSHELL%
-set "THINKRAIL_DIST=%DIST%"
-set "THINKRAIL_ARCHIVE=%ARCHIVE%"
+set "AUTORAIL_DIST=%DIST%"
+set "AUTORAIL_ARCHIVE=%ARCHIVE%"
 "%POWERSHELL%" -NoProfile -ExecutionPolicy Bypass -Command ^
-  "$ErrorActionPreference = 'Stop'; $stage = Join-Path ([IO.Path]::GetTempPath()) ('thinkrail-native-zip-' + [guid]::NewGuid().ToString('N')); $payload = Join-Path $stage 'thinkrail-native'; try { New-Item -ItemType Directory -Path $payload -Force | Out-Null; Copy-Item -LiteralPath (Join-Path $env:THINKRAIL_DIST 'thinkrail-native.exe') -Destination $payload -Force; Compress-Archive -LiteralPath $payload -DestinationPath $env:THINKRAIL_ARCHIVE -CompressionLevel Optimal -Force } finally { Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue }"
+  "$ErrorActionPreference = 'Stop'; $stage = Join-Path ([IO.Path]::GetTempPath()) ('autorail-native-zip-' + [guid]::NewGuid().ToString('N')); $payload = Join-Path $stage 'autorail-native'; try { New-Item -ItemType Directory -Path $payload -Force | Out-Null; Copy-Item -LiteralPath (Join-Path $env:AUTORAIL_DIST 'autorail-native.exe') -Destination $payload -Force; Compress-Archive -LiteralPath $payload -DestinationPath $env:AUTORAIL_ARCHIVE -CompressionLevel Optimal -Force } finally { Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue }"
 if errorlevel 1 goto fail
 
 echo.
 echo ============================================
 echo   Done
 echo ============================================
-echo EXE:   %DIST%\thinkrail-native.exe
+echo EXE:   %DIST%\autorail-native.exe
 echo ZIP:   %ARCHIVE%
 echo Data:  %%USERPROFILE%%\.autorail or --data-dir ^<directory^>
 exit /b 0

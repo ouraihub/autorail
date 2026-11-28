@@ -7,22 +7,22 @@ use std::{
 };
 
 use anyhow::Context as _;
-use serde_json::Value;
-use thinkrail_agents::{DshRuntime, ManagedEngines, OmpRuntime, PiRuntime};
-use thinkrail_core::{
+use autorail_agents::{DshRuntime, ManagedEngines, OmpRuntime, PiRuntime};
+use autorail_core::{
     AgentRuntime, AppPrefService, BackendKind, ChatBindingService, ChatId, EngineSetup, Error,
     ErrorCode as _, HostToolAccess, HostToolHandler, HostToolOptions, HostToolResult, HostToolSpec,
     McpService, ModelPrefService, ModelRouter, PlanReviewService, PlanScope, ProviderProbe,
     ProviderService, Readiness, ReviewEvent, SessionEvent, SessionSink, TerminalEvent,
     TerminalService, TerminalSink, WorkspaceId, WorkspaceRoots, WorkspaceService,
 };
-use thinkrail_host_tools::{HostTools, ToolBridge};
-use thinkrail_observability::LogHandle;
-use thinkrail_plan_review::JsonPlanReviewStore;
-use thinkrail_routing::{Gateway, Probe, Router};
-use thinkrail_settings_store::SqliteSettingsStore;
-use thinkrail_terminal::PtyTerminalService;
-use thinkrail_workspace::GitWorkspaceService;
+use autorail_host_tools::{HostTools, ToolBridge};
+use autorail_observability::LogHandle;
+use autorail_plan_review::JsonPlanReviewStore;
+use autorail_routing::{Gateway, Probe, Router};
+use autorail_settings_store::SqliteSettingsStore;
+use autorail_terminal::PtyTerminalService;
+use autorail_workspace::GitWorkspaceService;
+use serde_json::Value;
 use tracing::{debug, error, warn};
 mod review;
 
@@ -39,7 +39,7 @@ struct HostToolsHub {
 #[derive(Clone)]
 pub struct Services {
     pub workspace: Arc<dyn WorkspaceService>,
-    /// Which engine each chat runs and its native session (`thinkrail.db`).
+    /// Which engine each chat runs and its native session (`autorail.db`).
     pub bindings: Arc<dyn ChatBindingService>,
     pub terminals: Arc<dyn TerminalService>,
     pub plans: Arc<dyn PlanReviewService>,
@@ -78,7 +78,7 @@ impl Services {
 
     /// The default Agent against what 编码搭档 finds installed (agent-settings 07 §5.1). Blocking,
     /// no network; `Ready` also hands back the launch to use.
-    pub fn readiness(&self) -> thinkrail_core::Result<(Readiness, Option<thinkrail_core::Launch>)> {
+    pub fn readiness(&self) -> autorail_core::Result<(Readiness, Option<autorail_core::Launch>)> {
         let default = self.prefs.prefs()?.default_agent;
         let mut installed = Vec::new();
         let mut launch = None;
@@ -90,21 +90,21 @@ impl Services {
                 }
             }
         }
-        Ok((thinkrail_core::readiness(default, &installed), launch))
+        Ok((autorail_core::readiness(default, &installed), launch))
     }
 
     /// The install of `backend` for resuming a bound chat; `None` when 编码搭档 no longer finds it.
     pub fn launch(
         &self,
         backend: BackendKind,
-    ) -> thinkrail_core::Result<Option<thinkrail_core::Launch>> {
+    ) -> autorail_core::Result<Option<autorail_core::Launch>> {
         Ok(self.engines.status(backend)?.map(|install| install.launch))
     }
 
     pub fn host_tool_options(
         &self,
         backend: BackendKind,
-    ) -> thinkrail_core::Result<HostToolOptions> {
+    ) -> autorail_core::Result<HostToolOptions> {
         Ok(HostToolOptions {
             request_review: self.prefs.prefs()?.review.agent_review,
             async_review: backend == BackendKind::Dsh,
@@ -135,7 +135,7 @@ impl Services {
     }
 
     /// Creates this chat's isolated generated-engine directory.
-    pub fn support_dir(&self, chat: &ChatId) -> thinkrail_core::Result<PathBuf> {
+    pub fn support_dir(&self, chat: &ChatId) -> autorail_core::Result<PathBuf> {
         let path = self.engine_support_dir.join(chat.as_str());
         std::fs::create_dir_all(&path).map_err(|source| Error::Io {
             context: "无法创建 Agent 辅助目录".into(),
@@ -145,7 +145,7 @@ impl Services {
     }
 
     /// Removes generated files while leaving native engine history untouched.
-    pub fn remove_support_dir(&self, chat: &ChatId) -> thinkrail_core::Result<()> {
+    pub fn remove_support_dir(&self, chat: &ChatId) -> autorail_core::Result<()> {
         let path = self.engine_support_dir.join(chat.as_str());
         match std::fs::remove_dir_all(&path) {
             Ok(()) => Ok(()),
@@ -182,7 +182,7 @@ impl HostToolHandler for NotifyingTools {
         options: HostToolOptions,
         name: &str,
         arguments: Value,
-    ) -> thinkrail_core::Result<HostToolResult> {
+    ) -> autorail_core::Result<HostToolResult> {
         let started = std::time::Instant::now();
         // The engine/bridge owns the operation; retain its trace across this final boundary.
         let call_span = tracing::debug_span!("host_tool", chat_id = %scope.chat,
@@ -327,7 +327,7 @@ fn start_host_tools(
     plans: Arc<dyn PlanReviewService>,
     workspace: Arc<dyn WorkspaceService>,
     prefs: Arc<dyn ModelPrefService>,
-    runner: Arc<dyn thinkrail_core::ReviewRunner>,
+    runner: Arc<dyn autorail_core::ReviewRunner>,
     changed: async_channel::Sender<(tracing::Span, PlanScope)>,
 ) -> Option<Arc<HostToolsHub>> {
     let executable = match std::env::current_exe() {

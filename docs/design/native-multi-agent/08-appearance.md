@@ -29,7 +29,7 @@
 - 设置对话框只有一个“AGENT”分组，`Page` 枚举里有 5 个页面（`crates/app/src/panels/settings/mod.rs:31-37,191-200`）。
 - 只内置了 `dark`、`light` 两个主题（`crates/ui/themes/`，与原版文件一致）。启动时由 `--light` 参数二选一，运行中不能切换（`crates/app/src/main.rs:44-53,111`）。
 - 字体和字号都是常量：`metrics::text::*` 一共 174 处调用，都经过 `components::TextStyled::text_style` 这一个入口。终端直接用 `fonts::CODE` 和 `text::CODE_TEXT`，单元格宽度在创建时按 `字号 × 0.6` 估算（`panels/terminal.rs:96-112`）。
-- 偏好存在 `thinkrail.db` 的 `app_prefs` 表里（键值对），目前只有日志页的开关和日志级别（`crates/settings-store/src/app_prefs.rs`）。
+- 偏好存在 `autorail.db` 的 `app_prefs` 表里（键值对），目前只有日志页的开关和日志级别（`crates/settings-store/src/app_prefs.rs`）。
 - GPUI 提供了需要的能力：`window.appearance()` 和 `observe_window_appearance`（系统深浅色）、`text_system().all_font_names()`（本机字体）、`add_fonts`（运行中注册字体文件）、`FontFallbacks`、`FontFeatures`、`refresh_windows`（重绘所有窗口）、`prompt_for_paths`（选择文件）、`reveal_path`（在资源管理器中显示）。
 - DirectWrite 的限制（**源码**，实现时读到）：不显式设为 0 时，`liga`、`clig`、`calt` 都默认打开，所以改动前的原生版其实一直在画 JetBrains Mono 的连字，而原版默认 `font-variant-ligatures: none`；`FontFallbacks` 只在系统已安装的字体里找，注册进来的自定义字体不能当备用字体；首选字体不存在时，不会用 `Font.fallbacks`，而是用 GPUI 自带的回落列表。
 
@@ -43,7 +43,7 @@
 | A4 | 6 个内置主题全部带上。主题目录、解析规则、配对、对比度切换、系列匹配都放在 `crates/ui` 的 `theme/catalog.rs`，逻辑逐条按第 1 节移植。主题文件按原版 v2 格式解析，`dangerHover` / `onDanger` 可以省略，按原版规则推导（`danger` 的各通道乘以 0.88；`text`、`background` 中对两种底色对比度更高的那个）。 |
 | A5 | 自定义主题：`<数据目录>/themes/*.theme.json`，限制与原版相同（256 KB、64 个、嵌套 32 层）；id 加 `user.` 前缀；文件坏了逐个显示原因。每秒检查一次目录（名称、大小、修改时间），有变化就重新读取并刷新。回落和推导出的另一个配对槽位只从内置主题里选。 |
 | A6 | 跟随系统：用 GPUI 的 `window.appearance()`；系统切换深浅色时，经 `observe_window_appearance` 重新解析并重绘。 |
-| A7 | 应用方式：`ThinkrailTheme::install` 接收解析后的主题；所有视图在渲染时读全局主题和字体设置，改动后调用 `refresh_windows`，所有窗口立即更新。启动时在打开窗口前读一次偏好，第一帧就是用户选的主题，不会先闪一下默认主题。 |
+| A7 | 应用方式：`AutorailTheme::install` 接收解析后的主题；所有视图在渲染时读全局主题和字体设置，改动后调用 `refresh_windows`，所有窗口立即更新。启动时在打开窗口前读一次偏好，第一帧就是用户选的主题，不会先闪一下默认主题。 |
 | A8 | `--light` 启动参数删除：主题由外观设置决定。（多 Agent 设计包没有记录这个参数。） |
 | A9 | 字体在运行中生效：`crates/ui` 新增 `Typography`（界面字体、代码字体、备用字体、代码字号、连字、字重偏移），`text_style` 从它取字体名、字重和代码字号，174 处调用方都不用改。`text_style` 拿不到 `App`，所以 `Typography` 存在一个进程级的 `RwLock` 里，只由 UI 线程写入。各代码样式保持和默认 13 px 的差值：`CODE_TEXT`、`CODE_DOCUMENT` 等于代码字号，`CODE_SMALL` 等于代码字号减 2，默认设置下界面不变。品牌字体 Orbitron 不受影响。 |
 | A10 | 字重偏移加到每个样式的字重上。内置字体是静态字重文件（Geist 300/400/500/600，JetBrains Mono 400/500），偏移后取最接近的那个字重，所以只能分档变化；页面在内置字体下显示原版的“只有几个固定字重，滑块会分档改变它”提示。 |

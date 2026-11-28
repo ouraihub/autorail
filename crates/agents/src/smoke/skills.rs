@@ -3,7 +3,7 @@
 
 use std::{fs, sync::Arc};
 
-use thinkrail_core::{AgentRuntime, BackendKind, StartSession};
+use autorail_core::{AgentRuntime, BackendKind, StartSession};
 
 use super::{Fixture, fixture, placeholder_routing, request};
 use crate::{DshRuntime, OmpRuntime, PiRuntime, projection::tests::Events};
@@ -113,10 +113,10 @@ fn assert_setup_skill_expanded(body: &str) {
 }
 
 #[test]
-#[ignore = "needs THINKRAIL_SMOKE_PI"]
+#[ignore = "needs AUTORAIL_SMOKE_PI"]
 fn pi_expands_the_bundled_setup_skill() {
     let f = fixture();
-    let request = request(BackendKind::Pi, "THINKRAIL_SMOKE_PI", &f);
+    let request = request(BackendKind::Pi, "AUTORAIL_SMOKE_PI", &f);
     assert_setup_skill_expanded(&skill_round(
         &PiRuntime::new(),
         request,
@@ -126,10 +126,10 @@ fn pi_expands_the_bundled_setup_skill() {
 }
 
 #[test]
-#[ignore = "needs THINKRAIL_SMOKE_OMP"]
+#[ignore = "needs AUTORAIL_SMOKE_OMP"]
 fn omp_expands_the_bundled_setup_skill() {
     let f = fixture();
-    let request = request(BackendKind::Omp, "THINKRAIL_SMOKE_OMP", &f);
+    let request = request(BackendKind::Omp, "AUTORAIL_SMOKE_OMP", &f);
     assert_setup_skill_expanded(&skill_round(
         &OmpRuntime::new(),
         request,
@@ -139,10 +139,10 @@ fn omp_expands_the_bundled_setup_skill() {
 }
 
 #[test]
-#[ignore = "needs THINKRAIL_SMOKE_DSH"]
+#[ignore = "needs AUTORAIL_SMOKE_DSH"]
 fn dsh_expands_the_bundled_setup_skill() {
     let f = fixture();
-    let request = request(BackendKind::Dsh, "THINKRAIL_SMOKE_DSH", &f);
+    let request = request(BackendKind::Dsh, "AUTORAIL_SMOKE_DSH", &f);
     assert_setup_skill_expanded(&skill_round(
         &DshRuntime::new(),
         request,

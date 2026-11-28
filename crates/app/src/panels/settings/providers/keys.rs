@@ -1,5 +1,9 @@
 //! Native key labels/enabled state and async writes; shared key rows and manager composition.
 
+use autorail_core::{
+    ProviderId, ProviderKeyId, ProviderKeyInput, ProviderKeySummary, ProviderKeyUpdate, Secret,
+};
+use autorail_ui::{components::label, metrics::text};
 use gpui_kit::{
     AppContext as _, ClipboardItem, Context, Entity, IntoElement, ParentElement as _, Render,
     Styled as _, Subscription, Window,
@@ -12,10 +16,6 @@ use gpui_kit::{
 };
 use lumakit_design::{components::settings::KeyRow, metrics::size};
 use lumakit_gpui::providers as ui;
-use thinkrail_core::{
-    ProviderId, ProviderKeyId, ProviderKeyInput, ProviderKeySummary, ProviderKeyUpdate, Secret,
-};
-use thinkrail_ui::{components::label, metrics::text};
 
 use super::{ProvidersPage, error_text, theme, write};
 use crate::{state::run, strings::settings_providers as s};

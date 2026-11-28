@@ -2,7 +2,7 @@
 
 use std::{fs, sync::Arc};
 
-use thinkrail_core::{
+use autorail_core::{
     AgentRuntime, BackendKind, CommandSource, ContentBlock, Role, SessionPhase, SlashCommand,
 };
 
@@ -16,12 +16,12 @@ fn print(commands: &[SlashCommand]) {
 }
 
 #[test]
-#[ignore = "needs THINKRAIL_SMOKE_PI"]
+#[ignore = "needs AUTORAIL_SMOKE_PI"]
 fn pi_lists_commands_and_renames_the_session() {
     let f = fixture();
     let session = PiRuntime::new()
         .start(
-            request(BackendKind::Pi, "THINKRAIL_SMOKE_PI", &f),
+            request(BackendKind::Pi, "AUTORAIL_SMOKE_PI", &f),
             Arc::new(Events::default()),
         )
         .unwrap_or_else(|e| panic!("start: {e}"));
@@ -60,7 +60,7 @@ fn pi_lists_commands_and_renames_the_session() {
 }
 
 #[test]
-#[ignore = "needs THINKRAIL_SMOKE_OMP"]
+#[ignore = "needs AUTORAIL_SMOKE_OMP"]
 fn omp_lists_its_builtin_commands() {
     let f = fixture();
     // A keyless local placeholder model: OMP refuses to start without a default model.
@@ -71,7 +71,7 @@ fn omp_lists_its_builtin_commands() {
     .unwrap();
     let session = OmpRuntime::new()
         .start(
-            request(BackendKind::Omp, "THINKRAIL_SMOKE_OMP", &f),
+            request(BackendKind::Omp, "AUTORAIL_SMOKE_OMP", &f),
             Arc::new(Events::default()),
         )
         .unwrap_or_else(|e| panic!("start: {e}"));

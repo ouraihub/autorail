@@ -1,4 +1,4 @@
-# ThinkRail Native
+# AutoRail Native
 
 A Rust/GPUI desktop workbench with in-process Rust application services. The user picks pi, OMP or DSH as the default Agent on the 编码搭档 page (installed by the app or found on `PATH`); each chat stays bound to the backend it was created with. Each external engine owns its model loop, native history and tools.
 
@@ -11,7 +11,7 @@ A Cargo workspace of single-purpose crates. `core` holds the contracts; service 
 - `settings-store`: one Turso database for global provider endpoints/models/keys, model preferences (including the default Agent), chat bindings and global/project MCP configuration. Provider writes are revisioned; secret values are never serialized into engine support files.
 - `routing`: prepares typed engine projections, read-only launch signatures, the authenticated loopback gateway and provider probes. Depends on `core` only; stores are injected through traits.
 - `agents`: official pi / OMP JSONL and DSH ACP subprocess adapters, one `AgentRuntime` per backend. Node/Bun may run the selected external engine; neither runs application business services. Every launch stages the original ThinkRail workflow skills (`crates/agents/skills`, from `pi-thinkrail-workflow`, `spec-graph` and `pi-todos`) and loads them through the engine's own skill path (pi `--skill`, OMP `skills.customDirectories`, DSH `skill-filesystem.customSkillDirs`), plus the original `WORKFLOW_RULE` / `SPEC_RULE` system-prompt sections. The engine expands skill commands itself: `/skill:<name>` for pi and OMP, `/<name>` for DSH.
-- `host-tools`: the TODO / review and `spec_*` tool core over `plan-review`'s plan semantics and the workspace's spec files, the host's authenticated named pipe, and the stdio MCP server behind `thinkrail-native mcp-host`. pi and DSH reach it through that subcommand, OMP in-process through `set_host_tools`.
+- `host-tools`: the TODO / review and `spec_*` tool core over `plan-review`'s plan semantics and the workspace's spec files, the host's authenticated named pipe, and the stdio MCP server behind `autorail-native mcp-host`. pi and DSH reach it through that subcommand, OMP in-process through `set_host_tools`.
 - `ui`: visual tokens taken from the original ThinkRail themes, bundled fonts and stateless components. No services.
 - `observability`: the tracing subscriber, daily Beijing-time log files, runtime log level and bounded text tail. Reuses LumaKit's `TraceContext`/operation lifecycle; the tail exposes structured trace IDs and operations without inventing IDs for startup lines.
 - `app`: composition root and GPUI panels. `state::run` carries one root span across the background job and completion; reviewer threads, private session sinks and review-event channel envelopes retain their review span. Core event DTOs remain independent of the logging implementation.
@@ -83,7 +83,7 @@ As of 2026-11-02 no production file exceeds 500 lines. The 15 files that did wer
 
 The host is the only writer of application metadata. Engine native history is not converted into application state or rewritten across engines. Client layout belongs to each window. A new default never changes an existing chat's backend.
 
-Settings are global across engines; effective MCP configuration is project-scoped. Default model preferences and the default Agent apply only to new chats. Configuration changes dispose idle engines (or defer until idle), preserve their native binding and restart only on the next send. Engines use their own default config directories; per-chat support files and gateway tokens are cleaned up after disposal, before another launch can use the same support directory. DSH user routes are merged without rewriting user YAML; OMP merges only host-owned `thinkrail-` entries in `mcp.json`.
+Settings are global across engines; effective MCP configuration is project-scoped. Default model preferences and the default Agent apply only to new chats. Configuration changes dispose idle engines (or defer until idle), preserve their native binding and restart only on the next send. Engines use their own default config directories; per-chat support files and gateway tokens are cleaned up after disposal, before another launch can use the same support directory. DSH user routes are merged without rewriting user YAML; OMP merges only host-owned `autorail-` entries in `mcp.json`.
 
 Source application services are ported only when used by a reachable feature. No browser application, legacy desktop carrier, website or unrelated publishing pipeline is copied into this project. Migration is based on observable behavior, not retained file count.
 

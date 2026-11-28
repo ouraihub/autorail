@@ -1,7 +1,7 @@
 //! Saved-config model discovery; picker editing and writes live in `picker`.
 
+use autorail_core::ProbeTarget;
 use gpui_kit::{Context, Window};
-use thinkrail_core::ProbeTarget;
 
 use super::super::ProvidersPage;
 use crate::state::run;

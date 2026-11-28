@@ -14,10 +14,10 @@ Implemented in the native tree:
 - Workbench review-event pumping and TODO row review-status projection: running, approved, changes requested, and failed.
 
 The R7/R8 contract is implemented in the preceding section. Remaining validation is real-engine smoke:
-the reviewer runtime must be exercised with `THINKRAIL_SMOKE_PI`, `THINKRAIL_SMOKE_OMP`, and
-`THINKRAIL_SMOKE_DSH`; ignored smoke tests remain intentional when those variables are absent.
+the reviewer runtime must be exercised with `AUTORAIL_SMOKE_PI`, `AUTORAIL_SMOKE_OMP`, and
+`AUTORAIL_SMOKE_DSH`; ignored smoke tests remain intentional when those variables are absent.
 
-Verification completed for the implemented layers: workspace-wide `cargo check --workspace --all-targets`; focused tests for `thinkrail-agents`, `thinkrail-host-tools`, and `thinkrail-plan-review` (63, 15, 14 integration/spec, and 26 tests respectively, all passing).
+Verification completed for the implemented layers: workspace-wide `cargo check --workspace --all-targets`; focused tests for `autorail-agents`, `autorail-host-tools`, and `autorail-plan-review` (63, 15, 14 integration/spec, and 26 tests respectively, all passing).
 
 ## R7/R8 Native integration contract
 
@@ -86,4 +86,4 @@ cycle exposes `发给 Agent 修复`; failure exposes `重试`. Both actions use 
 - Plan-row projection tests cover running, open findings count, approved, failed, and check states.
 - Workspace-wide `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`, and
   `cargo test --workspace` remain required. Real-engine smoke tests are separate and stay ignored
-  unless the corresponding `THINKRAIL_SMOKE_*` executable variables are set.
+  unless the corresponding `AUTORAIL_SMOKE_*` executable variables are set.

@@ -1,16 +1,16 @@
 use std::{fmt::Debug, fs, path::Path, sync::Arc, thread};
 
-use tempfile::TempDir;
-use thinkrail_core::{
+use autorail_core::{
     Access, Endpoint, EnvValue, ErrorKind, Header, McpOrigin, McpScope, McpServer, McpServerInput,
     McpService, McpTransport, ModelPrefService, ModelRef, ModelType, ProjectId, Protocol, Provider,
     ProviderId, ProviderInput, ProviderKeyId, ProviderKeyInput, ProviderKeyUpdate, ProviderModel,
     ProviderService, Result, ReviewPrefs, ReviewSwitch, Secret, ThinkingLevel,
 };
+use tempfile::TempDir;
 
 use crate::{SqliteSettingsStore, mask::mask};
 
-const DB: &str = "thinkrail.db";
+const DB: &str = "autorail.db";
 
 fn open(directory: &TempDir) -> SqliteSettingsStore {
     SqliteSettingsStore::open(&directory.path().join("data").join(DB)).unwrap()

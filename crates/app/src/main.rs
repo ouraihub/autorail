@@ -1,4 +1,4 @@
-//! ThinkRail Native desktop app: composition root and GPUI views; logging is `thinkrail-observability`.
+//! AutoRail Native desktop app: composition root and GPUI views; logging is `autorail-observability`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -15,11 +15,11 @@ mod workbench;
 use std::path::PathBuf;
 
 use anyhow::{Context as _, bail};
+use autorail_ui::{UiAssets, fonts};
 use gpui_kit::{
     AppContext as _, QuitMode, TitlebarOptions, WindowBounds, WindowOptions, component::TitleBar,
     px, size,
 };
-use thinkrail_ui::{UiAssets, fonts};
 use tracing::{info, warn};
 
 struct Args {
@@ -33,14 +33,41 @@ fn derive_paths(
     user_profile: Option<PathBuf>,
 ) -> anyhow::Result<(PathBuf, PathBuf)> {
     match data_dir {
-        Some(dir) => Ok((dir.clone(), dir.join("thinkrail.db"))),
+        Some(dir) => Ok((dir.clone(), dir.join("autorail.db"))),
         None => {
             let data_dir = user_profile
                 .ok_or_else(|| anyhow::anyhow!("找不到用户目录，请用 --data-dir 指定数据目录"))?
                 .join(".autorail");
-            Ok((data_dir, exe_dir.join("data").join("thinkrail.db")))
+            Ok((data_dir, exe_dir.join("data").join("autorail.db")))
         }
     }
+}
+
+/// Database name before the AutoRail rename.
+const LEGACY_DB: &str = "thinkrail.db";
+
+/// Renames `thinkrail.db` (and its WAL/SHM side files) next to `db` to `db`'s name, once: only
+/// when `db` does not exist yet, so a database created after the rename is never overwritten.
+fn migrate_legacy_db(db: &std::path::Path) -> std::io::Result<bool> {
+    let Some(dir) = db.parent() else {
+        return Ok(false);
+    };
+    let legacy = dir.join(LEGACY_DB);
+    if db.exists() || !legacy.exists() {
+        return Ok(false);
+    }
+    for suffix in ["-wal", "-shm"] {
+        let mut from = legacy.clone().into_os_string();
+        from.push(suffix);
+        let from = PathBuf::from(from);
+        if from.exists() {
+            let mut to = db.as_os_str().to_owned();
+            to.push(suffix);
+            std::fs::rename(&from, PathBuf::from(to))?;
+        }
+    }
+    std::fs::rename(&legacy, db)?;
+    Ok(true)
 }
 
 fn args() -> anyhow::Result<Args> {
@@ -74,11 +101,11 @@ fn main() {
         .nth(1)
         .is_some_and(|arg| arg == "mcp-host")
     {
-        if thinkrail_host_tools::run_mcp_stdio().is_err() {
+        if autorail_host_tools::run_mcp_stdio().is_err() {
             use std::io::Write as _;
             if writeln!(
                 std::io::stderr(),
-                "ThinkRail MCP host failed [MCP_HOST_FAILED]"
+                "AutoRail MCP host failed [MCP_HOST_FAILED]"
             )
             .is_err()
             {
@@ -92,13 +119,19 @@ fn main() {
         Ok(args) => args,
         Err(_) => fail("启动参数无效，请检查 --data-dir <目录> [STARTUP_ARGUMENTS_INVALID]"),
     };
-    let log = match thinkrail_observability::init(&args.data_dir) {
+    let log = match autorail_observability::init(&args.data_dir) {
         Ok(handle) => std::sync::Arc::new(handle),
         Err(_) => fail("日志初始化失败，请检查数据目录权限 [LOG_INIT_FAILED]"),
     };
     info!(version = env!("CARGO_PKG_VERSION"), "app.starting");
-    let (startup_trace, startup) =
-        thinkrail_observability::TraceContext::root("app.startup", "app");
+    match migrate_legacy_db(&args.db_path) {
+        Ok(true) => info!(from = LEGACY_DB, "app.db.migrated"),
+        Ok(false) => {}
+        Err(_) => fail(
+            "无法把旧数据库 thinkrail.db 改名为 autorail.db，请检查数据目录权限 [DB_MIGRATION_FAILED]",
+        ),
+    }
+    let (startup_trace, startup) = autorail_observability::TraceContext::root("app.startup", "app");
     let startup_span = startup.span().clone();
     let built =
         startup_span.in_scope(|| services::build(&args.data_dir, &args.db_path, log.clone()));
@@ -106,8 +139,8 @@ fn main() {
         Ok(built) => built,
         Err(error) => {
             let code = error
-                .downcast_ref::<thinkrail_core::Error>()
-                .map(thinkrail_core::ErrorCode::code)
+                .downcast_ref::<autorail_core::Error>()
+                .map(autorail_core::ErrorCode::code)
                 .unwrap_or("STARTUP_FAILED");
             startup.fail(code);
             drop(log);
@@ -174,14 +207,14 @@ fn main() {
 /// Reports a failure that happens before logging exists (04 §3 allows stderr only here), then exits.
 fn fail(message: &str) -> ! {
     use std::io::Write as _;
-    if writeln!(std::io::stderr(), "ThinkRail Native 无法启动：{message}").is_err() {
+    if writeln!(std::io::stderr(), "AutoRail Native 无法启动：{message}").is_err() {
         std::process::exit(3);
     }
     std::process::exit(2)
 }
 #[cfg(test)]
 mod tests {
-    use super::derive_paths;
+    use super::{derive_paths, migrate_legacy_db};
     use std::path::PathBuf;
 
     #[test]
@@ -193,7 +226,7 @@ mod tests {
         )
         .expect("path derivation");
         assert_eq!(data, PathBuf::from("C:/data"));
-        assert_eq!(db, PathBuf::from("C:/data/thinkrail.db"));
+        assert_eq!(db, PathBuf::from("C:/data/autorail.db"));
     }
 
     #[test]
@@ -205,6 +238,26 @@ mod tests {
         )
         .expect("path derivation");
         assert_eq!(data, PathBuf::from("C:/user/.autorail"));
-        assert_eq!(db, PathBuf::from("C:/exe/data/thinkrail.db"));
+        assert_eq!(db, PathBuf::from("C:/exe/data/autorail.db"));
+    }
+
+    #[test]
+    fn legacy_database_and_wal_move_to_the_new_name_once() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let db = dir.path().join("autorail.db");
+        std::fs::write(dir.path().join("thinkrail.db"), "old").expect("write db");
+        std::fs::write(dir.path().join("thinkrail.db-wal"), "wal").expect("write wal");
+        assert!(migrate_legacy_db(&db).expect("migrate"));
+        assert_eq!(std::fs::read_to_string(&db).expect("read db"), "old");
+        assert_eq!(
+            std::fs::read_to_string(dir.path().join("autorail.db-wal")).expect("read wal"),
+            "wal"
+        );
+        assert!(!dir.path().join("thinkrail.db").exists());
+
+        // A database created after the rename always wins over a leftover legacy file.
+        std::fs::write(dir.path().join("thinkrail.db"), "stale").expect("write stale");
+        assert!(!migrate_legacy_db(&db).expect("second run"));
+        assert_eq!(std::fs::read_to_string(&db).expect("read db"), "old");
     }
 }

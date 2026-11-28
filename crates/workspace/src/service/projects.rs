@@ -2,7 +2,7 @@
 
 use std::{fs, path::Path};
 
-use thinkrail_core::{
+use autorail_core::{
     Error, ErrorCode, ErrorKind, IoContext, Project, ProjectId, Result, Workspace, WorkspaceId,
     WorkspaceKind,
 };

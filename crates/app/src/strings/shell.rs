@@ -1,5 +1,5 @@
-pub const WINDOW_TITLE: &str = "ThinkRail 原生工作台";
-pub const BRAND: &str = "ThinkRail";
+pub const WINDOW_TITLE: &str = "AutoRail 原生工作台";
+pub const BRAND: &str = "AutoRail";
 pub const PROJECT: &str = "项目";
 pub const WORKSPACE: &str = "工作区";
 pub const BRANCH: &str = "分支";

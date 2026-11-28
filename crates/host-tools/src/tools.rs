@@ -5,12 +5,12 @@
 
 use std::sync::{Arc, LazyLock};
 
-use serde_json::{Value, json};
-use thinkrail_core::{
+use autorail_core::{
     Error, ErrorKind, HostToolHandler, HostToolOptions, HostToolResult, HostToolSpec,
     ModelPrefService, Plan, PlanReviewService, PlanScope, Result, ReviewRunner, WorkspaceRoots,
     WorkspaceService,
 };
+use serde_json::{Value, json};
 
 mod args;
 mod plan;

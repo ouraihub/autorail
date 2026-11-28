@@ -6,12 +6,12 @@ use std::{
     sync::Arc,
 };
 
-use serde::{Deserialize, Serialize};
-use thinkrail_core::{
+use autorail_core::{
     Baseline, Error, IoContext, NewReviewComment, Plan, PlanItemId, PlanReviewService, PlanScope,
     PlanStatus, Result, ReviewComment, ReviewId, ReviewPackage, ReviewState, StepReviews,
     WorkspaceRoots,
 };
+use serde::{Deserialize, Serialize};
 use tracing::debug;
 
 use crate::{anchor, plan_ops};

@@ -1,5 +1,5 @@
+use autorail_core::{ErrorKind, ProjectedModel, ThinkingLevel};
 use serde_json::json;
-use thinkrail_core::{ErrorKind, ProjectedModel, ThinkingLevel};
 
 use super::*;
 use crate::testing::{SECRETS, dsh_routing, sample_routing};
@@ -34,18 +34,18 @@ fn acp_mcp_servers_carry_values_from_the_routing_env() {
     assert_eq!(
         servers,
         [
-            json!({"name": "thinkrail-echo", "command": "node", "args": ["echo.js"], "env": [{"name": "ECHO_TOKEN", "value": "sk-test-c"}]}),
-            json!({"type": "http", "name": "thinkrail-docs", "url": "https://mcp.example.com/mcp",
+            json!({"name": "autorail-echo", "command": "node", "args": ["echo.js"], "env": [{"name": "ECHO_TOKEN", "value": "sk-test-c"}]}),
+            json!({"type": "http", "name": "autorail-docs", "url": "https://mcp.example.com/mcp",
                    "headers": [{"name": "Authorization", "value": "Bearer sk-test-a"}]}),
         ]
     );
     let mut missing = routing;
     missing
         .env
-        .retain(|(name, _)| name != "THINKRAIL_MCP_5E6F7A8B_E0");
+        .retain(|(name, _)| name != "AUTORAIL_MCP_5E6F7A8B_E0");
     let error = acp_mcp_servers(&missing).unwrap_err();
     assert_eq!(error.kind(), Some(ErrorKind::Invalid));
-    assert!(error.to_string().contains("THINKRAIL_MCP_5E6F7A8B_E0"));
+    assert!(error.to_string().contains("AUTORAIL_MCP_5E6F7A8B_E0"));
 }
 
 fn model(reasoning: bool, efforts: Vec<ThinkingLevel>) -> ProjectedModel {

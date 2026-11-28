@@ -1,10 +1,10 @@
 use std::{fs, path::Path};
 
-use tempfile::TempDir;
-use thinkrail_core::{
+use autorail_core::{
     ChangeStatus, DiffRequest, EntryKind, ErrorKind, FileContent, NewWorkspace, Project,
     WorkspaceId, WorkspaceKind, WorkspaceRoots, WorkspaceService,
 };
+use tempfile::TempDir;
 
 use crate::{GitWorkspaceService, git};
 
@@ -39,7 +39,7 @@ fn fixture() -> (TempDir, GitWorkspaceService, Project, WorkspaceId) {
 }
 
 #[track_caller]
-fn kind<T: std::fmt::Debug>(result: thinkrail_core::Result<T>, expected: ErrorKind) {
+fn kind<T: std::fmt::Debug>(result: autorail_core::Result<T>, expected: ErrorKind) {
     assert_eq!(result.unwrap_err().kind(), Some(expected));
 }
 
@@ -340,7 +340,7 @@ fn a_plain_folder_is_initialized_and_never_nested() {
 fn create_project_makes_an_empty_committed_repo_and_refuses_a_full_folder() {
     let temp = TempDir::new().unwrap();
     let service = GitWorkspaceService::open(&temp.path().join("data")).unwrap();
-    let parent = temp.path().join("thinkrail");
+    let parent = temp.path().join("autorail");
     let project = service.create_project(&parent, "天气 app").unwrap();
     assert_eq!(project.name, "天气 app");
     assert!(

@@ -1,12 +1,12 @@
 [package]
-name = "thinkrail-native"
+name = "autorail-native"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "thinkrail-native"
+name = "autorail-native"
 path = "src/main.rs"
 
 [dependencies]
@@ -17,16 +17,16 @@ lumakit-gpui.workspace = true
 lumakit-design.workspace = true
 lumakit-term.workspace = true
 lumakit-term-view.workspace = true
-thinkrail-core.workspace = true
-thinkrail-workspace.workspace = true
-thinkrail-plan-review.workspace = true
-thinkrail-terminal.workspace = true
-thinkrail-agents.workspace = true
-thinkrail-host-tools.workspace = true
-thinkrail-observability.workspace = true
-thinkrail-ui.workspace = true
-thinkrail-settings-store.workspace = true
-thinkrail-routing.workspace = true
+autorail-core.workspace = true
+autorail-workspace.workspace = true
+autorail-plan-review.workspace = true
+autorail-terminal.workspace = true
+autorail-agents.workspace = true
+autorail-host-tools.workspace = true
+autorail-observability.workspace = true
+autorail-ui.workspace = true
+autorail-settings-store.workspace = true
+autorail-routing.workspace = true
 url.workspace = true
 anyhow.workspace = true
 async-channel.workspace = true

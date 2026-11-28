@@ -7,7 +7,7 @@ use lumakit_usage_status::{ContextStatus, StatusState};
 
 use super::{Chat, ChatPanel};
 use crate::state::run;
-use thinkrail_core::{ChatId, SessionPhase, SessionUsage};
+use autorail_core::{ChatId, SessionPhase, SessionUsage};
 
 #[derive(Default)]
 pub(super) struct Usage {
@@ -22,8 +22,8 @@ pub(super) struct Usage {
 impl Usage {
     pub(super) fn set_catalog(
         &mut self,
-        catalog: &[thinkrail_core::ModelChoice],
-        providers: &[thinkrail_core::Provider],
+        catalog: &[autorail_core::ModelChoice],
+        providers: &[autorail_core::Provider],
     ) {
         self.catalog_windows = catalog
             .iter()
@@ -180,7 +180,7 @@ fn number(value: Option<u64>) -> String {
 #[cfg(test)]
 mod tests {
     use super::Usage;
-    use thinkrail_core::SessionUsage;
+    use autorail_core::SessionUsage;
 
     #[test]
     fn prompt_or_model_change_rejects_in_flight_context() {

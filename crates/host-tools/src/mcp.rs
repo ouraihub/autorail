@@ -12,9 +12,9 @@ use std::{
     thread,
 };
 
+use autorail_core::{HostToolResult, HostToolSpec};
+use autorail_observability::{TraceContext, operation};
 use serde_json::{Value, json};
-use thinkrail_core::{HostToolResult, HostToolSpec};
-use thinkrail_observability::{TraceContext, operation};
 
 use crate::bridge::{self, BridgeClient};
 
@@ -142,7 +142,7 @@ fn parse(line: &str, backend: &dyn Backend) -> Frame {
                 json!({
                     "protocolVersion": version,
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "thinkrail", "version": env!("CARGO_PKG_VERSION")}
+                    "serverInfo": {"name": "autorail", "version": env!("CARGO_PKG_VERSION")}
                 }),
             )
         }
@@ -320,13 +320,13 @@ fn join_worker(worker: thread::JoinHandle<std::io::Result<()>>) -> std::io::Resu
     }
 }
 
-/// Body of `thinkrail-native.exe mcp-host`: connect with `THINKRAIL_HOST_PIPE` /
-/// `THINKRAIL_HOST_TOKEN`, then serve MCP on stdio.
+/// Body of `autorail-native.exe mcp-host`: connect with `AUTORAIL_HOST_PIPE` /
+/// `AUTORAIL_HOST_TOKEN`, then serve MCP on stdio.
 pub fn run_mcp_stdio() -> Result<(), String> {
     let pipe =
-        std::env::var("THINKRAIL_HOST_PIPE").map_err(|_| "缺少 THINKRAIL_HOST_PIPE".to_owned())?;
-    let token = std::env::var("THINKRAIL_HOST_TOKEN")
-        .map_err(|_| "缺少 THINKRAIL_HOST_TOKEN".to_owned())?;
+        std::env::var("AUTORAIL_HOST_PIPE").map_err(|_| "缺少 AUTORAIL_HOST_PIPE".to_owned())?;
+    let token =
+        std::env::var("AUTORAIL_HOST_TOKEN").map_err(|_| "缺少 AUTORAIL_HOST_TOKEN".to_owned())?;
     let main =
         BridgeClient::connect(&pipe, &token).map_err(|e| format!("无法连接宿主工具管道：{e}"))?;
     let backend = Pipe {

@@ -1,10 +1,10 @@
 //! ACP `session/request_permission`: permission cards, their replies and turn-cancel answers.
 
-use serde_json::{Value, json};
-use thinkrail_core::{
+use autorail_core::{
     ContentBlock, Error, Interaction, InteractionAnswer, InteractionKind, InteractionOption,
     Result, SessionSnapshot,
 };
+use serde_json::{Value, json};
 use tracing::warn;
 
 use super::{DshSession, str_of};

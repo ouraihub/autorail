@@ -6,8 +6,8 @@
 //! whole chain.
 //!
 //! T1.23 moves the subscriber install / panic hook / tail parsing into
-//! `lumakit-observability`; this crate now only supplies ThinkRail's
-//! filename prefix, filter directive, and the `THINKRAIL_LOG` env
+//! `lumakit-observability`; this crate now only supplies AutoRail's
+//! filename prefix, filter directive, and the `AUTORAIL_LOG` env
 //! override, wrapped in a thin `LogHandle`.
 
 mod tail;
@@ -15,25 +15,25 @@ mod tail;
 use std::path::{Path, PathBuf};
 
 use anyhow::Context as _;
+use autorail_core::LogLevel;
 use lumakit_observability::{DailyLogHandle, LogLevel as LumaLevel};
-use thinkrail_core::LogLevel;
 
 pub use lumakit_observability::{OperationGuard, TraceContext, operation};
 pub use tail::{LogEntry, tail};
 
-/// File names are `thinkrail-native.YYYY-MM-DD.log` (the appender's UTC date).
-pub const FILE_PREFIX: &str = "thinkrail-native";
+/// File names are `autorail-native.YYYY-MM-DD.log` (the appender's UTC date).
+pub const FILE_PREFIX: &str = "autorail-native";
 /// Daily files kept; older ones are deleted at init time.
 const KEEP_FILES: usize = 14;
-/// Overrides the stored level when set (`EnvFilter` syntax, e.g. `thinkrail_agents=debug`).
-const ENV_VAR: &str = "THINKRAIL_LOG";
+/// Overrides the stored level when set (`EnvFilter` syntax, e.g. `autorail_agents=debug`).
+const ENV_VAR: &str = "AUTORAIL_LOG";
 
-/// Per-level filter directive (`debug` raises ThinkRail crates and the
+/// Per-level filter directive (`debug` raises AutoRail crates and the
 /// shared lifecycle events to debug; libraries stay at `info`).
 fn filter_directive(level: LumaLevel) -> String {
     match level {
         LumaLevel::Debug | LumaLevel::Trace => {
-            "info,thinkrail=debug,lumakit_observability=debug".into()
+            "info,autorail=debug,lumakit_observability=debug".into()
         }
         LumaLevel::Info => "info".into(),
         LumaLevel::Warn => "warn".into(),
@@ -72,7 +72,7 @@ impl LogHandle {
         &self.dir
     }
 
-    /// Whether `THINKRAIL_LOG` fixes the level, so [`Self::set_level`]
+    /// Whether `AUTORAIL_LOG` fixes the level, so [`Self::set_level`]
     /// has no effect.
     #[must_use]
     pub fn pinned(&self) -> bool {
@@ -105,7 +105,7 @@ impl LogHandle {
     }
 }
 
-/// Installs the global subscriber at `info` (or `THINKRAIL_LOG`); the
+/// Installs the global subscriber at `info` (or `AUTORAIL_LOG`); the
 /// stored level is applied later with [`LogHandle::set_level`], once
 /// the settings database is open. Debug builds also tee to stderr.
 ///

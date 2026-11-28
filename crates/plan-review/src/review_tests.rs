@@ -1,4 +1,4 @@
-use thinkrail_core::{
+use autorail_core::{
     FindingState, ItemChange, Origin, PlanItem, PlanStatus, ReviewFinding, ReviewOutcome,
     ReviewRecord, Verdict,
 };

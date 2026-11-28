@@ -13,8 +13,8 @@ fn value(json: &str) -> Value {
     serde_json::from_str(json).unwrap()
 }
 
-fn parse(value: &Value) -> Result<ThinkrailTheme, ManifestError> {
-    ThinkrailTheme::parse(&value.to_string())
+fn parse(value: &Value) -> Result<AutorailTheme, ManifestError> {
+    AutorailTheme::parse(&value.to_string())
 }
 
 #[track_caller]
@@ -210,16 +210,16 @@ fn slugs_follow_the_original_pattern() {
 #[test]
 fn json_nested_deeper_than_32_levels_is_invalid_json() {
     let nested = |depth: usize| format!("{}{}", "[".repeat(depth), "]".repeat(depth));
-    let deep = ThinkrailTheme::parse(&nested(33)).unwrap_err();
+    let deep = AutorailTheme::parse(&nested(33)).unwrap_err();
     assert_eq!(deep.kind, ManifestErrorKind::InvalidJson);
     assert_eq!(deep.issues, ["nested deeper than 32 levels"]);
-    let limit = ThinkrailTheme::parse(&nested(MAX_NESTING)).unwrap_err();
+    let limit = AutorailTheme::parse(&nested(MAX_NESTING)).unwrap_err();
     assert_eq!(limit.kind, ManifestErrorKind::InvalidTheme);
     // Brackets inside strings do not count.
     let mut v = value(DARK);
     v["label"] = json!("[[[[\\\"{{{{".repeat(10));
     assert!(parse(&v).is_ok());
-    let broken = ThinkrailTheme::parse("{").unwrap_err();
+    let broken = AutorailTheme::parse("{").unwrap_err();
     assert_eq!(broken.kind, ManifestErrorKind::InvalidJson);
     assert!(!broken.detail().is_empty());
 }

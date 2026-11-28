@@ -5,6 +5,13 @@
 
 use std::collections::HashSet;
 
+use autorail_core::{FONT_FALLBACKS_MAX, FontFamily, FontRole, is_font_family_name};
+use autorail_ui::{
+    AutorailTheme, Roles,
+    components::label,
+    fonts,
+    metrics::{radius, space, text},
+};
 use gpui_kit::{
     AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _,
     StatefulInteractiveElement as _, Styled as _, Window,
@@ -16,13 +23,6 @@ use gpui_kit::{
     div,
     prelude::FluentBuilder as _,
     px,
-};
-use thinkrail_core::{FONT_FALLBACKS_MAX, FontFamily, FontRole, is_font_family_name};
-use thinkrail_ui::{
-    Roles, ThinkrailTheme,
-    components::label,
-    fonts,
-    metrics::{radius, space, text},
 };
 
 use super::{AppearancePage, PickerTarget};
@@ -95,7 +95,7 @@ impl AppearancePage {
         if self.picker != Some(target) {
             return None;
         }
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let query = self.search.read(cx).value().trim().to_owned();
         let options = self.options(target, &query, cx);
         let lower = query.to_lowercase();

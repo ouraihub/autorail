@@ -1,8 +1,8 @@
 //! MCP JSON import: parsing pasted configuration into a preview and creating its servers.
 
+use autorail_core::{EnvValue, McpScope, McpServerInput, McpTransport};
 use gpui_kit::Context;
 use serde_json::Value;
-use thinkrail_core::{EnvValue, McpScope, McpServerInput, McpTransport};
 
 use super::{
     ImportPreview, McpPage, ViewScope,
@@ -185,7 +185,7 @@ impl McpPage {
                 }
                 if let Some(error) = &failure {
                     tracing::error!(
-                        code = thinkrail_core::ErrorCode::code(error),
+                        code = autorail_core::ErrorCode::code(error),
                         succeeded_count = succeeded,
                         "mcp.import.partial_failure"
                     );

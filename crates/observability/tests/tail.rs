@@ -7,15 +7,15 @@
 
 use std::fs;
 
-use thinkrail_observability::tail;
+use autorail_observability::tail;
 
-const OP: &str = "2026-11-01T15:26:55.669+08:00  INFO TraceId:0123456789abcdef0123456789abcdef|SpanId:2|ParentSpanId:1|Layer:agents|ME:agent.session|Target:thinkrail_agents::pi|chat_id:c1|Msg:agent session started";
+const OP: &str = "2026-11-01T15:26:55.669+08:00  INFO TraceId:0123456789abcdef0123456789abcdef|SpanId:2|ParentSpanId:1|Layer:agents|ME:agent.session|Target:autorail_agents::pi|chat_id:c1|Msg:agent session started";
 
 #[test]
 fn a_business_line_inside_an_operation_keeps_trace_target_and_message_apart() {
     let dir = tempfile::tempdir().unwrap();
     fs::write(
-        dir.path().join("thinkrail-native.2026-11-01.log"),
+        dir.path().join("autorail-native.2026-11-01.log"),
         format!("{OP}\n"),
     )
     .unwrap();
@@ -28,7 +28,7 @@ fn a_business_line_inside_an_operation_keeps_trace_target_and_message_apart() {
     );
     assert_eq!(entry.operation.as_deref(), Some("agent.session"));
     assert_eq!(entry.event, None);
-    assert_eq!(entry.component, "thinkrail_agents::pi");
+    assert_eq!(entry.component, "autorail_agents::pi");
     assert_eq!(entry.message, "agent session started");
     assert_eq!(entry.raw, OP);
 }
@@ -38,7 +38,7 @@ fn a_lifecycle_line_shows_its_layer_event_and_duration() {
     let dir = tempfile::tempdir().unwrap();
     let line = "2026-11-01T15:26:55.669+08:00 ERROR TraceId:0123456789abcdef0123456789abcdef|SpanId:3|ParentSpanId:2|Layer:host_tool|ME:host_tool.call|EV:ERROR|RT:42|Result:FAILED|Error:NOT_FOUND";
     fs::write(
-        dir.path().join("thinkrail-native.2026-11-01.log"),
+        dir.path().join("autorail-native.2026-11-01.log"),
         format!("{line}\n"),
     )
     .unwrap();
@@ -52,9 +52,9 @@ fn a_lifecycle_line_shows_its_layer_event_and_duration() {
 #[test]
 fn plain_text_does_not_fabricate_trace_fields() {
     let dir = tempfile::tempdir().unwrap();
-    let line = "2026-11-01T15:26:55.669+08:00  INFO Target:thinkrail_test|Msg:startup TraceId:not-structured";
+    let line = "2026-11-01T15:26:55.669+08:00  INFO Target:autorail_test|Msg:startup TraceId:not-structured";
     fs::write(
-        dir.path().join("thinkrail-native.2026-11-01.log"),
+        dir.path().join("autorail-native.2026-11-01.log"),
         format!("{line}\n"),
     )
     .unwrap();
@@ -69,9 +69,9 @@ fn plain_text_does_not_fabricate_trace_fields() {
 fn lines_outside_operations_and_unparsable_lines_still_show() {
     let dir = tempfile::tempdir().unwrap();
     fs::write(
-        dir.path().join("thinkrail-native.2026-11-01.log"),
+        dir.path().join("autorail-native.2026-11-01.log"),
         "2026-11-01T15:00:00+08:00 ERROR Msg:无效的窗口句柄。 (0x80070578)\n\
-  2026-11-01T15:00:01+08:00  WARN Target:thinkrail_app::state|Msg:operation failed\n\
+  2026-11-01T15:00:01+08:00  WARN Target:autorail_app::state|Msg:operation failed\n\
   panicked at somewhere\n",
     )
     .unwrap();
@@ -89,7 +89,7 @@ fn lines_outside_operations_and_unparsable_lines_still_show() {
             entries[1].trace_id.as_deref(),
             entries[1].component.as_str()
         ),
-        (None, "thinkrail_app::state")
+        (None, "autorail_app::state")
     );
     assert_eq!(
         (
@@ -105,7 +105,7 @@ fn lines_outside_operations_and_unparsable_lines_still_show() {
 fn reads_only_the_newest_file_and_its_last_lines() {
     let dir = tempfile::tempdir().unwrap();
     fs::write(
-        dir.path().join("thinkrail-native.2026-10-31.log"),
+        dir.path().join("autorail-native.2026-10-31.log"),
         format!("{OP} old\n"),
     )
     .unwrap();
@@ -115,7 +115,7 @@ fn reads_only_the_newest_file_and_its_last_lines() {
     )
     .unwrap();
     let lines: String = (0..5).map(|i| format!("{OP} n={i}\n")).collect();
-    fs::write(dir.path().join("thinkrail-native.2026-11-01.log"), lines).unwrap();
+    fs::write(dir.path().join("autorail-native.2026-11-01.log"), lines).unwrap();
     let entries = tail(dir.path(), 2).unwrap();
     let messages: Vec<_> = entries
         .iter()
@@ -132,7 +132,7 @@ fn a_large_file_drops_the_cut_first_line_and_an_unfinished_last_one() {
     text.push('\n');
     text.push_str(&format!("{OP} done\n"));
     text.push_str("2026-11-01T15:26:56+08:00  INFO still writ");
-    fs::write(dir.path().join("thinkrail-native.2026-11-01.log"), text).unwrap();
+    fs::write(dir.path().join("autorail-native.2026-11-01.log"), text).unwrap();
     let entries = tail(dir.path(), 2000).unwrap();
     assert_eq!(entries.len(), 1, "{entries:?}");
     assert!(entries[0].message.ends_with("done"));

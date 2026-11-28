@@ -1,19 +1,21 @@
 //! OMP MCP servers (agent-settings 04 §6.3). OMP's RPC mode has no way to inject servers, so the
-//! host merges its own entries into `<config root>/mcp.json`: only keys starting with `thinkrail-`
+//! host merges its own entries into `<config root>/mcp.json`: only keys starting with `autorail-`
 //! are replaced, every other entry and top-level field is kept, values are `${VAR}` references
 //! to the variables the host injects, and the file is rewritten only when its content changes.
 
 use std::{fs, io, path::Path};
 
-use serde_json::{Map, Value, json};
-use thinkrail_core::{
+use autorail_core::{
     EnvBinding, Error, ErrorKind, IoContext, ProjectedMcpServer, ProjectedMcpTransport, Result,
 };
+use serde_json::{Map, Value, json};
 
 use crate::host;
 
 /// Prefix of every server the host owns in `mcp.json`.
-const PREFIX: &str = "thinkrail-";
+const PREFIX: &str = "autorail-";
+/// Prefix the host used before the AutoRail rename; its stale entries are dropped on the next sync.
+const LEGACY_PREFIX: &str = "thinkrail-";
 const FILE: &str = "mcp.json";
 
 fn references(bindings: &[EnvBinding]) -> Value {
@@ -39,13 +41,13 @@ fn entry(server: &ProjectedMcpServer) -> Value {
 
 fn not_json(path: &Path) -> Error {
     Error::invalid(format!(
-        "{} 不是有效的 JSON，ThinkRail 不会覆盖它。",
+        "{} 不是有效的 JSON，AutoRail 不会覆盖它。",
         path.display()
     ))
 }
 
 /// The new text of `path` (currently `current`; `None` = missing) with `servers` as its only
-/// `thinkrail-` entries, or `None` when the content would not change.
+/// `autorail-` entries, or `None` when the content would not change.
 pub(crate) fn merge(
     path: &Path,
     current: Option<&str>,
@@ -67,11 +69,11 @@ pub(crate) fn merge(
         .or_insert_with(|| Value::Object(Map::new()))
     else {
         return Err(Error::invalid(format!(
-            "{} 中的 mcpServers 不是对象，ThinkRail 不会覆盖它。",
+            "{} 中的 mcpServers 不是对象，AutoRail 不会覆盖它。",
             path.display()
         )));
     };
-    entries.retain(|name, _| !name.starts_with(PREFIX));
+    entries.retain(|name, _| !name.starts_with(PREFIX) && !name.starts_with(LEGACY_PREFIX));
     entries.extend(
         servers
             .iter()

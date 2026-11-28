@@ -5,7 +5,7 @@
 
 use std::collections::HashSet;
 
-use thinkrail_core::{
+use autorail_core::{
     EnvValue, Error, McpScope, McpServerInput, McpTransport, ProjectId, Protocol, ProviderInput,
     Result, Secret,
 };
@@ -58,7 +58,7 @@ pub(crate) fn provider(mut input: ProviderInput) -> Result<ProviderInput> {
         }
         if RESERVED_HEADERS.contains(&header.name.to_ascii_lowercase().as_str()) {
             return Err(Error::invalid(format!(
-                "请求头 {} 由 ThinkRail 管理，不能自定义。",
+                "请求头 {} 由 AutoRail 管理，不能自定义。",
                 header.name
             )));
         }

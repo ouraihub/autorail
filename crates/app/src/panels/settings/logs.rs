@@ -7,6 +7,13 @@
 
 use std::time::Duration;
 
+use autorail_core::{AppPrefs, Error, LogLevel};
+use autorail_observability::LogEntry;
+use autorail_ui::{
+    AutorailTheme,
+    components::{Segment, label},
+    metrics::{radius, space, text},
+};
 use gpui_kit::{
     AppContext as _, ClipboardItem, Context, Entity, InteractiveElement as _, IntoElement,
     ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Subscription, Task,
@@ -21,13 +28,6 @@ use gpui_kit::{
     div,
     prelude::FluentBuilder as _,
     px,
-};
-use thinkrail_core::{AppPrefs, Error, LogLevel};
-use thinkrail_observability::LogEntry;
-use thinkrail_ui::{
-    ThinkrailTheme,
-    components::{Segment, label},
-    metrics::{radius, space, text},
 };
 
 use crate::{
@@ -231,7 +231,7 @@ use row::row;
 
 impl Render for LogsPage {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let prefs = self.prefs.clone();
         let shown = prefs.as_ref().is_some_and(|p| p.logs_visible);
         let level = prefs.as_ref().map_or(LogLevel::Info, |p| p.log_level);

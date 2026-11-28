@@ -7,13 +7,13 @@ use std::{
     time::{Duration, Instant},
 };
 
-use parking_lot::Mutex;
-use serde_json::{Value, json};
-use thinkrail_core::{
+use autorail_core::{
     AgentRuntime, AgentSession, BackendKind, Capabilities, ContentBlock, Error, ErrorCode as _,
     ErrorKind, InteractionAnswer, Message, NativeSessionKey, Result, Role, SessionRole,
     SessionSink, SessionSnapshot, StartSession, ThinkingLevel,
 };
+use parking_lot::Mutex;
+use serde_json::{Value, json};
 use tracing::{debug, info};
 
 use crate::{
@@ -112,7 +112,7 @@ impl DshSession {
         let init = self.call(
             "initialize",
             json!({"protocolVersion": 1, "clientCapabilities": {},
-                   "clientInfo": {"name": "thinkrail-native", "version": env!("CARGO_PKG_VERSION")}}),
+                   "clientInfo": {"name": "autorail-native", "version": env!("CARGO_PKG_VERSION")}}),
             session::left(deadline),
         )?;
         if init["protocolVersion"] != 1 {

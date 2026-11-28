@@ -1,6 +1,12 @@
 //! The chat's TODO strip with review status projection.
 use std::collections::HashMap;
 
+use autorail_core::{Plan, PlanItem, PlanItemId, PlanStatus, ReviewEvent, ReviewOutcome};
+use autorail_ui::{
+    Roles,
+    components::label,
+    metrics::{size, space, text},
+};
 use gpui_kit::{
     AnyElement, InteractiveElement as _, IntoElement, ParentElement as _,
     StatefulInteractiveElement as _, Styled as _,
@@ -8,12 +14,6 @@ use gpui_kit::{
     base::{h_flex, v_flex},
     component::Icon,
     prelude::FluentBuilder as _,
-};
-use thinkrail_core::{Plan, PlanItem, PlanItemId, PlanStatus, ReviewEvent, ReviewOutcome};
-use thinkrail_ui::{
-    Roles,
-    components::label,
-    metrics::{size, space, text},
 };
 
 use super::transcript::Toggle;

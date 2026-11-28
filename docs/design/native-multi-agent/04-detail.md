@@ -73,9 +73,9 @@
 ## 3. 日志规范
 
 - **库**：`tracing`。`services` 只使用宏（`info!`、`warn!` 等），不安装 subscriber。
-- **初始化**：`thinkrail_observability::init(data_dir)`，在第一个窗口打开之前执行；返回的 `LogHandle` 一直持有到进程退出，退出时它负责把缓冲的日志写完。调用链、级别切换和日志页见 [06 日志与调用链](06-logging.md)。
-  - 输出到 `<data>/logs/thinkrail-native.YYYY-MM-DD.log`，按日滚动，只保留 14 个文件。写入使用 `tracing-appender` 的非阻塞 writer，时间戳是北京时间（`+08:00`）。
-  - 默认级别 `info`。设置页可切换为"调试"，对应 `info,thinkrail=debug`，并存进 `app_prefs`。设置了环境变量 `THINKRAIL_LOG`（`EnvFilter` 语法，例如 `thinkrail_agents=debug`）时，以环境变量为准。
+- **初始化**：`autorail_observability::init(data_dir)`，在第一个窗口打开之前执行；返回的 `LogHandle` 一直持有到进程退出，退出时它负责把缓冲的日志写完。调用链、级别切换和日志页见 [06 日志与调用链](06-logging.md)。
+  - 输出到 `<data>/logs/autorail-native.YYYY-MM-DD.log`，按日滚动，只保留 14 个文件。写入使用 `tracing-appender` 的非阻塞 writer，时间戳是北京时间（`+08:00`）。
+  - 默认级别 `info`。设置页可切换为"调试"，对应 `info,autorail=debug`，并存进 `app_prefs`。设置了环境变量 `AUTORAIL_LOG`（`EnvFilter` 语法，例如 `autorail_agents=debug`）时，以环境变量为准。
   - debug 构建同时输出到 stderr。
 - **级别**：
 
@@ -98,10 +98,10 @@
 每个后端一个模块：`pi`、`omp`、`dsh`，三者互不调用。共享部分：`process`（启动、环境、进程树）、`framing`（JSONL 与 OMP 分片）、`projection`（有界投影与 revision）、`session`（请求关联、读线程、启动失败与退出）；`rpc` 只由 pi 和 OMP 共用（两者的 `AgentMessage`、流式事件和 `extension_ui_*` 对话框格式相同）。
 
 - **进程启动**：档案只支持 `Launch::External { executable, args }`。`executable` 必须是存在的绝对路径。
-- **环境**：继承的环境先剔除凭据类变量（含 `API_KEY`、`TOKEN`、`SECRET`、`PASSWORD`、`CREDENTIAL`、`ACCESS_KEY`、`PRIVATE_KEY`，以 `_BASE_URL` 结尾，以及 `AWS_`、`OPENAI_`、`ANTHROPIC_` 等供应商前缀）和引擎配置变量（`PI_*`、`OMP_*`、`DSH_*`、`THINKRAIL_*`），再注入：
+- **环境**：继承的环境先剔除凭据类变量（含 `API_KEY`、`TOKEN`、`SECRET`、`PASSWORD`、`CREDENTIAL`、`ACCESS_KEY`、`PRIVATE_KEY`，以 `_BASE_URL` 结尾，以及 `AWS_`、`OPENAI_`、`ANTHROPIC_` 等供应商前缀）和引擎配置变量（`PI_*`、`OMP_*`、`DSH_*`、`AUTORAIL_*`），再注入：
   - 配置目录：pi 和 OMP 用 `PI_CODING_AGENT_DIR`，DSH 用 `DSH_HOME`；
   - 档案中 `envRefs` 引用的变量，只按名称从本应用的启动环境复制；
-  - 宿主工具连接参数 `THINKRAIL_HOST_PIPE` 和 `THINKRAIL_HOST_TOKEN`。
+  - 宿主工具连接参数 `AUTORAIL_HOST_PIPE` 和 `AUTORAIL_HOST_TOKEN`。
 - **Windows 进程**：使用 `CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP`，退出时按 PID 终止整个进程树，绝不按进程名查杀。
 - **帧读取**：JSONL 单帧上限 64 MiB（OMP 单行 1 MiB，见 §4.3），超限视为协议错误。stdout 读线程、stdin 写线程、stderr 读线程、退出等待线程相互独立。stderr 只保留最后 64 KiB，用于生成脱敏摘要（最多 2 KiB）。
 - **握手**：`start` 最多等待 30 秒，必须拿到真实的 `NativeSessionKey` 才算成功。失败时结束进程，返回 `BACKEND_UNAVAILABLE`，并附带脱敏后的 stderr 摘要。
@@ -138,7 +138,7 @@
 
 ### 4.4 DSH（ACP）
 
-- **参数**：在用户 `args`（CLI 入口路径）之后插入 `--profile acp`；启用宿主工具时再插入 `--patch <数据目录>/engines/<chat>/dsh-thinkrail.patch.yml`（宿主工具关闭内置 `tool-todo`，提供方投影共用该文件，详见 Agent 设置设计包）。这些参数必须插在 app 参数之前。用户参数中已经有 `--profile` 时拒绝启动。没有配置目录时使用 DSH 默认的 `~/.dsh`；目录不存在时拒绝启动。
+- **参数**：在用户 `args`（CLI 入口路径）之后插入 `--profile acp`；启用宿主工具时再插入 `--patch <数据目录>/engines/<chat>/dsh-autorail.patch.yml`（宿主工具关闭内置 `tool-todo`，提供方投影共用该文件，详见 Agent 设置设计包）。这些参数必须插在 app 参数之前。用户参数中已经有 `--profile` 时拒绝启动。没有配置目录时使用 DSH 默认的 `~/.dsh`；目录不存在时拒绝启动。
 - **进程 cwd**：设为 `DSH_HOME`，不设为工作区。DSH 会读取进程 cwd 下的 `.env`；工作区只通过 `session/new.cwd` 传入，并且宿主要先校验目录存在。
 - **握手**：`initialize { protocolVersion: 1, clientCapabilities: {} }`。检查 `agentCapabilities.sessionCapabilities` 中 `resume` / `close` 键是否存在。然后 `session/new { cwd, mcpServers: [宿主工具] }`，用返回的 `sessionId` 作为 locator。恢复时调用 `session/resume { sessionId, cwd, mcpServers }`；它的返回中没有 `sessionId`，locator 保持请求里的值。
 - **模型**：`configOptions` 中 `category: "model"` 项的 `currentValue` 是 JSON 编码的 `[provider, model]`，显示名从 `options` 按 value 查找。`category: "thought_level"` 是推理档位。
@@ -180,15 +180,15 @@
 
 ### 6.2 MCP server（pi、DSH）
 
-`thinkrail-native.exe mcp-host` 子命令是 stdio MCP server：stdout 只输出协议帧，日志写 stderr。
+`autorail-native.exe mcp-host` 子命令是 stdio MCP server：stdout 只输出协议帧，日志写 stderr。
 
 - 方法：
   - `initialize`：客户端请求的版本在受支持列表 `2025-11-25 / 2025-06-18 / 2025-03-26 / 2024-11-05` 中就原样回显，否则回 `2025-11-25`。返回 `capabilities: { tools: {} }` 和 `serverInfo`。
   - `notifications/initialized`、`ping`、`tools/list`（不分页）、`tools/call`（返回 `{ content: [{ type: "text", text }], isError?, structuredContent? }`）、`notifications/cancelled`。
   - 未知方法返回 `-32601`。
-- 子进程启动后，用 `THINKRAIL_HOST_PIPE` 连接主进程的命名管道，第一帧发送 `THINKRAIL_HOST_TOKEN`。主进程用令牌查到对应的聊天，令牌无效就立即断开。每次引擎启动都签发新令牌。
-- **pi 接入**：启动时把扩展写到 `<数据目录>/engines/<chat>/pi-thinkrail.js`（内容不变就不重写，提供方/MCP 投影共用），用 `-e` 加载：`pi.registerMcpServer("thinkrail", { command: process.env.THINKRAIL_HOST_EXE, args: ["mcp-host"], exposure: "direct", timeout: 600 })`。`THINKRAIL_HOST_EXE` / `PIPE` / `TOKEN` 设在 pi 进程环境上，pi 的 stdio MCP 子进程继承它们。这是 pi 官方的按会话注册方式，不写入用户配置，也不影响用户单独运行 pi。必须使用 `exposure: "direct"`：默认的 codemode 不会把工具直接声明给模型。pi 在 `session_start` 就连接 MCP server。
-- **DSH 接入**：`session/new` 和 `session/resume` 的 `mcpServers` 都传 `{ name: "thinkrail", command: <exe 绝对路径>, args: ["mcp-host"], env: [{ name, value }] }`。DSH 会清洗父进程环境，管道名和令牌必须显式放进 `env`。
+- 子进程启动后，用 `AUTORAIL_HOST_PIPE` 连接主进程的命名管道，第一帧发送 `AUTORAIL_HOST_TOKEN`。主进程用令牌查到对应的聊天，令牌无效就立即断开。每次引擎启动都签发新令牌。
+- **pi 接入**：启动时把扩展写到 `<数据目录>/engines/<chat>/pi-autorail.js`（内容不变就不重写，提供方/MCP 投影共用），用 `-e` 加载：`pi.registerMcpServer("autorail", { command: process.env.AUTORAIL_HOST_EXE, args: ["mcp-host"], exposure: "direct", timeout: 600 })`。`AUTORAIL_HOST_EXE` / `PIPE` / `TOKEN` 设在 pi 进程环境上，pi 的 stdio MCP 子进程继承它们。这是 pi 官方的按会话注册方式，不写入用户配置，也不影响用户单独运行 pi。必须使用 `exposure: "direct"`：默认的 codemode 不会把工具直接声明给模型。pi 在 `session_start` 就连接 MCP server。
+- **DSH 接入**：`session/new` 和 `session/resume` 的 `mcpServers` 都传 `{ name: "autorail", command: <exe 绝对路径>, args: ["mcp-host"], env: [{ name, value }] }`。DSH 会清洗父进程环境，管道名和令牌必须显式放进 `env`。
 - 宿主工具是增强能力：命名管道起不来时记 `warn`，聊天照常启动，只是没有宿主工具。
 
 ### 6.3 OMP 宿主工具
@@ -209,7 +209,7 @@
 
 ## 7. 持久化
 
-数据目录：`--data-dir`，默认 `%USERPROFILE%\.autorail`。不读取、也不导入 `~/.thinkrail` 或 `~/.thinkrail-native`；已有目录保持不动。
+数据目录：`--data-dir`，默认 `%USERPROFILE%\.autorail`。不读取、也不导入 `~/.autorail` 或 `~/.autorail-native`；已有目录保持不动。
 
 | 文件 | 内容 | 写入方式 |
 |---|---|---|
@@ -246,13 +246,13 @@
   - 字号：ui 14 / light 370；metadata 12；eyebrow 12 medium；caption 10；button 14 / 470；code 13；行高 1.3（代码 1.4）。令牌保留原值；渲染时取最接近的已打包字重（370 → 400、470 → 500），这是与 web 版唯一的已知视觉差异。
 - **图标**：使用 gpui-kit 自带的 Lucide 图标（编译期按名选取，不下载）。原版用 Remix Icon，两者形状相近但不完全相同。
 
-**规则**：视图里不出现十六进制颜色或像素常量，一律引用 `thinkrail_ui::theme` 的 `Roles` 和 `metrics` 中的尺寸、排版。主题文件（`crates/ui/themes/*.theme.json`）与原版逐字节相同，角色按原版 `colors.css` 的派生规则计算，并有单测核对。这些映射到 gpui-component 的 `ThemeColor`，并在启动时设置，让组件库的控件也使用相同色板。
+**规则**：视图里不出现十六进制颜色或像素常量，一律引用 `autorail_ui::theme` 的 `Roles` 和 `metrics` 中的尺寸、排版。主题文件（`crates/ui/themes/*.theme.json`）与原版逐字节相同，角色按原版 `colors.css` 的派生规则计算，并有单测核对。这些映射到 gpui-component 的 `ThemeColor`，并在启动时设置，让组件库的控件也使用相同色板。
 
 ### 9.2 布局
 
 以原版 Balanced 布局为基线，参照截图 `workbench-{light,dark}.png`：
 
-- **顶栏**：品牌标识（`text-primary`），然后是三段位置信息：PROJECT / WORKSPACE / BRANCH。每段上方是 eyebrow 标签，下方是带 chevron 的选择器。右侧依次是连接状态（`feedback-success` 圆点加文字）和设置齿轮。顶栏就是窗口标题栏，和原版一样不显示系统标题栏：用 GPUI Kit 的 `TitleBar`，最右边是 Windows 的最小化 / 最大化 / 关闭（系统命中测试，支持贴靠布局）；空白处、品牌和状态文字可以拖动窗口、双击最大化；位置选择器和齿轮遮住拖动区（`occlude`），点击不会拖动窗口。窗口标题“ThinkRail 原生工作台”只在任务栏和 Alt+Tab 中显示。
+- **顶栏**：品牌标识（`text-primary`），然后是三段位置信息：PROJECT / WORKSPACE / BRANCH。每段上方是 eyebrow 标签，下方是带 chevron 的选择器。右侧依次是连接状态（`feedback-success` 圆点加文字）和设置齿轮。顶栏就是窗口标题栏，和原版一样不显示系统标题栏：用 GPUI Kit 的 `TitleBar`，最右边是 Windows 的最小化 / 最大化 / 关闭（系统命中测试，支持贴靠布局）；空白处、品牌和状态文字可以拖动窗口、双击最大化；位置选择器和齿轮遮住拖动区（`occlude`），点击不会拖动窗口。窗口标题“AutoRail 原生工作台”只在任务栏和 Alt+Tab 中显示。
 - **左侧活动栏**（约 40 宽）：图标按钮切换左侧面板。选中项是 `control-bg-selected` 底，左缘加 `primary` 色条。
 - **Projects 面板**：
   - 表头 28，标题加 `+` 和 `×` 按钮。

@@ -2,13 +2,13 @@
 
 use std::{collections::HashMap, path::Path};
 
+use autorail_core::{ProviderId, ProviderKeyId, Result};
 use parking_lot::Mutex;
-use thinkrail_core::{ProviderId, ProviderKeyId, Result};
 
 use crate::db;
 
-/// [`thinkrail_core::ProviderService`], [`thinkrail_core::McpService`] and
-/// [`thinkrail_core::ModelPrefService`] backed by one Turso database file.
+/// [`autorail_core::ProviderService`], [`autorail_core::McpService`] and
+/// [`autorail_core::ModelPrefService`] backed by one Turso database file.
 ///
 /// Methods block; call them from a background executor. Every call opens its own connection on
 /// the shared `db` (safe across threads), and writes are serialized in-process by `writer`.
@@ -22,7 +22,7 @@ pub struct SqliteSettingsStore {
 }
 
 impl SqliteSettingsStore {
-    /// Open the database at `path` (normally `<data>/thinkrail.db`), creating the file and its
+    /// Open the database at `path` (normally `<data>/autorail.db`), creating the file and its
     /// directory when missing and migrating an empty database. A database written by a newer
     /// version fails with `Corrupt` and is left untouched.
     pub fn open(path: &Path) -> Result<Self> {

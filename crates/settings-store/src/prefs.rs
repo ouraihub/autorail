@@ -1,7 +1,7 @@
 //! `ModelPrefService`: default model and effort, hidden models, 编码搭档 choices, the default
 //! Agent, context-window overrides and the 评审 settings (agent-settings 04 §2.4, 07, 08).
 
-use thinkrail_core::{
+use autorail_core::{
     BackendKind, CONTEXT_OVERRIDE_RANGE, EngineProvider, Error, ModelPrefService, ModelPrefs,
     ModelRef, Result, ReviewSwitch, ThinkingLevel,
 };

@@ -2,7 +2,7 @@
 //! which rows it lists, and how a submitted host built-in (`/compact`, `/name`, `/model`) parses
 //! and resolves against the chat's model catalog. Everything else goes to the engine as typed.
 
-use thinkrail_core::{
+use autorail_core::{
     BackendKind, Capabilities, CommandSource, ModelChoice, ModelInfo, SlashCommand, ThinkingLevel,
 };
 

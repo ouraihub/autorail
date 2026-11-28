@@ -3,11 +3,11 @@
 
 use std::sync::Arc;
 
-use gpui_kit::{AppContext as _, Entity, TestAppContext, test::TestWindowExt as _};
-use thinkrail_core::{
+use autorail_core::{
     BackendKind, Capabilities, ChatBinding, ChatId, CommandScope, CommandSource, NativeSessionKey,
     SessionEvent, SessionPhase, SessionSink, SessionSnapshot, SlashCommand, WorkspaceId,
 };
+use gpui_kit::{AppContext as _, Entity, TestAppContext, test::TestWindowExt as _};
 
 use super::super::{Chat, ChatPanel};
 use crate::testing::{self, Fixture};

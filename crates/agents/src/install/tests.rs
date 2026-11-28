@@ -19,7 +19,7 @@ fn rejected_download_is_removed_and_cleanup_failure_is_not_reported_as_deleted()
 }
 
 /// Real download and install of all three engines into a temp dir (network, minutes).
-/// `cargo test -p thinkrail-agents install::tests::installs_all_engines -- --ignored`
+/// `cargo test -p autorail-agents install::tests::installs_all_engines -- --ignored`
 #[test]
 #[ignore = "downloads Node, Bun and three npm packages"]
 fn installs_all_engines() {

@@ -10,9 +10,9 @@ use std::{
     time::{Duration, Instant},
 };
 
+use autorail_core::{EngineRouting, Error, ErrorCode as _, ErrorKind, Launch, Result};
 use parking_lot::{Condvar, Mutex};
 use serde_json::Value;
-use thinkrail_core::{EngineRouting, Error, ErrorCode as _, ErrorKind, Launch, Result};
 use tracing::{debug, info, warn};
 
 mod redaction;
@@ -32,7 +32,7 @@ pub(crate) fn is_isolated(name: &str) -> bool {
         "PI_",
         "OMP_",
         "DSH_",
-        "THINKRAIL_",
+        "AUTORAIL_",
         "AWS_",
         "OPENAI_",
         "ANTHROPIC_",
@@ -102,7 +102,7 @@ pub(crate) struct LaunchSpec<'a> {
 }
 
 /// `EngineRouting.env` as launch variables, appended after the host tool variables. `command`
-/// clears inherited `THINKRAIL_*` first, so these values always win.
+/// clears inherited `AUTORAIL_*` first, so these values always win.
 pub(crate) fn routing_env(
     routing: &EngineRouting,
 ) -> impl Iterator<Item = (String, OsString)> + '_ {

@@ -5,6 +5,9 @@ mod forward;
 
 use std::{collections::HashMap, convert::Infallible, io, net::SocketAddr, sync::Arc};
 
+use autorail_core::{
+    ChatId, Error, ErrorKind, Protocol, Provider, ProviderService, Result, Secret,
+};
 use bytes::Bytes;
 use http_body_util::{BodyExt, Full, combinators::BoxBody};
 use hyper::{
@@ -18,9 +21,6 @@ use hyper_util::{
     server::conn::auto,
 };
 use parking_lot::Mutex;
-use thinkrail_core::{
-    ChatId, Error, ErrorKind, Protocol, Provider, ProviderService, Result, Secret,
-};
 use tracing::{Instrument, info, warn};
 
 use crate::{
@@ -213,9 +213,9 @@ fn allowed(protocol: Protocol, rest: &str) -> bool {
     }
 }
 
-/// `thinkrail-<short id>-<suffix>` → (short id, protocol).
+/// `autorail-<short id>-<suffix>` → (short id, protocol).
 fn parse_route(route: &str) -> Option<(&str, Protocol)> {
-    let (short, suffix) = route.strip_prefix("thinkrail-")?.rsplit_once('-')?;
+    let (short, suffix) = route.strip_prefix("autorail-")?.rsplit_once('-')?;
     Some((short, protocol_of(suffix)?))
 }
 
@@ -237,21 +237,21 @@ async fn handle(shared: &Arc<Shared>, request: Request<Incoming>) -> Response<Bo
     // 1. Token.
     let known = token(request.headers()).is_some_and(|t| shared.sessions.lock().contains_key(t));
     if !known {
-        return error_response(StatusCode::UNAUTHORIZED, "invalid ThinkRail gateway token");
+        return error_response(StatusCode::UNAUTHORIZED, "invalid AutoRail gateway token");
     }
     // 2. Route and path whitelist.
     let path = request.uri().path().to_owned();
     let Some((route, rest)) = path.strip_prefix("/p/").and_then(|p| p.split_once('/')) else {
-        return error_response(StatusCode::NOT_FOUND, "unknown ThinkRail gateway path");
+        return error_response(StatusCode::NOT_FOUND, "unknown AutoRail gateway path");
     };
     let route = route.to_owned();
     let Some((short, protocol)) = parse_route(&route) else {
-        return error_response(StatusCode::NOT_FOUND, "unknown ThinkRail gateway route");
+        return error_response(StatusCode::NOT_FOUND, "unknown AutoRail gateway route");
     };
     if !allowed(protocol, rest) {
         return error_response(
             StatusCode::NOT_FOUND,
-            "path not forwarded by ThinkRail gateway",
+            "path not forwarded by AutoRail gateway",
         );
     }
     let short = short.to_owned();
@@ -266,7 +266,7 @@ async fn handle(shared: &Arc<Shared>, request: Request<Incoming>) -> Response<Bo
     {
         Ok(found) => found,
         Err(error) => {
-            warn!(code = %thinkrail_core::ErrorCode::code(&error), "routing.gateway.provider_lookup_failed");
+            warn!(code = %autorail_core::ErrorCode::code(&error), "routing.gateway.provider_lookup_failed");
             return error_response(StatusCode::BAD_GATEWAY, "无法读取网关提供方配置");
         }
     };
@@ -278,7 +278,7 @@ async fn handle(shared: &Arc<Shared>, request: Request<Incoming>) -> Response<Bo
             .map(|e| (p, e))
     }) else {
         warn!(code = "NOT_FOUND", "routing.gateway.route_unavailable");
-        return error_response(StatusCode::NOT_FOUND, "unknown ThinkRail gateway route");
+        return error_response(StatusCode::NOT_FOUND, "unknown AutoRail gateway route");
     };
     forward::forward(
         &shared.providers,

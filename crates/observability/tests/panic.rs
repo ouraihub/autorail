@@ -5,20 +5,20 @@
     reason = "isolated crash fixture"
 )]
 
+use autorail_observability::{TraceContext, init, tail};
 use std::{path::PathBuf, process::Command};
-use thinkrail_observability::{TraceContext, init, tail};
 
 #[test]
 fn panic_child() {
-    let Some(dir) = std::env::var_os("THINKRAIL_PANIC_TEST_DIR").map(PathBuf::from) else {
+    let Some(dir) = std::env::var_os("AUTORAIL_PANIC_TEST_DIR").map(PathBuf::from) else {
         return;
     };
-    if std::env::var("THINKRAIL_PANIC_TEST_MODE").as_deref() == Ok("invalid-filter") {
+    if std::env::var("AUTORAIL_PANIC_TEST_MODE").as_deref() == Ok("invalid-filter") {
         assert!(init(&dir).is_err());
         return;
     }
     let _log = init(&dir).unwrap();
-    let mode = std::env::var("THINKRAIL_PANIC_TEST_MODE").unwrap();
+    let mode = std::env::var("AUTORAIL_PANIC_TEST_MODE").unwrap();
     let work = move || {
         if mode == "entity" {
             let (_, root) = TraceContext::root("test.panic", "ui");
@@ -38,9 +38,9 @@ fn panic_is_durable_redacted_correlated_and_not_filtered_out() {
         let dir = tempfile::tempdir().unwrap();
         let child = Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "panic_child", "--nocapture"])
-            .env("THINKRAIL_PANIC_TEST_DIR", dir.path())
-            .env("THINKRAIL_PANIC_TEST_MODE", mode)
-            .env("THINKRAIL_LOG", "off")
+            .env("AUTORAIL_PANIC_TEST_DIR", dir.path())
+            .env("AUTORAIL_PANIC_TEST_MODE", mode)
+            .env("AUTORAIL_LOG", "off")
             .output()
             .unwrap();
         assert!(!child.status.success());
@@ -83,9 +83,9 @@ fn invalid_filter_does_not_silently_enable_a_default_level() {
     let dir = tempfile::tempdir().unwrap();
     let child = Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "panic_child", "--nocapture"])
-        .env("THINKRAIL_PANIC_TEST_DIR", dir.path())
-        .env("THINKRAIL_PANIC_TEST_MODE", "invalid-filter")
-        .env("THINKRAIL_LOG", "[invalid")
+        .env("AUTORAIL_PANIC_TEST_DIR", dir.path())
+        .env("AUTORAIL_PANIC_TEST_MODE", "invalid-filter")
+        .env("AUTORAIL_LOG", "[invalid")
         .output()
         .unwrap();
     assert!(

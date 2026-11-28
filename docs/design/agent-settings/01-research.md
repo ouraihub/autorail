@@ -9,7 +9,7 @@
 - 原版：`E:/workspace/notepad-dev/thinkrail`，`main` 分支 `ec2f2db5`（2026-10-31 拉取）。
 - 引擎：pi 1.4.0（`node_modules/.bun/@earendil-works+pi-*`）、OMP 18.14.1（npm 最新，要求 Bun ≥ 1.4.4）、DSH 0.2.1-rc.5（npm 发布包 `@deepseek-ai/*` 的 README 与 `lib/index.js`）。
 - 参考实现：Cherry Studio，`E:/docs/AI申请/AI安装配置教程/ai/cherry-studio`（第 4 节）。
-- 原生版：`thinkrail-native` 提交 `ff1e9e3`。
+- 原生版：`autorail-native` 提交 `ff1e9e3`。
 
 ## 1. 原版设置对话框（源码）
 
@@ -79,7 +79,7 @@
 - 状态行：“找到 N 个模型”；失败分类为地址无效、密钥被拒、超时、无法连接、不是 OpenAI 兼容响应、HTTP 状态码、没有模型。
 - “保存”的条件：名称非空、地址非空、至少选一个模型、origin 未变。删除前确认：“其模型将从模型选择器中移除。使用过它们的聊天会保留历史记录。”
 
-存储：写入 pi `<agentDir>/models.json` 的 `providers["custom-<slug>-<6hex>"]`，字段 `{name, baseUrl, api:"openai-completions", apiKey, compat, models[]}`；无密钥时写占位值 `thinkrail-no-key`。保存后宿主调用 `runtime.refresh` 并广播 `provider.changed`，模型随即出现在选择器中，pi CLI 也能看到。
+存储：写入 pi `<agentDir>/models.json` 的 `providers["custom-<slug>-<6hex>"]`，字段 `{name, baseUrl, api:"openai-completions", apiKey, compat, models[]}`；无密钥时写占位值 `autorail-no-key`。保存后宿主调用 `runtime.refresh` 并广播 `provider.changed`，模型随即出现在选择器中，pi CLI 也能看到。
 
 依赖进程内 pi：已连接列表、能否 OAuth 或 API 密钥、认证类型都来自 pi 运行时（`getProvider`、`listCredentials`、`getProviderAuthStatus`）；登录走 `runtime.login` 的交互回调。
 
@@ -90,7 +90,7 @@
 - 依赖当前工作区：没有工作区时显示“打开工作区以管理其 MCP 服务器。”
 - 头部：标题、说明（用户级覆盖所有项目，项目级写在 `.pi/mcp.json`），列表非空时显示“添加服务器”。
 - 横幅：始终显示“修改数据前会在聊天中确认”的说明；另有“由其他程序管理”（页面只读）、项目未受信任（隐藏项目级条目）、配置文件出错、保存反馈。
-- 空状态：“还没有 MCP 服务器。”、内嵌预设列表、“添加服务器”“导入 mcpServers JSON”，以及“服务器在运行 ThinkRail 的 host 上运行，并继承其环境。”
+- 空状态：“还没有 MCP 服务器。”、内嵌预设列表、“添加服务器”“导入 mcpServers JSON”，以及“服务器在运行 AutoRail 的 host 上运行，并继承其环境。”
 - 每个服务器一张卡片：
   - 名称、范围（用户 / 项目）、传输方式（stdio / HTTP）、暴露级别（延迟 / 直接 / 隐藏）。
   - 状态行：已连接 · N 个工具、正在启动、需要登录、失败、未连接、已禁用、等待批准、配置无效、等待重新加载等；已连接但 0 个工具显示为警告。
@@ -103,16 +103,16 @@
   - 环境变量和请求头的值只能是 `$VAR`、`${VAR}` 或 `!command`，不接受明文。
   - 会在宿主上执行命令时，必须经过“确认将运行的内容”这一步。
 - 删除确认：“从 {{source}} 中删除此条目。会话下次空闲重载后不再使用它。”
-- 存储：用户级 `<agentDir>/mcp.json`，项目级 `<worktree>/.pi/mcp.json`，都是 `mcpServers` 映射；写入是原子的，保留未知键和缩进。项目审批（按指纹）、项目级覆盖、工具授权记在 ThinkRail 的 `projects.json`，不写进仓库。写操作带 `expectedFingerprint` 做乐观并发。
+- 存储：用户级 `<agentDir>/mcp.json`，项目级 `<worktree>/.pi/mcp.json`，都是 `mcpServers` 映射；写入是原子的，保留未知键和缩进。项目审批（按指纹）、项目级覆盖、工具授权记在 AutoRail 的 `projects.json`，不写进仓库。写操作带 `expectedFingerprint` 做乐观并发。
 - 依赖进程内 pi：运行状态、工具数、日志来自宿主内运行的 pi 会话；重新连接和重载按聊天进行；OAuth 走 pi 的 `/mcp login`；暴露级别和“由其他程序管理”是 pi 内置 MCP 的概念。
 
 ## 2. 原生版现状（源码）
 
 - 设置对话框：`crates/app/src/panels/settings.rs`，宽 760，只有一页可滚动的 Agent 档案列表（新建、编辑、删除、设为默认），没有左侧导航。文案在 `crates/app/src/strings/settings.rs`。
-- 可复用组件：`crates/ui/src/components.rs`（`IconButton`、`Segment`、`Status`、`StatusDot`、`ActivityItem` 等）；gpui-component 0.8.1 提供 `Select`、`Switch`、`SidebarMenu`、`setting::Settings` 和密码输入；`theme_map.rs` 已把 ThinkRail 配色映射到这些控件。
+- 可复用组件：`crates/ui/src/components.rs`（`IconButton`、`Segment`、`Status`、`StatusDot`、`ActivityItem` 等）；gpui-component 0.8.1 提供 `Select`、`Switch`、`SidebarMenu`、`setting::Settings` 和密码输入；`theme_map.rs` 已把 AutoRail 配色映射到这些控件。
 - 档案（`crates/core/src/profile.rs`）：`ProfileInput { backend_id, label, enabled, config_root, launch, env_refs }`。档案不保存密钥：`env_refs` 只记录变量名，`validate.rs` 拒绝明文值。每个档案的 `config_root` 是引擎自己的配置目录（pi、OMP 用 `PI_CODING_AGENT_DIR`，DSH 用 `DSH_HOME`），启动时剔除继承的凭据类变量。
 - 模型：`SessionSnapshot.model` 只用于聊天头部显示。`AgentSession` 只有 `snapshot / prompt / stop / respond / dispose`，`StartSession` 不带模型；没有适配器调用列模型或切换模型的接口。
-- MCP：引擎只收到宿主自己的 `thinkrail` 工具服务器（pi 用 `-e` 扩展，DSH 用 `session/new.mcpServers`，OMP 用 `set_host_tools`）；用户的 MCP 服务器无处配置，也不会传给引擎。
+- MCP：引擎只收到宿主自己的 `autorail` 工具服务器（pi 用 `-e` 扩展，DSH 用 `session/new.mcpServers`，OMP 用 `set_host_tools`）；用户的 MCP 服务器无处配置，也不会传给引擎。
 - 宿主目前不写引擎配置目录中的任何文件；只在数据目录写 DSH 的 `engines/dsh-host.patch.yml`，通过 `--patch` 传入。
 - 原生版没有评审功能（无 `request_review` 等工具）。
 
@@ -262,7 +262,7 @@ Claude Code、Codex、Gemini CLI、OpenCode 等同样是把服务商写进各自
 | 原版能力 | 原生版能否直接对标 | 原因 |
 |---|---|---|
 | 设置外壳：左侧导航、分组、行布局 | 能 | gpui-component 已有对应控件 |
-| 会话模型 + 力度 | 能，需新接口 | 原版写 ThinkRail 配置后由进程内 pi 解析；原生版要把选择翻译成三个引擎各自的默认模型配置，或在会话启动后用 RPC / ACP 设置 |
+| 会话模型 + 力度 | 能，需新接口 | 原版写 AutoRail 配置后由进程内 pi 解析；原生版要把选择翻译成三个引擎各自的默认模型配置，或在会话启动后用 RPC / ACP 设置 |
 | 可见模型 | 能，需新接口 | 原版的模型表来自 pi 运行时；原生版要从引擎的 `get_available_models` / `configOptions` 读，或由宿主保存的提供方定义生成 |
 | 评审模型、Agent 触发的评审、自动修复循环 | 不能 | 原生版没有评审功能 |
 | GPT 上下文窗口 | 只对 pi 有意义 | 依赖 pi `models.json` 的 Responses 类模型覆盖 |

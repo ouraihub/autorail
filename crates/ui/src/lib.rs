@@ -1,4 +1,4 @@
-//! ThinkRail visual tokens (taken from the original themes) and stateless GPUI components.
+//! AutoRail visual tokens (taken from the original themes) and stateless GPUI components.
 //!
 //! `theme` owns colors and the theme catalog, `metrics` sizes and type styles, `fonts` the
 //! bundled faces and font-file inspection, `typography` the user's font settings, `assets` the
@@ -13,5 +13,5 @@ mod theme_map;
 pub mod typography;
 
 pub use assets::UiAssets;
-pub use theme::{Appearance, Contrast, Roles, ThemeCatalog, ThinkrailTheme};
+pub use theme::{Appearance, AutorailTheme, Contrast, Roles, ThemeCatalog};
 pub use typography::{TerminalFont, Typography};

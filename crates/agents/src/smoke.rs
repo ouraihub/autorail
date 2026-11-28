@@ -1,18 +1,18 @@
 //! Real engine handshakes (`#[ignore]`): official CLIs, isolated config dirs, no credentials and no
 //! model requests. Point them at installed engines:
 //!
-//! - `THINKRAIL_SMOKE_PI` = `<node.exe>|<pi dist/bundle/cli.js>`
-//! - `THINKRAIL_SMOKE_OMP` = `<omp.exe>` or `<bun.exe>|<omp src/cli.ts>`
-//! - `THINKRAIL_SMOKE_DSH` = `<node.exe ≥ 24.9>|<dsh lib/bin.js>`
+//! - `AUTORAIL_SMOKE_PI` = `<node.exe>|<pi dist/bundle/cli.js>`
+//! - `AUTORAIL_SMOKE_OMP` = `<omp.exe>` or `<bun.exe>|<omp src/cli.ts>`
+//! - `AUTORAIL_SMOKE_DSH` = `<node.exe ≥ 24.9>|<dsh lib/bin.js>`
 
 use std::{fs, path::PathBuf, sync::Arc};
 
-use tempfile::TempDir;
-use thinkrail_core::{
+use autorail_core::{
     AgentRuntime, BackendKind, DefaultModel, EngineRouting, EnvBinding, ErrorKind, Launch,
     ProjectedMcpServer, ProjectedMcpTransport, ProjectedModel, ProjectedProvider, Protocol, Secret,
     SessionPhase, StartSession, ThinkingLevel,
 };
+use tempfile::TempDir;
 
 use crate::{DshRuntime, OmpRuntime, PiRuntime, projection::tests::Events};
 
@@ -40,8 +40,8 @@ fn request(backend: BackendKind, var: &str, f: &Fixture) -> StartSession {
         resume: None,
         host_tools: None,
         routing: EngineRouting::default(),
-        support_dir: std::env::temp_dir().join("thinkrail-smoke-engines"),
-        role: thinkrail_core::SessionRole::Worker,
+        support_dir: std::env::temp_dir().join("autorail-smoke-engines"),
+        role: autorail_core::SessionRole::Worker,
     }
 }
 
@@ -101,21 +101,21 @@ fn round_trip(runtime: &dyn AgentRuntime, request: StartSession, resume: bool) {
 }
 
 #[test]
-#[ignore = "needs THINKRAIL_SMOKE_PI"]
+#[ignore = "needs AUTORAIL_SMOKE_PI"]
 fn pi_rpc_handshake() {
     let f = fixture();
     round_trip(
         &PiRuntime::new(),
-        request(BackendKind::Pi, "THINKRAIL_SMOKE_PI", &f),
+        request(BackendKind::Pi, "AUTORAIL_SMOKE_PI", &f),
         false,
     );
 }
 
 #[test]
-#[ignore = "needs THINKRAIL_SMOKE_OMP"]
+#[ignore = "needs AUTORAIL_SMOKE_OMP"]
 fn omp_without_a_model_reports_a_readable_start_error() {
     let f = fixture();
-    let request = request(BackendKind::Omp, "THINKRAIL_SMOKE_OMP", &f);
+    let request = request(BackendKind::Omp, "AUTORAIL_SMOKE_OMP", &f);
     let error = OmpRuntime::new()
         .start(request, Arc::new(Events::default()))
         .err()
@@ -125,7 +125,7 @@ fn omp_without_a_model_reports_a_readable_start_error() {
 }
 
 #[test]
-#[ignore = "needs THINKRAIL_SMOKE_OMP"]
+#[ignore = "needs AUTORAIL_SMOKE_OMP"]
 fn omp_rpc_ui_v2_handshake() {
     let f = fixture();
     // A keyless local placeholder model: OMP refuses to start without a default model.
@@ -136,18 +136,18 @@ fn omp_rpc_ui_v2_handshake() {
     .unwrap();
     round_trip(
         &OmpRuntime::new(),
-        request(BackendKind::Omp, "THINKRAIL_SMOKE_OMP", &f),
+        request(BackendKind::Omp, "AUTORAIL_SMOKE_OMP", &f),
         false,
     );
 }
 
 #[test]
-#[ignore = "needs THINKRAIL_SMOKE_DSH"]
+#[ignore = "needs AUTORAIL_SMOKE_DSH"]
 fn dsh_acp_handshake_and_resume() {
     let f = fixture();
     round_trip(
         &DshRuntime::new(),
-        request(BackendKind::Dsh, "THINKRAIL_SMOKE_DSH", &f),
+        request(BackendKind::Dsh, "AUTORAIL_SMOKE_DSH", &f),
         true,
     );
 }
@@ -200,40 +200,40 @@ fn placeholder_routing(dir: &std::path::Path) -> EngineRouting {
     };
     EngineRouting {
         providers: vec![ProjectedProvider {
-            route: "thinkrail-00000000-oc".into(),
+            route: "autorail-00000000-oc".into(),
             display_name: "Placeholder".into(),
             protocol: Protocol::OpenaiChat,
             base_url: "http://127.0.0.1:9/v1".into(),
-            key_var: "THINKRAIL_PROVIDER_00000000_KEY".into(),
+            key_var: "AUTORAIL_PROVIDER_00000000_KEY".into(),
             headers: vec![EnvBinding {
                 name: "x-extra".into(),
-                var: "THINKRAIL_HDR_00000000_0".into(),
+                var: "AUTORAIL_HDR_00000000_0".into(),
             }],
             models: vec![model("proj-a", true), model("proj-b", false)],
         }],
         default_model: Some(DefaultModel {
-            route: "thinkrail-00000000-oc".into(),
+            route: "autorail-00000000-oc".into(),
             model_id: "proj-a".into(),
             effort: Some(ThinkingLevel::Low),
         }),
         mcp: vec![ProjectedMcpServer {
-            name: "thinkrail-echo".into(),
+            name: "autorail-echo".into(),
             transport: ProjectedMcpTransport::Stdio {
                 command: "node".into(),
                 args: vec![dir.join("echo.js").display().to_string()],
                 env: vec![EnvBinding {
                     name: "ECHO_TOKEN".into(),
-                    var: "THINKRAIL_MCP_00000000_E0".into(),
+                    var: "AUTORAIL_MCP_00000000_E0".into(),
                 }],
             },
         }],
         env: vec![
             (
-                "THINKRAIL_PROVIDER_00000000_KEY".into(),
+                "AUTORAIL_PROVIDER_00000000_KEY".into(),
                 Secret::new("sk-test-a"),
             ),
-            ("THINKRAIL_HDR_00000000_0".into(), Secret::new("sk-test-b")),
-            ("THINKRAIL_MCP_00000000_E0".into(), Secret::new(ECHO_TOKEN)),
+            ("AUTORAIL_HDR_00000000_0".into(), Secret::new("sk-test-b")),
+            ("AUTORAIL_MCP_00000000_E0".into(), Secret::new(ECHO_TOKEN)),
         ],
         signature: "smoke".into(),
     }
@@ -306,13 +306,13 @@ fn projection_round(runtime: &dyn AgentRuntime, request: StartSession, f: &Fixtu
     assert_eq!(
         (model.provider.as_deref(), model.id.as_str(), model.effort),
         (
-            Some("thinkrail-00000000-oc"),
+            Some("autorail-00000000-oc"),
             "proj-a",
             Some(ThinkingLevel::Low)
         )
     );
     session
-        .set_model("thinkrail-00000000-oc", "proj-b", None)
+        .set_model("autorail-00000000-oc", "proj-b", None)
         .unwrap_or_else(|e| panic!("set_model proj-b: {e}"));
     assert_eq!(
         session.snapshot().model.map(|m| m.id),
@@ -329,29 +329,29 @@ fn projection_round(runtime: &dyn AgentRuntime, request: StartSession, f: &Fixtu
 }
 
 #[test]
-#[ignore = "needs THINKRAIL_SMOKE_PI"]
+#[ignore = "needs AUTORAIL_SMOKE_PI"]
 fn pi_loads_the_projected_provider_default_model_and_mcp_server() {
     let f = fixture();
     projection_round(
         &PiRuntime::new(),
-        request(BackendKind::Pi, "THINKRAIL_SMOKE_PI", &f),
+        request(BackendKind::Pi, "AUTORAIL_SMOKE_PI", &f),
         &f,
     );
 }
 
 #[test]
-#[ignore = "needs THINKRAIL_SMOKE_OMP"]
+#[ignore = "needs AUTORAIL_SMOKE_OMP"]
 fn omp_loads_the_projected_provider_default_model_and_mcp_server() {
     let f = fixture();
     projection_round(
         &OmpRuntime::new(),
-        request(BackendKind::Omp, "THINKRAIL_SMOKE_OMP", &f),
+        request(BackendKind::Omp, "AUTORAIL_SMOKE_OMP", &f),
         &f,
     );
 }
 
 #[test]
-#[ignore = "needs THINKRAIL_SMOKE_DSH"]
+#[ignore = "needs AUTORAIL_SMOKE_DSH"]
 fn dsh_loads_the_projected_provider_default_model_and_mcp_server() {
     let f = fixture();
     let support = f.config.parent().unwrap().join("support");
@@ -369,7 +369,7 @@ fn dsh_loads_the_projected_provider_default_model_and_mcp_server() {
     let request = StartSession {
         routing,
         support_dir: support.clone(),
-        ..request(BackendKind::Dsh, "THINKRAIL_SMOKE_DSH", &f)
+        ..request(BackendKind::Dsh, "AUTORAIL_SMOKE_DSH", &f)
     };
     let session = DshRuntime::new()
         .start(request, Arc::new(Events::default()))
@@ -382,13 +382,13 @@ fn dsh_loads_the_projected_provider_default_model_and_mcp_server() {
             current.effort
         ),
         (
-            Some("thinkrail-00000000-oc"),
+            Some("autorail-00000000-oc"),
             "proj-a",
             Some(ThinkingLevel::Low)
         )
     );
     session
-        .set_model("thinkrail-00000000-oc", "proj-b", None)
+        .set_model("autorail-00000000-oc", "proj-b", None)
         .unwrap();
     assert_eq!(
         session.snapshot().model.map(|m| m.id),

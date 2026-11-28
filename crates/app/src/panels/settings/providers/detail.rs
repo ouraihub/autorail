@@ -1,5 +1,10 @@
 //! Native detail intents and route data; LumaKit owns their presentation.
 
+use autorail_routing::models_url;
+use autorail_ui::{
+    components::{IconButton, label},
+    metrics::{space, text},
+};
 use gpui_kit::{
     AnyElement, Context, IntoElement, ParentElement as _, Styled as _,
     assets::IconName,
@@ -13,11 +18,6 @@ use gpui_kit::{
     },
 };
 use lumakit_gpui::providers as ui;
-use thinkrail_routing::models_url;
-use thinkrail_ui::{
-    components::{IconButton, label},
-    metrics::{space, text},
-};
 
 use super::{ProvidersPage, error_text, theme};
 use crate::{state::run, strings::settings_providers as s};
@@ -116,7 +116,7 @@ impl ProvidersPage {
         let Some(draft) = self.draft.as_ref() else {
             return gpui_kit::div().into_any_element();
         };
-        let can_add = !thinkrail_core::free_protocols(draft).is_empty();
+        let can_add = !autorail_core::free_protocols(draft).is_empty();
         let lines = draft.endpoints.clone();
         let current = self.line;
         let page = cx.entity();

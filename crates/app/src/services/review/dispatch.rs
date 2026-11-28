@@ -5,9 +5,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use super::*;
 
 /// The closure is dropped if spawning fails; a started worker takes sole guard ownership.
-struct PendingReview(Option<thinkrail_observability::OperationGuard>);
+struct PendingReview(Option<autorail_observability::OperationGuard>);
 impl PendingReview {
-    fn take(mut self) -> Option<thinkrail_observability::OperationGuard> {
+    fn take(mut self) -> Option<autorail_observability::OperationGuard> {
         self.0.take()
     }
 }
@@ -47,7 +47,7 @@ impl ReviewRunner for AppReviewRunner {
         scope: &PlanScope,
         item: &PlanItemId,
         origin: ReviewOrigin,
-    ) -> thinkrail_core::Result<thinkrail_core::StartedReview> {
+    ) -> autorail_core::Result<autorail_core::StartedReview> {
         let key = (
             scope.workspace.to_string(),
             scope.chat.to_string(),
@@ -59,7 +59,7 @@ impl ReviewRunner for AppReviewRunner {
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         if let Some(existing) = running.get(&key) {
             existing.span.in_scope(|| tracing::debug!("review.joined"));
-            return Ok(thinkrail_core::StartedReview {
+            return Ok(autorail_core::StartedReview {
                 handle: existing.handle.clone(),
                 joined: true,
             });
@@ -67,8 +67,8 @@ impl ReviewRunner for AppReviewRunner {
         let runner = self
             .self_ref
             .upgrade()
-            .ok_or_else(|| thinkrail_core::Error::external("review runner unavailable"))?;
-        let (_trace, root) = thinkrail_observability::TraceContext::root("review.run", "review");
+            .ok_or_else(|| autorail_core::Error::external("review runner unavailable"))?;
+        let (_trace, root) = autorail_observability::TraceContext::root("review.run", "review");
         let span = tracing::info_span!(parent: root.span(), "review", chat_id = %scope.chat,
      workspace_id = %scope.workspace, item_id = %item);
         let handle = ReviewHandle::default();
@@ -143,9 +143,9 @@ impl ReviewRunner for AppReviewRunner {
                     tracing::debug!("review.finished_delivery_closed");
                 }
             })
-            .map_err(|_| thinkrail_core::Error::external("无法启动评审工作线程"))?;
+            .map_err(|_| autorail_core::Error::external("无法启动评审工作线程"))?;
         running.insert(key, active);
-        Ok(thinkrail_core::StartedReview {
+        Ok(autorail_core::StartedReview {
             handle,
             joined: false,
         })

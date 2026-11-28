@@ -1,9 +1,9 @@
 //! Launch signature: SHA-256 over the projected configuration, never over key values or tokens
 //! (agent-settings 04 §4.4).
 
+use autorail_core::{DefaultModel, ProjectedModel, Protocol, ProviderKeyId};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use thinkrail_core::{DefaultModel, ProjectedModel, Protocol, ProviderKeyId};
 
 /// One projected route as it enters the signature.
 #[derive(Debug)]

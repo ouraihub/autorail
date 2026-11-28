@@ -21,7 +21,7 @@ flowchart TB
     Traits[ProviderService · McpService · ModelPrefService<br/>ModelRouter · ProviderProbe]
     Types[EngineRouting · StartSession]
   end
-  Store[settings-store<br/>Turso thinkrail.db]
+  Store[settings-store<br/>Turso autorail.db]
   Routing[routing<br/>路由解析 · 回环网关 · 探测]
   Agents[agents<br/>pi / OMP / DSH 投影]
   Engines[引擎子进程]
@@ -53,16 +53,16 @@ flowchart TB
 
 | 状态 | 权威所有者 | 其他层保存的内容 |
 |---|---|---|
-| 提供方、端点、模型、密钥 | `ProviderService`（`thinkrail.db`） | 设置页的投影；列表只含掩码，不含明文 |
-| 默认模型、默认力度、被隐藏的模型 | `ModelPrefService`（`thinkrail.db`） | 设置页投影 |
-| MCP 服务器、项目覆盖 | `McpService`（`thinkrail.db`） | 设置页投影 |
+| 提供方、端点、模型、密钥 | `ProviderService`（`autorail.db`） | 设置页的投影；列表只含掩码，不含明文 |
+| 默认模型、默认力度、被隐藏的模型 | `ModelPrefService`（`autorail.db`） | 设置页投影 |
+| MCP 服务器、项目覆盖 | `McpService`（`autorail.db`） | 设置页投影 |
 | 密钥轮询游标 | `settings-store` 进程内存（每个提供方上一次用的密钥 id） | 不持久化，重启后从第一个开始 |
 | 网关会话令牌 | `routing` 进程内存 | 只在对应引擎子进程的环境变量里 |
 | 某次启动用的路由 `EngineRouting` | 启动时由 `ModelRouter::prepare` 生成 | `ChatPanel` 记住其签名，用来判断是否需要重启 |
 | 引擎内的当前模型、力度 | 引擎自身（会话级，不写回配置） | `SessionSnapshot.model` |
-| 默认 Agent、聊天绑定、引擎原生会话 | `model_prefs.default_agent`、`chat_bindings`（`thinkrail.db`）；引擎原生存储。Agent 档案已取消（[07](07-default-agent.md)） | 不变 |
+| 默认 Agent、聊天绑定、引擎原生会话 | `model_prefs.default_agent`、`chat_bindings`（`autorail.db`）；引擎原生存储。Agent 档案已取消（[07](07-default-agent.md)） | 不变 |
 
-数据库位置：`<exe 目录>/data/thinkrail.db`；指定 `--data-dir` 时为 `<data-dir>/thinkrail.db`。其余 JSON 数据和日志位置不变（02 §3.1）。
+数据库位置：`<exe 目录>/data/autorail.db`；指定 `--data-dir` 时为 `<data-dir>/autorail.db`。其余 JSON 数据和日志位置不变（02 §3.1）。
 
 ## 5. 核心流程
 
@@ -112,5 +112,5 @@ sequenceDiagram
 - 密钥明文存库（S08）。界面列表只显示掩码，显示或复制明文时单独读取（02 §3.3）。
 - 密钥只出现在三处：数据库、宿主内存、直连方式下引擎子进程的环境变量。不写进任何引擎配置文件、扩展文件、patch 或日志；投影文件里只有变量名。
 - 网关只监听回环地址，不带有效令牌的请求返回 401。令牌每次启动引擎时生成，引擎退出即作废。
-- 引擎子进程继承的环境照旧剔除凭据类变量（`process::is_isolated`）；宿主注入的 `THINKRAIL_PROVIDER_*` 在剔除之后设置。
-- OMP 的 `mcp.json` 是用户自己的文件，宿主只增删 `thinkrail-` 开头的条目（02 §5）。
+- 引擎子进程继承的环境照旧剔除凭据类变量（`process::is_isolated`）；宿主注入的 `AUTORAIL_PROVIDER_*` 在剔除之后设置。
+- OMP 的 `mcp.json` 是用户自己的文件，宿主只增删 `autorail-` 开头的条目（02 §5）。

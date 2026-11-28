@@ -1,6 +1,12 @@
 //! Changes panel (04 §9.2): the worktree's Git status as a list or a directory tree. Clicking a
 //! file opens its diff in the file panel.
 
+use autorail_core::{Change, ChangeStatus, GitStatus, WorkspaceId};
+use autorail_ui::{
+    AutorailTheme, Roles,
+    components::{IconButton, PanelHeader, Segment, TreeRow, label},
+    metrics::{size, space, text},
+};
 use gpui_kit::{
     AnyElement, Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _, Render,
     StatefulInteractiveElement as _, Styled as _, Subscription, Window,
@@ -9,12 +15,6 @@ use gpui_kit::{
     div,
     prelude::FluentBuilder as _,
     px,
-};
-use thinkrail_core::{Change, ChangeStatus, GitStatus, WorkspaceId};
-use thinkrail_ui::{
-    Roles, ThinkrailTheme,
-    components::{IconButton, PanelHeader, Segment, TreeRow, label},
-    metrics::{size, space, text},
 };
 
 use super::files::FilePanel;
@@ -146,7 +146,7 @@ impl ChangesPanel {
         depth: usize,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let (mark, color) = status_mark(change.status, &r);
         let counts = match (change.additions, change.deletions) {
             (None, None) => None,
@@ -175,7 +175,7 @@ impl ChangesPanel {
 
 impl Render for ChangesPanel {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let header = PanelHeader::new(s::TITLE)
             .action(
                 Segment::new(

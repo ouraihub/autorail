@@ -11,8 +11,8 @@ mod tools;
 
 use std::{io::Write, path::Path};
 
+use autorail_core::HostToolResult;
 use serde_json::Value;
-use thinkrail_core::HostToolResult;
 
 pub(crate) const SPEC_SPECS: &str = include_str!("../../specs/spec-tools.json");
 const MAX_LINES: usize = 2000;

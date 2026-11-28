@@ -2,6 +2,12 @@
 //! code, a code block, two buttons, the editor sample 2 px under the code size and the terminal
 //! sample at it. Drawn through the active typography, so every change shows at once.
 
+use autorail_core::CodeFontSize;
+use autorail_ui::{
+    Roles,
+    components::label,
+    metrics::{radius, space, text},
+};
 use gpui_kit::{
     AnyElement, IntoElement, ParentElement as _, Styled as _,
     base::{h_flex, v_flex},
@@ -10,12 +16,6 @@ use gpui_kit::{
         button::{Button, ButtonVariants as _},
     },
     div, px,
-};
-use thinkrail_core::CodeFontSize;
-use thinkrail_ui::{
-    Roles,
-    components::label,
-    metrics::{radius, space, text},
 };
 
 use crate::strings::settings_appearance as s;
@@ -30,9 +30,9 @@ const EDITOR: [&str; 4] = [
     "  return code.length >= 1 && code[0] !== \"\" ? code : null;",
     "}",
 ];
-const TERMINAL: [&str; 2] = ["~/thinkrail main ❯ bun run test", " ✓ 128 passed (1.42 s)"];
+const TERMINAL: [&str; 2] = ["~/autorail main ❯ bun run test", " ✓ 128 passed (1.42 s)"];
 
-fn lines(style: thinkrail_ui::metrics::TextStyle, rows: &[&'static str], r: &Roles) -> AnyElement {
+fn lines(style: autorail_ui::metrics::TextStyle, rows: &[&'static str], r: &Roles) -> AnyElement {
     v_flex()
         .children(rows.iter().map(|line| {
             label(style, *line)

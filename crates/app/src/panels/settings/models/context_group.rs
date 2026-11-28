@@ -3,6 +3,12 @@
 //! 自定义 (272,000–1,000,000 typed into one shared field, saved on Enter or blur, Esc reverts).
 //! The provider's own `context_window` is never rewritten.
 
+use autorail_core::{CONTEXT_OVERRIDE_RANGE, ModelPrefs, ModelRef, Protocol};
+use autorail_ui::{
+    Roles,
+    components::{Segment, label},
+    metrics::{space, text},
+};
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, InteractiveElement as _, IntoElement,
     ParentElement as _, Styled as _, Subscription, Window,
@@ -13,12 +19,6 @@ use gpui_kit::{
     },
     prelude::FluentBuilder as _,
     px,
-};
-use thinkrail_core::{CONTEXT_OVERRIDE_RANGE, ModelPrefs, ModelRef, Protocol};
-use thinkrail_ui::{
-    Roles,
-    components::{Segment, label},
-    metrics::{space, text},
 };
 
 use super::{

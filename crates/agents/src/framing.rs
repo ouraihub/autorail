@@ -2,9 +2,9 @@
 
 use std::io::BufRead;
 
+use autorail_core::{Error, Result};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::Value;
-use thinkrail_core::{Error, Result};
 
 /// Largest logical frame any engine may send (OMP v2 reassembly ceiling).
 pub(crate) const MAX_FRAME: usize = 64 * 1024 * 1024;
@@ -128,8 +128,8 @@ fn bad(why: impl std::fmt::Display) -> Error {
 mod tests {
     use std::io::Cursor;
 
+    use autorail_core::ErrorKind;
     use serde_json::json;
-    use thinkrail_core::ErrorKind;
 
     use super::*;
 

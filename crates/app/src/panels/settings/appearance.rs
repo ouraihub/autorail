@@ -10,6 +10,8 @@ mod picker;
 mod preview;
 mod theme_group;
 
+use autorail_core::{AppearancePrefs, FontRole, FontWeightOffset, LineWidth};
+use autorail_ui::metrics::space;
 use gpui_kit::{
     AppContext as _, Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
     Render, Styled as _, Subscription, Window,
@@ -19,8 +21,6 @@ use gpui_kit::{
         slider::{SliderEvent, SliderState},
     },
 };
-use thinkrail_core::{AppearancePrefs, FontRole, FontWeightOffset, LineWidth};
-use thinkrail_ui::metrics::space;
 
 use crate::{appearance::AppearanceState, strings::settings_appearance as s};
 

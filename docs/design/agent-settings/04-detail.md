@@ -5,7 +5,7 @@
 ## 1. 约定要点
 
 - 服务方法都是**同步阻塞**的，由 `app::state::run` 放到后台执行器调用。异步库（Turso、tokio）只在实现内部使用。
-- 库层错误只用 `thinkrail_core::Error`。新增的错误不增加 `ErrorKind`，按语义复用：校验失败 `Invalid`；重复 `Conflict`；revision 过期 `Conflict`；找不到 `NotFound`；数据库损坏或版本过新 `Corrupt`；上游拒绝或不可达 `External`；超时 `Timeout`；上游返回非预期格式 `Protocol`；网关未启动 `BackendUnavailable`。消息用中文，写明哪里出错、怎么办，**不得包含密钥、请求头值、环境变量值**。
+- 库层错误只用 `autorail_core::Error`。新增的错误不增加 `ErrorKind`，按语义复用：校验失败 `Invalid`；重复 `Conflict`；revision 过期 `Conflict`；找不到 `NotFound`；数据库损坏或版本过新 `Corrupt`；上游拒绝或不可达 `External`；超时 `Timeout`；上游返回非预期格式 `Protocol`；网关未启动 `BackendUnavailable`。消息用中文，写明哪里出错、怎么办，**不得包含密钥、请求头值、环境变量值**。
 - 日志字段：`provider`（id）、`route`、`key`（密钥 id 或标签，不是值）、`status`、`elapsed_ms`、`code`。
 - 测试位置按 [AI 工程规范](../../AI工程规范.md) §8、§10 与 `SPEC.md` 的 Tests：单元测试放在 `src`（`#[cfg(test)] mod tests`，变长时拆到同目录 `tests.rs`），集成测试放在 crate 的 `tests/`，只用公开 API。测试使用临时目录、占位密钥（如 `sk-test-a`）和本机回环上的假上游；不接触真实凭据。需要真实引擎或真实中转的测试标 `#[ignore = "needs …"]`。
 
@@ -83,7 +83,7 @@ pub trait ProviderService: Send + Sync {
 ```
 
 - 密钥操作都让提供方 `revision` 加 1，并返回更新后的 `Provider`。
-- 提供方**没有任何密钥**时视为不需要鉴权（本机模型服务），投影时用占位值 `thinkrail-no-key`（与原版一致）；**有密钥但全部停用**时，`ModelRouter::prepare` 报 `Invalid`：“提供方 {name} 没有启用的 API 密钥，请在设置 → 模型服务中启用一个。”
+- 提供方**没有任何密钥**时视为不需要鉴权（本机模型服务），投影时用占位值 `autorail-no-key`（与原版一致）；**有密钥但全部停用**时，`ModelRouter::prepare` 报 `Invalid`：“提供方 {name} 没有启用的 API 密钥，请在设置 → 模型服务中启用一个。”
 
 ### 2.3 MCP（`mcp.rs`）
 
@@ -158,17 +158,17 @@ pub struct EngineRouting {
 /// (名称, 宿主注入的环境变量名)。名称是请求头名或 MCP 服务器内的变量名。
 pub struct EnvBinding { pub name: String, pub var: String }
 pub struct ProjectedProvider {
-    pub route: String,          // `thinkrail-<提供方 id 前 8 位>-<oc|or|am>`，引擎内的提供方名
+    pub route: String,          // `autorail-<提供方 id 前 8 位>-<oc|or|am>`，引擎内的提供方名
     pub display_name: String, pub protocol: Protocol,
     pub base_url: String,       // 已按引擎规则规范化（§4.2）；网关方式下指向网关
-    pub key_var: String,        // `THINKRAIL_PROVIDER_<短 id>_KEY`
-    pub headers: Vec<EnvBinding>, // 变量名 `THINKRAIL_HDR_<短 id>_<序号>`；网关方式下为空（由网关添加）
+    pub key_var: String,        // `AUTORAIL_PROVIDER_<短 id>_KEY`
+    pub headers: Vec<EnvBinding>, // 变量名 `AUTORAIL_HDR_<短 id>_<序号>`；网关方式下为空（由网关添加）
     pub models: Vec<ProjectedModel>,
 }
 pub struct ProjectedModel { pub id: String, pub name: String, pub vision: bool, pub reasoning: bool, pub efforts: Vec<ThinkingLevel>, pub context_window: u32, pub max_tokens: u32 }
 pub struct DefaultModel { pub route: String, pub model_id: String, pub effort: Option<ThinkingLevel> }
-pub struct ProjectedMcpServer { pub name: String /* `thinkrail-<名称>` */, pub transport: ProjectedMcpTransport }
-/// 值已由宿主解析（`$VAR` 换成宿主启动环境里的值）后放进 `EngineRouting.env`，变量名 `THINKRAIL_MCP_<服务器 id 前 8 位>_<E|H><序号>`。
+pub struct ProjectedMcpServer { pub name: String /* `autorail-<名称>` */, pub transport: ProjectedMcpTransport }
+/// 值已由宿主解析（`$VAR` 换成宿主启动环境里的值）后放进 `EngineRouting.env`，变量名 `AUTORAIL_MCP_<服务器 id 前 8 位>_<E|H><序号>`。
 pub enum ProjectedMcpTransport {
     Stdio { command: String, args: Vec<String>, env: Vec<EnvBinding> },
     Http { url: String, headers: Vec<EnvBinding> },
@@ -227,7 +227,7 @@ pub trait AgentSession: Send + Sync {
 
 ```
 crates/settings-store/
-  Cargo.toml        # thinkrail-core, turso =0.8.3（default-features = false）, pollster =1.0.1, parking_lot, serde, serde_json（JSON 列）, tracing; dev: tempfile
+  Cargo.toml        # autorail-core, turso =0.8.3（default-features = false）, pollster =1.0.1, parking_lot, serde, serde_json（JSON 列）, tracing; dev: tempfile
   src/lib.rs        # pub use store::SqliteSettingsStore;
   src/store.rs      # SqliteSettingsStore 结构与 open
   src/db.rs         # 打开数据库、每个连接执行 PRAGMA、迁移、事务辅助、行解码
@@ -286,7 +286,7 @@ CREATE TABLE mcp_overrides (
   enabled INTEGER NOT NULL, PRIMARY KEY (project_id, server_id));
 ```
 
-- 迁移：库为空时建全部表并写 `schema_meta`；版本等于当前版本时直接用；版本更高时报 `Corrupt`：“数据库由更新版本的 ThinkRail 创建，请升级后再打开。”，不修改文件。
+- 迁移：库为空时建全部表并写 `schema_meta`；版本等于当前版本时直接用；版本更高时报 `Corrupt`：“数据库由更新版本的 AutoRail 创建，请升级后再打开。”，不修改文件。
 - `update(provider)` 在一个事务里：更新 `providers` 行、删除并重写该提供方的 `provider_endpoints`、`provider_models`；保留 `provider_keys`；删除不再存在的模型对应的 `hidden_models` 行。
 - 排序：新建项的 `sort` 取当前最大值加 1；列表按 `sort, name` 返回。
 
@@ -297,7 +297,7 @@ CREATE TABLE mcp_overrides (
 | 提供方名称 | 去首尾空白后 1–64 字符，无控制字符 | “请填写提供方名称（最多 64 个字符）。” |
 | 端点 | 至少一个；`protocol` 不重复；地址去空白后必须以 `http://` 或 `https://` 开头，不含用户名密码；末尾 `#` 允许 | “API 地址需要以 http:// 或 https:// 开头。” |
 | 默认协议 | 必须是已配置地址的协议之一 | “默认协议没有对应的 API 地址。” |
-| 请求头 | 名称是合法 HTTP 头名，不能是 `authorization`、`x-api-key`、`host`、`content-length` | “请求头 {name} 由 ThinkRail 管理，不能自定义。” |
+| 请求头 | 名称是合法 HTTP 头名，不能是 `authorization`、`x-api-key`、`host`、`content-length` | “请求头 {name} 由 AutoRail 管理，不能自定义。” |
 | 模型 | 至多 500 个；`model_id` 非空且在提供方内唯一；`protocols` 非空且每项都配置了地址；`reasoning=false` 时 `efforts` 为空 | “模型 {id} 的端点类型没有对应的 API 地址。” |
 | 密钥 | 去首尾空白后非空；同一提供方内不重复 | “API 密钥不能为空” / “API 密钥已存在”（`Conflict`） |
 | 标签 | 可空，最多 64 字符 | — |
@@ -319,7 +319,7 @@ CREATE TABLE mcp_overrides (
 
 ```
 crates/routing/
-  Cargo.toml       # thinkrail-core, tokio =1.54.1（rt-multi-thread, net, macros, time）, hyper =1.12.0（server, http1）,
+  Cargo.toml       # autorail-core, tokio =1.54.1（rt-multi-thread, net, macros, time）, hyper =1.12.0（server, http1）,
                    # hyper-util =0.1.21（server-auto, tokio）, http-body-util =0.1.5, bytes =1.12.1, futures-util =0.3.34,
                    # reqwest =0.13.5（default-features = false: rustls-no-provider, stream, http2, json）,
                    # rustls =0.23.46（default-features = false: ring, std, tls12, logging）, sha2, serde_json, parking_lot, uuid, tracing
@@ -370,11 +370,11 @@ pub(crate) fn base_url(raw: &str, protocol: Protocol) -> String
      models_for(proto) = p.models 中 protocols 含 proto 的；
      为空 → 跳过。
    每个 (p, proto) 生成一个 ProjectedProvider：
-     route       = "thinkrail-" + p.id[0..8] + "-" + {oc|or|am}
-     key_var     = "THINKRAIL_PROVIDER_" + upper(p.id[0..8]) + "_KEY"
+     route       = "autorail-" + p.id[0..8] + "-" + {oc|or|am}
+     key_var     = "AUTORAIL_PROVIDER_" + upper(p.id[0..8]) + "_KEY"
      direct:  base_url = url::base_url(endpoint, proto)；
-              headers：第 i 个请求头 → EnvBinding{name, var: "THINKRAIL_HDR_" + upper(p.id[0..8]) + "_" + i}，值进 env；
-              密钥：p 没有任何密钥 → "thinkrail-no-key"；否则 next_key(p) → None 时报 Invalid（§2.2）。
+              headers：第 i 个请求头 → EnvBinding{name, var: "AUTORAIL_HDR_" + upper(p.id[0..8]) + "_" + i}，值进 env；
+              密钥：p 没有任何密钥 → "autorail-no-key"；否则 next_key(p) → None 时报 Invalid（§2.2）。
               同一提供方的多个协议共用一次 next_key 的结果（一次启动只轮换一次）。
               backend 是 DSH 且 p 有额外请求头 → 这个提供方改按 gateway 处理（§6.4）。
      gateway: base_url = Gateway::base_url(route, proto)；headers = []；密钥 = 该聊天的会话令牌（同一聊天所有路由共用一个）。
@@ -386,8 +386,8 @@ pub(crate) fn base_url(raw: &str, protocol: Protocol) -> String
      effort = prefs.default_effort，若不在模型 efforts 里则取 efforts 中不超过它的最大档；模型不推理时为 None；
      没有默认模型或默认模型不可用 → None（引擎用自己的默认），并在日志 info 一次。
 5. mcp = McpService::effective(project) 中 enabled 的条目，第 n 个：
-     name = "thinkrail-" + 名称；
-     env / headers 的第 i 项 → EnvBinding{name, var: "THINKRAIL_MCP_" + upper(server.id[0..8]) + "_" + {E|H} + i}，值进 env；
+     name = "autorail-" + 名称；
+     env / headers 的第 i 项 → EnvBinding{name, var: "AUTORAIL_MCP_" + upper(server.id[0..8]) + "_" + {E|H} + i}，值进 env；
      变量名只由服务器 id 和位置决定，不依赖本次生效集合里的顺序，所以多个聊天共用 OMP 的 mcp.json 时引用不会错位。
      值是 `$VAR` 或 `${VAR}` → 读宿主启动环境，缺失时报 Invalid：“MCP 服务器 {名称} 引用的环境变量 {VAR} 未设置。”；其余为明文。
 6. signature = signature::compute(...)（§4.4）。
@@ -445,8 +445,8 @@ impl Gateway {
 
 请求处理：
 
-1. 取令牌：`Authorization: Bearer <令牌>` 或 `x-api-key: <令牌>`；不在 `sessions` 里 → 401 `{"error":{"message":"invalid ThinkRail gateway token"}}`。
-2. 解析路径 `/p/<route>/<rest>`：`route` 的前缀 `thinkrail-<短 id>` 找到提供方，后缀 `oc|or|am` 定协议；找不到 → 404。只转发这些 `rest`：
+1. 取令牌：`Authorization: Bearer <令牌>` 或 `x-api-key: <令牌>`；不在 `sessions` 里 → 401 `{"error":{"message":"invalid AutoRail gateway token"}}`。
+2. 解析路径 `/p/<route>/<rest>`：`route` 的前缀 `autorail-<短 id>` 找到提供方，后缀 `oc|or|am` 定协议；找不到 → 404。只转发这些 `rest`：
    - `oc`：`v1/chat/completions`、`v1/models`
    - `or`：`v1/responses`、`v1/models`
    - `am`：`v1/messages`、`v1/messages/count_tokens`、`v1/models`
@@ -472,24 +472,24 @@ impl Gateway {
 - 新模块 `crates/agents/src/projection_engine.rs`（与现有 `projection.rs` 区分，后者是会话快照投影）：三个引擎的生成函数都放这里，纯函数，便于单测。
 - 协议到引擎 `api` 名：`OpenaiChat → "openai-completions"`、`OpenaiResponses → "openai-responses"`、`AnthropicMessages → "anthropic-messages"`。
 - 生成的文件都写进 `StartSession.support_dir`，用现有 `host::support_file` 的“内容变化才重写、临时文件 + rename”写法；文件里只有环境变量名，没有密钥、令牌、MCP 值。
-- `LaunchSpec.host_env` 的类型从 `Vec<(&'static str, OsString)>` 改为 `Vec<(String, OsString)>`（变量名现在是动态的）；所有调用者一起改。`routing.env` 全部追加到 `host_env`。`command()` 先剔除继承变量（`is_isolated` 已覆盖 `THINKRAIL_*`），再按顺序设置，所以宿主注入的值总是生效。
+- `LaunchSpec.host_env` 的类型从 `Vec<(&'static str, OsString)>` 改为 `Vec<(String, OsString)>`（变量名现在是动态的）；所有调用者一起改。`routing.env` 全部追加到 `host_env`。`command()` 先剔除继承变量（`is_isolated` 已覆盖 `AUTORAIL_*`），再按顺序设置，所以宿主注入的值总是生效。
 - `EngineRouting` 为空时不生成任何文件、不加参数（§2.6 回归要求）。
 - 用户在档案参数里自己写了会冲突的参数时（pi/OMP 的 `--model`、`--thinking`、`--config`、`-e`；DSH 的 `--patch`），本期不拒绝；宿主参数插在用户参数之后，以 CLI 的“后者生效”为准 `[INFERENCE]`，T7 实测确认。
 
 ### 6.2 pi
 
-- 扩展文件 `support_dir/pi-thinkrail.js`，一个文件里同时包含宿主工具（现有 `PI_EXTENSION` 的内容，仅在 `host_tools` 存在时）、提供方注册和 MCP 注册：
+- 扩展文件 `support_dir/pi-autorail.js`，一个文件里同时包含宿主工具（现有 `PI_EXTENSION` 的内容，仅在 `host_tools` 存在时）、提供方注册和 MCP 注册：
 
 ```js
 export default function (pi) {
-  pi.registerProvider("thinkrail-1a2b3c4d-am", {
+  pi.registerProvider("autorail-1a2b3c4d-am", {
     baseUrl: "https://api.example.com", api: "anthropic-messages",
-    apiKey: "$THINKRAIL_PROVIDER_1A2B3C4D_KEY", headers: { "x-extra": "$THINKRAIL_HDR_1A2B3C4D_0" },
+    apiKey: "$AUTORAIL_PROVIDER_1A2B3C4D_KEY", headers: { "x-extra": "$AUTORAIL_HDR_1A2B3C4D_0" },
     models: [{ id: "claude-x", name: "Claude X", reasoning: true, input: ["text", "image"],
                thinkingLevelMap: { off: "off", low: "low", high: "high" },
                cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: 200000, maxTokens: 16384 }],
   });
-  pi.registerMcpServer("thinkrail-context7", { url: "https://mcp.context7.com/mcp", headers: { Authorization: process.env.THINKRAIL_MCP_5E6F7A8B_H0 } });
+  pi.registerMcpServer("autorail-context7", { url: "https://mcp.context7.com/mcp", headers: { Authorization: process.env.AUTORAIL_MCP_5E6F7A8B_H0 } });
 }
 ```
 
@@ -500,29 +500,29 @@ export default function (pi) {
 
 ### 6.3 OMP
 
-- 扩展文件 `support_dir/omp-thinkrail.ts`：只注册提供方（`registerProvider`，`apiKey: "THINKRAIL_PROVIDER_<短 id>_KEY"` 不带 `$`，`auth: "apiKey"`，`authHeader: true`），M0 实测在 RPC 模式下生效；宿主工具仍走 `set_host_tools`，不放进扩展。扩展用 TypeScript 写，参数类型声明为最小接口（`registerProvider(name: string, config: Record<string, unknown>): void`），不用 `any`。
-- 额外请求头：OMP 的 `headers` 是否把整值当环境变量名解析未验证 `[INFERENCE]`。扩展里改为在加载时读取：`headers: { "x-extra": process.env.THINKRAIL_HDR_1A2B3C4D_0 ?? "" }`，值只在 OMP 进程内存里。
-- 覆盖层 `support_dir/omp-thinkrail.yml`：
+- 扩展文件 `support_dir/omp-autorail.ts`：只注册提供方（`registerProvider`，`apiKey: "AUTORAIL_PROVIDER_<短 id>_KEY"` 不带 `$`，`auth: "apiKey"`，`authHeader: true`），M0 实测在 RPC 模式下生效；宿主工具仍走 `set_host_tools`，不放进扩展。扩展用 TypeScript 写，参数类型声明为最小接口（`registerProvider(name: string, config: Record<string, unknown>): void`），不用 `any`。
+- 额外请求头：OMP 的 `headers` 是否把整值当环境变量名解析未验证 `[INFERENCE]`。扩展里改为在加载时读取：`headers: { "x-extra": process.env.AUTORAIL_HDR_1A2B3C4D_0 ?? "" }`，值只在 OMP 进程内存里。
+- 覆盖层 `support_dir/omp-autorail.yml`：
 
 ```yaml
 mcp:
   enableProjectConfig: false
 modelRoles:
-  default: thinkrail-1a2b3c4d-am/claude-x:high   # 只在新会话且有默认模型时写
+  default: autorail-1a2b3c4d-am/claude-x:high   # 只在新会话且有默认模型时写
 ```
 
 - 参数追加 `-e <扩展>`（有提供方时）和 `--config <覆盖层>`（有 MCP 或默认模型时）。
-- MCP：OMP 只能读配置目录（`profile.input.config_root`，未设置时报 `Invalid`：“OMP 档案需要设置配置目录才能使用 ThinkRail 的 MCP 服务器。”）下的 `mcp.json`。宿主**合并写入**（`omp_mcp.rs`）：
-  1. 读现有文件（不存在视为 `{}`；JSON 解析失败则不动文件，报 `Invalid`：“{路径} 不是有效的 JSON，ThinkRail 不会覆盖它。”）。
-  2. 删除 `mcpServers` 里所有 `thinkrail-` 开头的键，写入本次的条目；其他键和顶层字段原样保留。
+- MCP：OMP 只能读配置目录（`profile.input.config_root`，未设置时报 `Invalid`：“OMP 档案需要设置配置目录才能使用 AutoRail 的 MCP 服务器。”）下的 `mcp.json`。宿主**合并写入**（`omp_mcp.rs`）：
+  1. 读现有文件（不存在视为 `{}`；JSON 解析失败则不动文件，报 `Invalid`：“{路径} 不是有效的 JSON，AutoRail 不会覆盖它。”）。
+  2. 删除 `mcpServers` 里所有 `autorail-` 开头的键，写入本次的条目；其他键和顶层字段原样保留。
   3. 值用 OMP 支持的 `${VAR}` 引用宿主注入的环境变量，不写明文。
   4. 内容没变就不写；变了就临时文件 + rename。
-  5. 多个聊天共用同一个 OMP 配置目录、但属于不同项目时，各自的生效集合可能不同，后启动的聊天会覆盖 `thinkrail-` 条目，先启动的聊天在 OMP 下次重载 MCP 时会看到别的项目的集合。本期接受这一点，在 05 中作为已知限制记录；规避办法是给不同项目用不同的 OMP 档案。
+  5. 多个聊天共用同一个 OMP 配置目录、但属于不同项目时，各自的生效集合可能不同，后启动的聊天会覆盖 `autorail-` 条目，先启动的聊天在 OMP 下次重载 MCP 时会看到别的项目的集合。本期接受这一点，在 05 中作为已知限制记录；规避办法是给不同项目用不同的 OMP 档案。
 - 运行中切换：同 pi（OMP 与 pi 共用同一套 RPC，01 §3.3）。
 
 ### 6.4 DSH
 
-- 现有 patch 文件 `dsh-host.patch.yml` 改名为 `support_dir/dsh-thinkrail.patch.yml`，内容按需拼接：
+- 现有 patch 文件 `dsh-host.patch.yml` 改名为 `support_dir/dsh-autorail.patch.yml`，内容按需拼接：
 
 ```yaml
 - id: tool-todo            # 仅 host_tools 存在时
@@ -530,19 +530,19 @@ modelRoles:
 - id: llm-pi-ai
   config:
     providers:
-      thinkrail-1a2b3c4d-am:
+      autorail-1a2b3c4d-am:
         displayName: "中转 A"
         api: anthropic-messages
         baseURL: https://api.example.com
-        apiKeyEnv: THINKRAIL_PROVIDER_1A2B3C4D_KEY
+        apiKeyEnv: AUTORAIL_PROVIDER_1A2B3C4D_KEY
         models:
           - { id: claude-x, name: Claude X, contextWindow: 200000, maxTokens: 16384, input: [text, image],
               reasoningEfforts: { off: null, low: low, high: high } }   # 不推理的模型写 reasoningEfforts: false
 - id: acp
-  config: { provider: thinkrail-1a2b3c4d-am, model: claude-x }   # 只在新会话且有默认模型时
+  config: { provider: autorail-1a2b3c4d-am, model: claude-x }   # 只在新会话且有默认模型时
 ```
 
-- DSH 0.2.1-rc.5 实测：覆盖层的 `config` **整体替换，不深合并**。适配器读取 profile 与 home 的 `cordis.patch.yml`，按 DSH 顺序选取最后一个 `llm-pi-ai.config`，合入宿主路由；不改用户文件。合并值经 `THINKRAIL_DSH_MERGED_CONFIG` 注入，辅助文件只包含 `!!js` 环境引用，已有 `!!js` 字段保留求值语义。`smoke::dsh_loads_the_projected_provider_default_model_and_mcp_server` 验证宿主与用户路由同时可选。
+- DSH 0.2.1-rc.5 实测：覆盖层的 `config` **整体替换，不深合并**。适配器读取 profile 与 home 的 `cordis.patch.yml`，按 DSH 顺序选取最后一个 `llm-pi-ai.config`，合入宿主路由；不改用户文件。合并值经 `AUTORAIL_DSH_MERGED_CONFIG` 注入，辅助文件只包含 `!!js` 环境引用，已有 `!!js` 字段保留求值语义。`smoke::dsh_loads_the_projected_provider_default_model_and_mcp_server` 验证宿主与用户路由同时可选。
 - DSH 请求头的值：DSH 的 `headers` 不支持环境变量引用 `[INFERENCE]`；本期**不投影额外请求头到 DSH**，有额外请求头的提供方在 DSH 下强制走网关（网关加请求头）。T7 实测后若 DSH 支持再改。
 - MCP：`session/new` / `session/resume` 的 `mcpServers` 追加投影条目（stdio：`{name, command, args, env:[{name,value}]}`；http：`{type:"http", name, url, headers:[{name,value}]}`）。DSH 会清掉自己父进程的环境（现有 `acp_server` 的注释），所以值不能靠环境变量传：适配器按 `EnvBinding.var` 从 `routing.env` 取出值，直接放进 JSON-RPC 参数（走 stdin，不落盘、不进日志）。DSH 的 MCP 启动失败会导致会话创建失败，`fail_start` 的提示加上“检查设置 → MCP 服务器”。
 - DSH 0.2.1-rc.5 实测要求 stdio MCP `command` 是绝对路径；适配器在传参前按宿主 PATH / PATHEXT 解析命令名，不从工作区查找。找不到时提示填写绝对路径。隔离目录的 `smoke::dsh_loads_the_projected_provider_default_model_and_mcp_server` 已验证提供方、默认力度、运行中切换和 MCP 工具发现，不发模型请求。
@@ -561,7 +561,7 @@ pi/OMP 从 `get_state` 的 `thinkingLevel` 读；DSH 从 `configOptions` 里 `ca
 
 ### 7.1 组装（`main.rs`、`services.rs`）
 
-- `Args` 增加 `db_path: PathBuf`：给了 `--data-dir` 时为 `<data-dir>/thinkrail.db`，否则为 `<current_exe 所在目录>/data/thinkrail.db`。
+- `Args` 增加 `db_path: PathBuf`：给了 `--data-dir` 时为 `<data-dir>/autorail.db`，否则为 `<current_exe 所在目录>/data/autorail.db`。
 - `Services` 增加字段 `providers: Arc<dyn ProviderService>`、`mcp: Arc<dyn McpService>`、`prefs: Arc<dyn ModelPrefService>`、`router: Arc<dyn ModelRouter>`、`probe: Arc<dyn ProviderProbe>`。
 - `build(data_dir, db_path)`：在现有步骤之后 `SqliteSettingsStore::open(db_path)`（`.context("无法打开设置数据库")`），用同一个 `Arc` 填三个字段；`Gateway::new(providers)`；`Router::new(..)`；`Probe::new(providers)`。网关不在启动时监听，第一次 `base_url` 时才绑定端口。
 - `host_tools()` 不再设置 `support_dir`；新增 `fn support_dir(&self, chat: &ChatId) -> Result<PathBuf>`，创建并返回 `<data>/engines/<chat>/`。
@@ -653,7 +653,7 @@ panels/settings/mcp.rs        # MCP 页 + 编辑对话框
 ### 7.8 MCP 页（`mcp.rs`）
 
 - 顶部范围 `Segment`：“全局” / “当前项目：{名称}”（没有打开项目时只显示全局）。
-- 说明：“服务器在运行 ThinkRail 的这台机器上运行，并继承其环境。项目里的设置覆盖全局。”
+- 说明：“服务器在运行 AutoRail 的这台机器上运行，并继承其环境。项目里的设置覆盖全局。”
 - 列表每行：名称、范围标签（全局 / 项目 / 来自全局）、传输方式（stdio / HTTP）、启用 `Switch`（全局视图改全局条目；项目视图里对全局条目改的是项目覆盖，`McpOrigin::GlobalOverridden` 时禁用并提示“已被同名项目条目替换”）、编辑、删除（二次确认：“要移除 {name} 吗？使用它的聊天在下次重启引擎后不再加载它。”）。
 - 空状态：“还没有 MCP 服务器。”+ 预设列表（Context7 `https://mcp.context7.com/mcp`、DeepWiki `https://mcp.deepwiki.com/mcp`）+“添加服务器”。
 - 编辑对话框：名称（提示“字母、数字、- 和 _。”）、传输方式 `Segment`（stdio 命令 / HTTP URL）；stdio：命令、参数（每行一个，`Textarea`）、环境变量键值行；HTTP：URL（提示“服务器的 streamable HTTP 端点。”）、请求头键值行；值的提示“可以写 $VAR 引用本机环境变量。”；描述（可选）。另有“粘贴 JSON”：接受 `{"mcpServers":{...}}` 或裸映射，逐项预览，只导入通过校验的。

@@ -12,13 +12,13 @@ use std::{
     thread,
 };
 
+use autorail_core::{
+    Error, ErrorCode, ErrorKind, HostToolHandler, HostToolOptions, PlanScope, Result,
+};
+use autorail_observability::{TraceContext, operation};
 use interprocess::local_socket::{GenericNamespaced, ListenerOptions, Stream, prelude::*};
 use parking_lot::Mutex;
 use serde_json::{Value, json};
-use thinkrail_core::{
-    Error, ErrorCode, ErrorKind, HostToolHandler, HostToolOptions, PlanScope, Result,
-};
-use thinkrail_observability::{TraceContext, operation};
 use tracing::{debug, info, warn};
 
 /// Largest request or response line.
@@ -88,7 +88,7 @@ impl std::fmt::Debug for ToolBridge {
 
 impl ToolBridge {
     pub fn start(handler: Arc<dyn HostToolHandler>) -> Result<Self> {
-        let pipe = format!("thinkrail-native-{}", uuid::Uuid::new_v4().simple());
+        let pipe = format!("autorail-native-{}", uuid::Uuid::new_v4().simple());
         let name = pipe
             .clone()
             .to_ns_name::<GenericNamespaced>()
@@ -144,12 +144,12 @@ impl ToolBridge {
         Ok(Self { pipe, tokens })
     }
 
-    /// The pipe name `mcp-host` connects to (`THINKRAIL_HOST_PIPE`).
+    /// The pipe name `mcp-host` connects to (`AUTORAIL_HOST_PIPE`).
     pub fn pipe_name(&self) -> &str {
         &self.pipe
     }
 
-    /// A fresh secret for one engine launch of a chat (`THINKRAIL_HOST_TOKEN`).
+    /// A fresh secret for one engine launch of a chat (`AUTORAIL_HOST_TOKEN`).
     pub fn register(&self, scope: PlanScope, options: HostToolOptions) -> String {
         let token = format!(
             "{}{}",

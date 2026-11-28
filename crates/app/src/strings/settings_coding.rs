@@ -1,6 +1,6 @@
 //! 编码搭档页文案（对标 Cherry Studio `code.*` zh-CN）。
 
-use thinkrail_core::BackendKind;
+use autorail_core::BackendKind;
 
 pub const TITLE: &str = "编码搭档";
 pub const NOT_INSTALLED: &str = "未安装";

@@ -15,6 +15,12 @@ use std::{
     sync::{Arc, Mutex, PoisonError},
 };
 
+use autorail_core::{GridSize, Shell, TerminalRuntimeId, TerminalTab, WorkspaceId};
+use autorail_ui::{
+    AutorailTheme, TerminalFont,
+    components::{IconButton, Tab, TabStrip, label},
+    metrics::{space, text},
+};
 use gpui_kit::{
     App, Bounds, Context, ElementInputHandler, Entity, FocusHandle, Focusable,
     InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, Pixels, Render,
@@ -26,12 +32,6 @@ use gpui_kit::{
     px,
 };
 use lumakit_term::TermHandle;
-use thinkrail_core::{GridSize, Shell, TerminalRuntimeId, TerminalTab, WorkspaceId};
-use thinkrail_ui::{
-    TerminalFont, ThinkrailTheme,
-    components::{IconButton, Tab, TabStrip, label},
-    metrics::{space, text},
-};
 
 use crate::{
     state::{AppEvent, AppState},
@@ -154,7 +154,7 @@ impl TerminalPanel {
         panel
     }
 
-    fn report(&self, error: &thinkrail_core::Error, cx: &mut Context<Self>) {
+    fn report(&self, error: &autorail_core::Error, cx: &mut Context<Self>) {
         self.state.update(cx, |state, cx| state.report(error, cx));
     }
 }
@@ -167,7 +167,7 @@ impl Focusable for TerminalPanel {
 
 impl Render for TerminalPanel {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let theme = ThinkrailTheme::global(cx);
+        let theme = AutorailTheme::global(cx);
         let r = theme.roles;
         let mut strip = TabStrip::new();
         for tab in &self.tabs {

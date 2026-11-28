@@ -4,7 +4,7 @@
 
 use std::collections::BTreeSet;
 
-use thinkrail_core::{
+use autorail_core::{
     Baseline, Commit, ItemChange, PlanItem, PlanItemId, PlanReviewService, PlanScope, PlanStatus,
     Result,
 };
@@ -12,8 +12,9 @@ use tracing::debug;
 
 use crate::plan_ops;
 
-/// The app's own folder in a worktree (skills write scratch files there); never a step's change.
-const APP_DIR: &str = ".thinkrail";
+/// The app's own folders in a worktree (skills write scratch files there); never a step's change.
+/// `.thinkrail` is the name before the AutoRail rename, still present in existing worktrees.
+const APP_DIRS: [&str; 2] = [".autorail", ".thinkrail"];
 /// The most commits one window adopts, as in the original.
 const WINDOW_COMMITS: usize = 200;
 
@@ -28,10 +29,12 @@ pub trait WindowGit {
 }
 
 fn is_app_state(path: &str) -> bool {
-    path == APP_DIR
-        || path
-            .strip_prefix(APP_DIR)
-            .is_some_and(|rest| rest.starts_with('/'))
+    APP_DIRS.iter().any(|dir| {
+        path == *dir
+            || path
+                .strip_prefix(dir)
+                .is_some_and(|rest| rest.starts_with('/'))
+    })
 }
 
 fn changed_paths(git: &dyn WindowGit) -> Result<Vec<String>> {

@@ -6,12 +6,12 @@
     reason = "integration test helpers fail loudly"
 )]
 
-use tempfile::TempDir;
-use thinkrail_core::{
+use autorail_core::{
     AppPrefService, AppPrefs, AppearancePrefs, BackendKind, ChatBinding, ChatBindingService,
     LogLevel, ModelPrefService,
 };
-use thinkrail_settings_store::SqliteSettingsStore;
+use autorail_settings_store::SqliteSettingsStore;
+use tempfile::TempDir;
 
 fn binding(chat: &str, workspace: &str, backend: BackendKind) -> ChatBinding {
     ChatBinding {
@@ -25,7 +25,7 @@ fn binding(chat: &str, workspace: &str, backend: BackendKind) -> ChatBinding {
 #[test]
 fn bindings_list_per_workspace_in_creation_order_and_survive_reopen() {
     let dir = TempDir::new().unwrap();
-    let path = dir.path().join("thinkrail.db");
+    let path = dir.path().join("autorail.db");
     let store = SqliteSettingsStore::open(&path).unwrap();
     for (chat, workspace) in [("c3", "w1"), ("c1", "w1"), ("other", "w2"), ("c2", "w1")] {
         store
@@ -57,7 +57,7 @@ fn bindings_list_per_workspace_in_creation_order_and_survive_reopen() {
 #[test]
 fn default_agent_is_stored_and_cleared() {
     let dir = TempDir::new().unwrap();
-    let store = SqliteSettingsStore::open(&dir.path().join("thinkrail.db")).unwrap();
+    let store = SqliteSettingsStore::open(&dir.path().join("autorail.db")).unwrap();
     assert_eq!(store.prefs().unwrap().default_agent, None);
     assert_eq!(
         store
@@ -73,7 +73,7 @@ fn default_agent_is_stored_and_cleared() {
 #[test]
 fn app_preferences_default_and_survive_reopen() {
     let dir = TempDir::new().unwrap();
-    let path = dir.path().join("thinkrail.db");
+    let path = dir.path().join("autorail.db");
     let store = SqliteSettingsStore::open(&path).unwrap();
     assert_eq!(store.app_prefs().unwrap(), AppPrefs::default());
     assert_eq!(AppPrefs::default().log_level, LogLevel::Info);

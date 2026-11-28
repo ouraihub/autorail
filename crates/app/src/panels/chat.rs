@@ -21,21 +21,21 @@ use std::{
     sync::Arc,
 };
 
+use autorail_core::{
+    AgentSession, ChatBinding, ChatId, Error, HostToolOptions, ModelChoice, Plan, PlanItemId,
+    ProjectId, Readiness, SessionPhase, SessionSink, SessionSnapshot, WorkspaceId,
+};
+use autorail_ui::{
+    AutorailTheme, Roles,
+    components::label,
+    metrics::{space, text},
+};
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render,
     ScrollHandle, Styled as _, Subscription, Window,
     base::v_flex,
     component::input::{InputEvent, InputState, TextareaState},
     div, px,
-};
-use thinkrail_core::{
-    AgentSession, ChatBinding, ChatId, Error, HostToolOptions, ModelChoice, Plan, PlanItemId,
-    ProjectId, Readiness, SessionPhase, SessionSink, SessionSnapshot, WorkspaceId,
-};
-use thinkrail_ui::{
-    Roles, ThinkrailTheme,
-    components::label,
-    metrics::{space, text},
 };
 
 use super::agent_guide;
@@ -61,7 +61,7 @@ struct Chat {
     /// Set when this chat's engine is not installed (07 §5.3): history stays, sending is off.
     blocked: Option<Readiness>,
     ordinal: usize,
-    review_cards: HashMap<PlanItemId, thinkrail_core::ReviewEvent>,
+    review_cards: HashMap<PlanItemId, autorail_core::ReviewEvent>,
     /// The host keeps the durable plan; review events invalidate it for the same chat.
     plan: Option<Plan>,
 }
@@ -103,15 +103,15 @@ impl Chat {
         self.snapshot.as_ref().and_then(|s| {
             s.messages
                 .iter()
-                .find(|m| m.role == thinkrail_core::Role::User)
+                .find(|m| m.role == autorail_core::Role::User)
                 .and_then(|m| {
                     m.content.iter().find_map(|b| match b {
-                        thinkrail_core::ContentBlock::Text { text } => {
+                        autorail_core::ContentBlock::Text { text } => {
                             Some(text.lines().next().unwrap_or_default().to_owned())
                         }
-                        thinkrail_core::ContentBlock::Thinking { .. }
-                        | thinkrail_core::ContentBlock::Image { .. }
-                        | thinkrail_core::ContentBlock::Tool { .. } => None,
+                        autorail_core::ContentBlock::Thinking { .. }
+                        | autorail_core::ContentBlock::Image { .. }
+                        | autorail_core::ContentBlock::Tool { .. } => None,
                     })
                 })
         })
@@ -155,7 +155,7 @@ pub struct ChatPanel {
     model_picker: model_picker::ModelPicker,
     usage_view: Entity<lumakit_usage_status::ContextStatusView>,
     /// Latest UI-visible review status by chat/item.
-    review_cards: HashMap<(ChatId, PlanItemId), thinkrail_core::ReviewEvent>,
+    review_cards: HashMap<(ChatId, PlanItemId), autorail_core::ReviewEvent>,
     guide: Option<Readiness>,
     _subscriptions: Vec<Subscription>,
 }
@@ -223,10 +223,10 @@ impl ChatPanel {
         self.state.read(cx).services.clone()
     }
 
-    pub fn on_review_event(&mut self, event: thinkrail_core::ReviewEvent, cx: &mut Context<Self>) {
+    pub fn on_review_event(&mut self, event: autorail_core::ReviewEvent, cx: &mut Context<Self>) {
         let (chat_id, item_id) = match &event {
-            thinkrail_core::ReviewEvent::Started { scope, item }
-            | thinkrail_core::ReviewEvent::Finished { scope, item, .. } => {
+            autorail_core::ReviewEvent::Started { scope, item }
+            | autorail_core::ReviewEvent::Finished { scope, item, .. } => {
                 (scope.chat.clone(), item.clone())
             }
         };
@@ -246,7 +246,7 @@ impl ChatPanel {
 
 impl Render for ChatPanel {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let strip = self.tab_strip(cx).into_any_element();
         let body: AnyElement = match (self.workspace.is_some(), self.active.clone()) {
             (false, _) => empty(s::NO_WORKSPACE, &r),

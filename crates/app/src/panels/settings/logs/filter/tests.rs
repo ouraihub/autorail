@@ -1,6 +1,6 @@
 //! Narrowing the log list by event and layer, together with 只看问题 and the text filter.
 
-use thinkrail_observability::LogEntry;
+use autorail_observability::LogEntry;
 
 use super::{Narrow, layers};
 

@@ -1,8 +1,8 @@
 //! Live session traffic: prompts and host slash commands, stop, interaction answers, plan
 //! reloads and session events.
 
+use autorail_core::{ChatId, Error, InteractionAnswer, PlanScope, SessionEvent, SessionPhase};
 use gpui_kit::{Context, Window};
-use thinkrail_core::{ChatId, Error, InteractionAnswer, PlanScope, SessionEvent, SessionPhase};
 use tracing::debug;
 
 use super::{
@@ -81,7 +81,7 @@ impl ChatPanel {
             return false;
         };
         let report =
-            |this: &mut Self, result: thinkrail_core::Result<()>, cx: &mut Context<Self>| {
+            |this: &mut Self, result: autorail_core::Result<()>, cx: &mut Context<Self>| {
                 if let Err(error) = result {
                     this.report(&error, cx);
                 }

@@ -1,12 +1,12 @@
 [package]
-name = "thinkrail-settings-store"
+name = "autorail-settings-store"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
-thinkrail-core.workspace = true
+autorail-core.workspace = true
 parking_lot.workspace = true
 pollster.workspace = true
 serde.workspace = true

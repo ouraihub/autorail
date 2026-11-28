@@ -5,7 +5,7 @@ use gpui_kit::{Rgba, rgba};
 use super::*;
 use crate::{fonts::face_weight, metrics::text};
 
-fn theme(appearance: Appearance) -> &'static ThinkrailTheme {
+fn theme(appearance: Appearance) -> &'static AutorailTheme {
     let id = match appearance {
         Appearance::Dark => "dark",
         Appearance::Light => "light",

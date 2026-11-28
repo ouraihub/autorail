@@ -5,13 +5,13 @@ use std::{
     time::{Duration, Instant},
 };
 
-use serde_json::{Value, json};
-use thinkrail_core::ErrorCode as _;
-use thinkrail_core::{
+use autorail_core::ErrorCode as _;
+use autorail_core::{
     AgentRuntime, AgentSession, BackendKind, Capabilities, Error, InteractionAnswer,
     NativeSessionKey, Result, SessionRole, SessionSink, SessionSnapshot, StartSession,
     ThinkingLevel,
 };
+use serde_json::{Value, json};
 use tracing::info;
 
 use crate::{
@@ -260,7 +260,7 @@ impl AgentSession for PiSession {
         self.live.state.lock().snapshot()
     }
 
-    fn usage_snapshot(&self) -> Result<Option<thinkrail_core::SessionUsage>> {
+    fn usage_snapshot(&self) -> Result<Option<autorail_core::SessionUsage>> {
         self.live.ensure_idle()?;
         let state = self.call("get_state", json!({}), COMMAND)?;
         let stats = self.call("get_session_stats", json!({}), COMMAND)?;
@@ -345,7 +345,7 @@ impl AgentSession for PiSession {
             },
             // pi refused (e.g. "Nothing to compact"): the session is fine, so this is a turn
             // outcome in the transcript, as in the original, not an app error.
-            Err(error) if error.kind() == Some(thinkrail_core::ErrorKind::External) => {
+            Err(error) if error.kind() == Some(autorail_core::ErrorKind::External) => {
                 format!("压缩失败。{}", error.detail())
             }
             Err(error) => return Err(error),

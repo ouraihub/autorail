@@ -1,4 +1,4 @@
-//! ThinkRail colors: theme files in the original's v2 format (the six bundled ones in
+//! AutoRail colors: theme files in the original's v2 format (the six bundled ones in
 //! `themes/*.theme.json`, copied verbatim, and the user's), the catalog that turns the configured
 //! theme into one to install, and the semantic roles the original derives from a palette. Views
 //! paint with [`Roles`] only; a palette value is never used directly.
@@ -32,7 +32,7 @@ pub enum Contrast {
 
 /// One parsed theme file. A user theme's `id` carries the catalog's `user.` prefix.
 #[derive(Debug, Clone)]
-pub struct ThinkrailTheme {
+pub struct AutorailTheme {
     pub id: String,
     pub label: String,
     pub order: i64,
@@ -44,9 +44,9 @@ pub struct ThinkrailTheme {
     pub roles: Roles,
 }
 
-impl Global for ThinkrailTheme {}
+impl Global for AutorailTheme {}
 
-impl ThinkrailTheme {
+impl AutorailTheme {
     pub fn global(cx: &App) -> &Self {
         cx.global::<Self>()
     }

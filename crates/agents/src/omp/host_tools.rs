@@ -2,8 +2,8 @@
 
 use std::thread;
 
+use autorail_core::{Error, ErrorCode as _, Result};
 use serde_json::{Value, json};
-use thinkrail_core::{Error, ErrorCode as _, Result};
 use tracing::debug;
 
 use super::OmpSession;

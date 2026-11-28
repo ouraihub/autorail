@@ -156,7 +156,7 @@ fn git_failure_does_not_expose_stderr_arguments_or_paths() {
         &["rev-parse", "--verify", "private-input-sentinel"],
     )
     .unwrap_err();
-    assert_eq!(error.kind(), Some(thinkrail_core::ErrorKind::External));
+    assert_eq!(error.kind(), Some(autorail_core::ErrorKind::External));
     let message = error.to_string();
     assert!(!message.contains("private-input-sentinel"));
     assert!(!message.contains(temp.path().to_str().unwrap()));
@@ -183,5 +183,5 @@ fn a_failed_index_restore_is_not_reported_as_a_skipped_commit() {
     }
     fs::write(root.join("step.txt"), "step").unwrap();
     let error = window::commit_paths(root, "Step", &["step.txt".into()]).unwrap_err();
-    assert!(matches!(error, thinkrail_core::Error::Io { .. }));
+    assert!(matches!(error, autorail_core::Error::Io { .. }));
 }

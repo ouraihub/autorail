@@ -1,6 +1,11 @@
 //! The original's settings building blocks (`SettingsGroup`, `SettingsRow`, `SettingsNotice` and
 //! the disclosure row) in the native settings pages' look, shared by every page.
 
+use autorail_ui::{
+    Roles,
+    components::label,
+    metrics::{radius, size, space, text},
+};
 use gpui_kit::{
     AnyElement, InteractiveElement as _, IntoElement, ParentElement as _,
     StatefulInteractiveElement as _, Styled as _, Window,
@@ -13,11 +18,6 @@ use gpui_kit::{
     div,
     prelude::FluentBuilder as _,
     px,
-};
-use thinkrail_ui::{
-    Roles,
-    components::label,
-    metrics::{radius, size, space, text},
 };
 
 /// A titled group: an eyebrow title, an optional description, then its rows.

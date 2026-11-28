@@ -1,6 +1,11 @@
 //! 详情页的 API 密钥区：密钥行、显示明文、首个密钥输入与按线路检测。
 
 use super::super::theme;
+use autorail_core::{KeyCheck, ProbeTarget, Provider, provider_preset};
+use autorail_ui::{
+    components::label,
+    metrics::{space, text},
+};
 use gpui_kit::{
     AnyElement, Context, IntoElement, ParentElement as _, Styled as _,
     assets::IconName,
@@ -15,11 +20,6 @@ use gpui_kit::{
 };
 use lumakit_design::components::settings::KeyRow;
 use lumakit_gpui::providers as ui;
-use thinkrail_core::{KeyCheck, ProbeTarget, Provider, provider_preset};
-use thinkrail_ui::{
-    components::label,
-    metrics::{space, text},
-};
 
 use crate::{
     panels::settings::providers::{ProvidersPage, error_text, write},
@@ -147,7 +147,7 @@ impl ProvidersPage {
                                             service.update_key(
                                                 &id,
                                                 &key.id,
-                                                thinkrail_core::ProviderKeyUpdate {
+                                                autorail_core::ProviderKeyUpdate {
                                                     label: key.label,
                                                     key: None,
                                                     enabled,
@@ -162,7 +162,7 @@ impl ProvidersPage {
         )
     }
 
-    fn toggle_reveal(&mut self, key: thinkrail_core::ProviderKeyId, cx: &mut Context<Self>) {
+    fn toggle_reveal(&mut self, key: autorail_core::ProviderKeyId, cx: &mut Context<Self>) {
         self.key_generation = self.key_generation.wrapping_add(1);
         let generation = self.key_generation;
         if self.revealed.take().is_some() {
@@ -215,9 +215,9 @@ impl ProvidersPage {
             move || {
                 service.add_key(
                     &id,
-                    thinkrail_core::ProviderKeyInput {
+                    autorail_core::ProviderKeyInput {
                         label: None,
-                        key: thinkrail_core::Secret::new(value),
+                        key: autorail_core::Secret::new(value),
                         enabled: true,
                     },
                 )
@@ -309,7 +309,7 @@ impl ProvidersPage {
                 let started = std::time::Instant::now();
                 let result = probe.list_models(&target);
                 let elapsed_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
-                let key = thinkrail_core::ProviderKeyId::from("");
+                let key = autorail_core::ProviderKeyId::from("");
                 Ok(vec![match result {
                     Ok(models) => KeyCheck {
                         key,

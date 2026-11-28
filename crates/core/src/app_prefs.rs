@@ -1,5 +1,5 @@
 //! Host-side preferences that are not domain settings (native-multi-agent 06 §4, 08): the log
-//! page's switch, the log level and the appearance. Stored in `thinkrail.db` `app_prefs`.
+//! page's switch, the log level and the appearance. Stored in `autorail.db` `app_prefs`.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,12 +1,12 @@
 [package]
-name = "thinkrail-routing"
+name = "autorail-routing"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
-thinkrail-core.workspace = true
+autorail-core.workspace = true
 bytes.workspace = true
 futures-util.workspace = true
 http-body-util.workspace = true
@@ -23,7 +23,7 @@ tracing.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
-thinkrail-settings-store.workspace = true
+autorail-settings-store.workspace = true
 tempfile.workspace = true
 
 [lints]

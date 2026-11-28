@@ -1,10 +1,10 @@
-//! Seeding of the built-in provider presets (`thinkrail_core::PROVIDER_PRESETS`).
+//! Seeding of the built-in provider presets (`autorail_core::PROVIDER_PRESETS`).
 //!
 //! A preset becomes an ordinary provider row with `preset_id` set: disabled, one endpoint, no
 //! models, no keys. Seeding is idempotent per `preset_id`; once the row exists the user owns its
 //! contents (name, address, models, keys) and seeding never touches it again.
 
-use thinkrail_core::{Access, Endpoint, PROVIDER_PRESETS, ProviderInput, ProviderPreset, Result};
+use autorail_core::{Access, Endpoint, PROVIDER_PRESETS, ProviderInput, ProviderPreset, Result};
 use tracing::warn;
 
 use crate::{db::Conn, providers, validate};

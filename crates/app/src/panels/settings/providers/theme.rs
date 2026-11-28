@@ -1,11 +1,11 @@
 //! Converts the active Native semantic colors at the shared presentation boundary.
 
+use autorail_ui::AutorailTheme;
 use gpui_kit::App;
 use lumakit_design::Roles;
-use thinkrail_ui::ThinkrailTheme;
 
 pub(super) fn roles(cx: &App) -> Roles {
-    let r = ThinkrailTheme::global(cx).roles;
+    let r = AutorailTheme::global(cx).roles;
     Roles {
         text_default: r.text_default,
         text_muted: r.text_muted,

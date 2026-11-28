@@ -1,5 +1,5 @@
-//! Stateless, props-driven building blocks of the ThinkRail shell. They read only the installed
-//! [`ThinkrailTheme`]; clicks are reported through the handlers they are given.
+//! Stateless, props-driven building blocks of the AutoRail shell. They read only the installed
+//! [`AutorailTheme`]; clicks are reported through the handlers they are given.
 
 mod buttons;
 mod panel;
@@ -8,7 +8,7 @@ mod top_bar;
 
 use gpui_kit::{App, ClickEvent, ParentElement, SharedString, Styled, Window, div};
 
-use crate::{metrics::TextStyle, theme::ThinkrailTheme, typography};
+use crate::{metrics::TextStyle, theme::AutorailTheme, typography};
 
 pub use buttons::{ActivityItem, IconButton};
 pub use panel::{PanelHeader, TreeRow};
@@ -54,7 +54,7 @@ pub fn label(style: TextStyle, content: impl Into<SharedString>) -> gpui_kit::Di
 }
 
 fn roles(cx: &App) -> crate::theme::Roles {
-    ThinkrailTheme::global(cx).roles
+    AutorailTheme::global(cx).roles
 }
 
 /// Components hold closures and child elements, which have no `Debug`; name the type only.

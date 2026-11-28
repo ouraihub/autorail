@@ -5,7 +5,7 @@
     reason = "integration test helpers fail loudly"
 )]
 
-use thinkrail_core::{
+use autorail_core::{
     Access, Endpoint, ModelType, Protocol, ProviderInput, ProviderModel, free_protocols,
     line_models, remove_line, retarget_line, set_line,
 };

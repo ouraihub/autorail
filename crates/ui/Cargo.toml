@@ -1,5 +1,5 @@
 [package]
-name = "thinkrail-ui"
+name = "autorail-ui"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

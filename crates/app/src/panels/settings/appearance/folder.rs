@@ -1,13 +1,13 @@
 //! The appearance page's folder row (the original's `SettingsFolderRow`): a path with
 //! 复制路径 and 打开文件夹.
 
+use autorail_ui::{Roles, metrics::space};
 use gpui_kit::{
     AnyElement, ClipboardItem, ParentElement as _, Styled as _,
     assets::IconName,
     base::h_flex,
     component::{Sizable as _, button::Button},
 };
-use thinkrail_ui::{Roles, metrics::space};
 
 use super::{super::rows::row, AppearancePage};
 use crate::strings::settings_appearance as s;

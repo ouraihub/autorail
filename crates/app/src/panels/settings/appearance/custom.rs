@@ -1,19 +1,19 @@
 //! 自定义字体 and 自定义主题 (original `CustomFontsSettings.tsx`, `CustomThemesSettings.tsx`;
 //! 08 A5, A13): each folder with its files and what is wrong with them.
 
+use autorail_core::FontFamily;
+use autorail_ui::{
+    AutorailTheme, Roles,
+    components::label,
+    metrics::{space, text},
+    theme::UserThemeIssueKind,
+};
 use gpui_kit::{
     AnyElement, Context, IntoElement, ParentElement as _, PathPromptOptions, Styled as _,
     assets::IconName,
     base::{h_flex, v_flex},
     component::{Sizable as _, button::Button},
     prelude::FluentBuilder as _,
-};
-use thinkrail_core::FontFamily;
-use thinkrail_ui::{
-    Roles, ThinkrailTheme,
-    components::label,
-    metrics::{space, text},
-    theme::UserThemeIssueKind,
 };
 
 use super::{
@@ -64,7 +64,7 @@ fn file_line(name: &str, detail: AnyElement, r: &Roles) -> AnyElement {
 
 impl AppearancePage {
     pub(super) fn custom_fonts(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let state = cx.global::<AppearanceState>();
         let prefs = &state.prefs;
         let in_use = |family: &str| {
@@ -173,7 +173,7 @@ impl AppearancePage {
     }
 
     pub(super) fn custom_themes(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let state = cx.global::<AppearanceState>();
         let issues: Vec<AnyElement> = state
             .catalog

@@ -1,12 +1,12 @@
 use std::{fs, io::Cursor, path::PathBuf, sync::Arc};
 
-use serde_json::{Value, json};
-use tempfile::TempDir;
-use thinkrail_core::{
+use autorail_core::{
     HostToolHandler, HostToolOptions, HostToolResult, HostToolSpec, NewReviewComment,
     PlanReviewService, PlanScope, PlanStatus, Result, ReviewState, WorkspaceId, WorkspaceRoots,
 };
-use thinkrail_plan_review::JsonPlanReviewStore;
+use autorail_plan_review::JsonPlanReviewStore;
+use serde_json::{Value, json};
+use tempfile::TempDir;
 
 use crate::{HostTools, ToolBridge, bridge::BridgeClient, mcp};
 
@@ -57,7 +57,7 @@ impl Fixture {
 
     fn id_of(&self, title: &str) -> String {
         let plan = self.store.plan(&self.scope).unwrap();
-        thinkrail_plan_review::plan_ops::items(&plan)
+        autorail_plan_review::plan_ops::items(&plan)
             .find(|i| i.title == title)
             .unwrap()
             .id
@@ -135,7 +135,7 @@ fn add_list_update_and_completion_semantics() {
     let reopened = f.ok("todo_update", json!({"id": second, "status": "pending"}));
     assert!(reopened.starts_with("Updated: [ ] Test parser"));
     let plan = f.store.plan(&f.scope).unwrap();
-    let item = thinkrail_plan_review::plan_ops::items(&plan)
+    let item = autorail_plan_review::plan_ops::items(&plan)
         .find(|i| i.title == "Test parser")
         .unwrap();
     assert_eq!(
@@ -208,11 +208,11 @@ fn write_keeps_user_items_and_remove_reports_missing_ids() {
     let f = fixture();
     f.store
         .update_plan(&f.scope, &mut |plan| {
-            thinkrail_plan_review::plan_ops::add(
+            autorail_plan_review::plan_ops::add(
                 plan,
-                thinkrail_plan_review::plan_ops::NewItem {
+                autorail_plan_review::plan_ops::NewItem {
                     title: "Mine".into(),
-                    origin: Some(thinkrail_core::Origin::User),
+                    origin: Some(autorail_core::Origin::User),
                     ..Default::default()
                 },
             )

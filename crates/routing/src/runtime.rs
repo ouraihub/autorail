@@ -4,7 +4,7 @@
 
 use std::{sync::LazyLock, time::Duration};
 
-use thinkrail_core::{Error, ErrorKind, Result};
+use autorail_core::{Error, ErrorKind, Result};
 
 #[derive(Debug)]
 pub(crate) struct Runtime {
@@ -21,7 +21,7 @@ fn create() -> std::result::Result<Runtime, String> {
     let _ = rustls::crypto::ring::default_provider().install_default();
     let tokio = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
-        .thread_name("thinkrail-routing")
+        .thread_name("autorail-routing")
         .enable_all()
         .build()
         .map_err(|_| "无法创建网络运行时".to_owned())?;

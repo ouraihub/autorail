@@ -1,7 +1,7 @@
 //! The log list's narrowing: 只看问题, the event and layer menus and the free-text filter, applied
 //! in that order. Pure functions over [`LogEntry`], so the page only stores the choices.
 
-use thinkrail_observability::LogEntry;
+use autorail_observability::LogEntry;
 
 /// Lifecycle events an operation can write, in the order the menu lists them.
 pub(super) const EVENTS: [&str; 6] = ["ENTRY", "EXIT", "ERROR", "CANCEL", "TIMEOUT", "UNFINISHED"];

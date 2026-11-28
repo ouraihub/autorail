@@ -10,7 +10,7 @@ use std::{
     },
 };
 
-use thinkrail_core::{
+use autorail_core::{
     BackendKind, Capabilities, ChatId, ContentBlock, Interaction, Message, ModelInfo,
     NativeSessionKey, SessionError, SessionEvent, SessionPhase, SessionSink, SessionSnapshot,
     SlashCommand, ToolStatus,
@@ -49,7 +49,7 @@ pub(crate) struct Projection {
     closed: bool,
     sink: Arc<dyn SessionSink>,
     trace: Option<Arc<crate::trace::SessionTrace>>,
-    turn_operation: Option<thinkrail_observability::OperationGuard>,
+    turn_operation: Option<autorail_observability::OperationGuard>,
 }
 
 impl Projection {

@@ -10,8 +10,8 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
+use autorail_core::{Error, ErrorCode, Result};
 use serde::{Serialize, de::DeserializeOwned};
-use thinkrail_core::{Error, ErrorCode, Result};
 use tracing::{info, warn};
 use turso::{IntoParams, Row, Value};
 
@@ -173,7 +173,7 @@ fn migrate(conn: &Conn) -> Result<()> {
         return Ok(());
     }
     if !names.iter().any(|name| name == "schema_meta") {
-        return Err(Error::corrupt("这不是 ThinkRail 的设置数据库。"));
+        return Err(Error::corrupt("这不是 AutoRail 的设置数据库。"));
     }
     let versions = conn.rows("SELECT version FROM schema_meta", ())?;
     let [row] = versions.as_slice() else {
@@ -182,10 +182,10 @@ fn migrate(conn: &Conn) -> Result<()> {
     match int(row, 0)? {
         SCHEMA_VERSION => Ok(()),
         version if version > SCHEMA_VERSION => Err(Error::corrupt(
-            "数据库由更新版本的 ThinkRail 创建，请升级后再打开。",
+            "数据库由更新版本的 AutoRail 创建，请升级后再打开。",
         )),
         version if version >= 1 => Err(Error::corrupt(
-            "设置数据库来自早期开发版本，表结构已变更；请删除 thinkrail.db 后重新打开。",
+            "设置数据库来自早期开发版本，表结构已变更；请删除 autorail.db 后重新打开。",
         )),
         _ => Err(Error::corrupt("设置数据库的版本号无效。")),
     }

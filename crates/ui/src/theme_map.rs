@@ -1,5 +1,5 @@
-//! Maps ThinkRail roles onto gpui-component's `ThemeColor`, so library controls (inputs, menus,
-//! scrollbars, dialogs) paint from the same palette as ThinkRail's own components.
+//! Maps AutoRail roles onto gpui-component's `ThemeColor`, so library controls (inputs, menus,
+//! scrollbars, dialogs) paint from the same palette as AutoRail's own components.
 
 use gpui_kit::{Hsla, Rgba, component::ThemeColor};
 

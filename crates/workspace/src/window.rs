@@ -3,7 +3,7 @@
 
 use std::{fs, path::Path};
 
-use thinkrail_core::{Commit, Error, ErrorCode, ErrorKind, IoContext, Result};
+use autorail_core::{Commit, Error, ErrorCode, ErrorKind, IoContext, Result};
 use tracing::warn;
 
 use crate::git::{LOG_FORMAT, has_head, ok, parse_log, run, run_with_hooks, safe_ref};

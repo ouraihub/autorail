@@ -2,7 +2,7 @@
 //! system prompt and fact package, what the worker reads after a verdict, and the fix request the
 //! user sends. Model-facing text is English and lives in `prompts/`, copied from the original.
 
-use thinkrail_core::{ItemChange, PlanItem, ReviewFinding, ReviewOutcome, ReviewRecord};
+use autorail_core::{ItemChange, PlanItem, ReviewFinding, ReviewOutcome, ReviewRecord};
 
 pub const REVIEWER_SYSTEM: &str = include_str!("../prompts/reviewer_system.md");
 const PACKAGE: &str = include_str!("../prompts/review_package.md");

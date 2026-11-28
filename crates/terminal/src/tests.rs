@@ -6,7 +6,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use thinkrail_core::{
+use autorail_core::{
     AttachRequest, ErrorKind, GridSize, Result, Shell, TerminalEvent, TerminalService,
     TerminalSink, WorkspaceId, WorkspaceRoots,
 };
@@ -107,10 +107,10 @@ fn windows_pty_lifecycle_smoke() {
     let id = attached.runtime.clone();
     let unique = uuid::Uuid::new_v4().simple().to_string();
     let (left, right) = unique.split_at(16);
-    let marker = format!("THINKRAIL_{left}{right}");
+    let marker = format!("AUTORAIL_{left}{right}");
     svc.write(
         &id,
-        &format!("set \"A=THINKRAIL_{left}\"\rset \"B={right}\"\recho %A%%B%\r"),
+        &format!("set \"A=AUTORAIL_{left}\"\rset \"B={right}\"\recho %A%%B%\r"),
     )
     .unwrap();
     let deadline = Instant::now() + Duration::from_secs(15);

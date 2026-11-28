@@ -73,15 +73,15 @@ pub struct EnvBinding {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProjectedProvider {
-    /// `thinkrail-<first 8 of provider id>-<oc|or|am>`, the provider name inside the engine.
+    /// `autorail-<first 8 of provider id>-<oc|or|am>`, the provider name inside the engine.
     pub route: String,
     pub display_name: String,
     pub protocol: Protocol,
     /// Normalized per engine rules; points at the gateway in gateway mode.
     pub base_url: String,
-    /// `THINKRAIL_PROVIDER_<short id>_KEY`.
+    /// `AUTORAIL_PROVIDER_<short id>_KEY`.
     pub key_var: String,
-    /// Variables `THINKRAIL_HDR_<short id>_<n>`; empty in gateway mode (the gateway adds them).
+    /// Variables `AUTORAIL_HDR_<short id>_<n>`; empty in gateway mode (the gateway adds them).
     pub headers: Vec<EnvBinding>,
     pub models: Vec<ProjectedModel>,
 }
@@ -109,13 +109,13 @@ pub struct DefaultModel {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProjectedMcpServer {
-    /// `thinkrail-<name>`.
+    /// `autorail-<name>`.
     pub name: String,
     pub transport: ProjectedMcpTransport,
 }
 
 /// Values were resolved by the host and placed in `EngineRouting.env` under
-/// `THINKRAIL_MCP_<first 8 of server id>_<E|H><n>`.
+/// `AUTORAIL_MCP_<first 8 of server id>_<E|H><n>`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum ProjectedMcpTransport {

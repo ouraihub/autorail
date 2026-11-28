@@ -7,6 +7,13 @@ mod wrap;
 
 use std::rc::Rc;
 
+use autorail_core::{DiffRequest, LineWidth, WorkspaceId};
+use autorail_ui::{
+    AutorailTheme,
+    components::{IconButton, Tab, TabStrip, label},
+    metrics::{size, space, text},
+    typography::code_cell_width,
+};
 use gpui_kit::{
     AnyElement, Context, Entity, InteractiveElement as _, IntoElement,
     ListHorizontalSizingBehavior, ParentElement as _, Pixels, Render, Styled as _, Subscription,
@@ -16,13 +23,6 @@ use gpui_kit::{
     canvas, div,
     prelude::FluentBuilder as _,
     px, uniform_list,
-};
-use thinkrail_core::{DiffRequest, LineWidth, WorkspaceId};
-use thinkrail_ui::{
-    ThinkrailTheme,
-    components::{IconButton, Tab, TabStrip, label},
-    metrics::{size, space, text},
-    typography::code_cell_width,
 };
 
 use rows::{Piece, Row, cut, diff_rows, file_rows, gutter_width, render_piece};
@@ -180,7 +180,7 @@ impl FilePanel {
 
 impl Render for FilePanel {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let (line_width, bounded) =
             cx.try_global::<AppearanceState>()
                 .map_or((LineWidth::DEFAULT, true), |state| {
@@ -284,7 +284,7 @@ impl Render for FilePanel {
                     .child(path_row)
                     .child(
                         uniform_list("doc-rows", count, move |range, _, cx| {
-                            let r = ThinkrailTheme::global(cx).roles;
+                            let r = AutorailTheme::global(cx).roles;
                             pieces[range]
                                 .iter()
                                 .map(|piece| {

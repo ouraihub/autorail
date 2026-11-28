@@ -13,11 +13,11 @@ use std::{
     time::{Duration, Instant},
 };
 
-use parking_lot::Mutex;
-use serde_json::Value;
-use thinkrail_core::{
+use autorail_core::{
     BackendKind, Error, ErrorCode, ErrorKind, Result, SessionError, SessionRole, StartSession,
 };
+use parking_lot::Mutex;
+use serde_json::Value;
 use tracing::{debug, info, warn};
 
 use crate::{
@@ -298,7 +298,7 @@ pub(crate) fn validate(request: &StartSession, backend: BackendKind) -> Result<(
 
 pub(crate) fn identity(
     request: &StartSession,
-    capabilities: thinkrail_core::Capabilities,
+    capabilities: autorail_core::Capabilities,
 ) -> Identity {
     Identity {
         chat: request.chat.clone(),

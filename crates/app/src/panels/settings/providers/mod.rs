@@ -1,16 +1,16 @@
 //! 模型服务页（agent-settings 04 §7.6，对标 Aether `ProvidersSettings`）：左侧服务商栏，右侧选中的
 //! 服务商。每次编辑立即保存（`commit`）；保存失败时修改留在 `draft` 里，可重试。
 
+use autorail_core::{
+    Error, KeyCheck, Protocol, Provider, ProviderId, ProviderInput, ProviderService, Result,
+};
+use autorail_ui::{AutorailTheme, components::label, metrics::text};
 use gpui_kit::{
     App, AppContext as _, Context, Entity, IntoElement, Render, Styled as _, Subscription, Window,
     component::input::{InputEvent, InputState},
     px,
 };
 use lumakit_gpui::providers as ui;
-use thinkrail_core::{
-    Error, KeyCheck, Protocol, Provider, ProviderId, ProviderInput, ProviderService, Result,
-};
-use thinkrail_ui::{ThinkrailTheme, components::label, metrics::text};
 
 use crate::{
     state::{AppEvent, AppState, run},
@@ -346,7 +346,7 @@ impl ProvidersPage {
             return;
         }
         let line = self.line;
-        self.edit(cx, |draft| thinkrail_core::set_line(draft, line, raw));
+        self.edit(cx, |draft| autorail_core::set_line(draft, line, raw));
     }
 }
 
@@ -371,7 +371,7 @@ impl Render for ProvidersPage {
         let viewport = window.viewport_size().width;
         let stacked_nav = viewport < lumakit_design::metrics::size::NARROW;
         let content_width = viewport.min(px(1040.))
-            - thinkrail_ui::metrics::space::S64
+            - autorail_ui::metrics::space::S64
             - if stacked_nav { px(0.) } else { px(192.) };
         ui::page(
             self.render_rail(cx),
@@ -387,7 +387,7 @@ pub(in crate::panels::settings) fn avatar(name: &str, cx: &App) -> impl IntoElem
 }
 
 fn error_text(message: Option<String>, cx: &App) -> Option<impl IntoElement> {
-    let r = ThinkrailTheme::global(cx).roles;
+    let r = AutorailTheme::global(cx).roles;
     message.map(|message| label(text::METADATA, message).text_color(r.feedback_error))
 }
 

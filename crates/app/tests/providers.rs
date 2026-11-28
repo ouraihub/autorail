@@ -10,17 +10,17 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use thinkrail_core::{
+use autorail_core::{
     Access, Endpoint, Header, Protocol, ProviderInput, ProviderModel, ProviderService,
 };
-use thinkrail_settings_store::SqliteSettingsStore;
+use autorail_settings_store::SqliteSettingsStore;
 
 fn temp_db() -> std::path::PathBuf {
     let nonce = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    std::env::temp_dir().join(format!("thinkrail-provider-test-{nonce}.db"))
+    std::env::temp_dir().join(format!("autorail-provider-test-{nonce}.db"))
 }
 fn input(url: &str) -> ProviderInput {
     ProviderInput {
@@ -38,7 +38,7 @@ fn input(url: &str) -> ProviderInput {
         enabled: true,
         models: vec![ProviderModel {
             model_id: "model".into(),
-            model_type: thinkrail_core::ModelType::Chat,
+            model_type: autorail_core::ModelType::Chat,
             name: "Model".into(),
             protocols: vec![Protocol::OpenaiChat],
             context_window: None,

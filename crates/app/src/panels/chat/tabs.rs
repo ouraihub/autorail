@@ -1,7 +1,7 @@
 //! Chat tab lifecycle: workspace sync, new and setup chats, engine start/resume and closing.
 
+use autorail_core::{ChatId, WorkspaceId};
 use gpui_kit::{Context, Window};
-use thinkrail_core::{ChatId, WorkspaceId};
 use tracing::info;
 
 use super::{
@@ -154,7 +154,7 @@ impl ChatPanel {
                         return;
                     }
                 };
-                let draft = thinkrail_agents::skill_command(backend, SETUP_SKILL);
+                let draft = autorail_agents::skill_command(backend, SETUP_SKILL);
                 let composer = this.composer.clone();
                 if handle
                     .update(cx, |_, window, cx| {

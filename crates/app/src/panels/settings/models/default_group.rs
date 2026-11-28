@@ -1,11 +1,11 @@
 //! 默认模型 group: the 会话模型 row (model and effort selects on one line), the unavailable-default
 //! notice and one note per engine whose 编码搭档 choice bypasses these settings (08 §4.1–4.4).
 
+use autorail_core::{ModelChoice, ModelRef, ThinkingLevel};
+use autorail_ui::Roles;
 use gpui_kit::{
     AnyElement, Context, IntoElement, ParentElement as _, Subscription, Window, base::v_flex,
 };
-use thinkrail_core::{ModelChoice, ModelRef, ThinkingLevel};
-use thinkrail_ui::Roles;
 
 use super::{
     super::rows::{notice, row},

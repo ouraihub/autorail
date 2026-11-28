@@ -2,11 +2,11 @@
 
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
+use autorail_observability::LogHandle;
 use gpui_kit::{
     AnyWindowHandle, AppContext as _, Bounds, Context, Entity, Render, TestAppContext, Window,
     WindowBounds, WindowOptions, point, px, size,
 };
-use thinkrail_observability::LogHandle;
 
 use crate::{
     services::{self, Channels},
@@ -16,7 +16,7 @@ use crate::{
 /// The logger is process-global, so every test in this binary shares one.
 static LOG: LazyLock<(tempfile::TempDir, Arc<LogHandle>)> = LazyLock::new(|| {
     let dir = tempfile::tempdir().unwrap();
-    let log = Arc::new(thinkrail_observability::init(dir.path()).unwrap());
+    let log = Arc::new(autorail_observability::init(dir.path()).unwrap());
     (dir, log)
 });
 
@@ -47,12 +47,8 @@ pub fn open_sized<V: Render>(
 ) -> (Fixture, Entity<V>) {
     let exclusive = WINDOW.lock().unwrap_or_else(PoisonError::into_inner);
     let data = tempfile::tempdir().unwrap();
-    let (services, channels) = services::build(
-        data.path(),
-        &data.path().join("thinkrail.db"),
-        LOG.1.clone(),
-    )
-    .unwrap();
+    let (services, channels) =
+        services::build(data.path(), &data.path().join("autorail.db"), LOG.1.clone()).unwrap();
     let (window, view) = cx.update(|cx| {
         gpui_kit::init(cx);
         // The app's startup path: stored appearance (defaults in a fresh db) and both folders.

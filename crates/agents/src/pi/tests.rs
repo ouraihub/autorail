@@ -1,6 +1,6 @@
 use std::{ffi::OsString, fs};
 
-use thinkrail_core::{BackendKind, EngineRouting};
+use autorail_core::{BackendKind, EngineRouting};
 
 use super::launch_spec;
 use crate::{
@@ -29,9 +29,9 @@ fn launch(
 
 fn host_vars(f: &Fixture) -> Vec<(String, OsString)> {
     vec![
-        ("THINKRAIL_HOST_EXE".into(), f.exe().into_os_string()),
-        ("THINKRAIL_HOST_PIPE".into(), "pipe-1".into()),
-        ("THINKRAIL_HOST_TOKEN".into(), "token-1".into()),
+        ("AUTORAIL_HOST_EXE".into(), f.exe().into_os_string()),
+        ("AUTORAIL_HOST_PIPE".into(), "pipe-1".into()),
+        ("AUTORAIL_HOST_TOKEN".into(), "token-1".into()),
     ]
 }
 
@@ -40,7 +40,7 @@ fn host_vars(f: &Fixture) -> Vec<(String, OsString)> {
 #[test]
 fn every_launch_loads_the_workflow_extension_and_skills() {
     let f = Fixture::new();
-    let (extension, skills) = (f.support_arg("pi-thinkrail.js"), f.support_arg("skills"));
+    let (extension, skills) = (f.support_arg("pi-autorail.js"), f.support_arg("skills"));
     let (args, env) = launch(&f, Some("s.jsonl"), false, EngineRouting::default());
     assert_eq!(
         args,
@@ -74,7 +74,7 @@ fn every_launch_loads_the_workflow_extension_and_skills() {
     assert!(
         fs::read_to_string(&extension)
             .unwrap()
-            .contains(r#"pi.registerMcpServer("thinkrail", {"#)
+            .contains(r#"pi.registerMcpServer("autorail", {"#)
     );
 }
 
@@ -98,7 +98,7 @@ fn routing_env_follows_the_host_variables_and_never_reaches_files() {
 fn routing_adds_the_extension_and_the_default_model_for_new_sessions_only() {
     let f = Fixture::new();
     let routing = sample_routing();
-    let (extension, skills) = (f.support_arg("pi-thinkrail.js"), f.support_arg("skills"));
+    let (extension, skills) = (f.support_arg("pi-autorail.js"), f.support_arg("skills"));
     let (args, env) = launch(&f, None, false, routing.clone());
     assert_eq!(
         args,
@@ -110,7 +110,7 @@ fn routing_adds_the_extension_and_the_default_model_for_new_sessions_only() {
             "--skill",
             skills.as_str(),
             "--model",
-            "thinkrail-1a2b3c4d-am/claude-x",
+            "autorail-1a2b3c4d-am/claude-x",
             "--thinking",
             "high"
         ]

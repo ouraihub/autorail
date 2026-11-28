@@ -1,5 +1,6 @@
 //! Git child ownership, bounded pipe draining, deadlines and cleanup.
 use crate::paths::bounded_read;
+use autorail_core::{Error, IoContext, Result};
 use std::{
     io::Read,
     path::Path,
@@ -8,7 +9,6 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
-use thinkrail_core::{Error, IoContext, Result};
 use tracing::{debug, warn};
 
 pub(crate) const MAX_OUTPUT: usize = 16 * 1024 * 1024;

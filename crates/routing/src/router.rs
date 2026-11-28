@@ -8,7 +8,7 @@ mod settings;
 
 use std::sync::Arc;
 
-use thinkrail_core::{
+use autorail_core::{
     BackendKind, ChatId, EngineNote, EngineRouting, McpService, ModelChoice, ModelPrefService,
     ModelRef, ModelRouter, ModelStatus, Protocol, ProviderService, Result, RouteRequest, Secret,
 };
@@ -16,7 +16,7 @@ use thinkrail_core::{
 use plan::{context_override, plan, project_model, route_for, usable};
 
 /// Key placeholder for providers without any key (local model servers need no auth).
-pub(crate) const NO_KEY: &str = "thinkrail-no-key";
+pub(crate) const NO_KEY: &str = "autorail-no-key";
 
 /// The part of the loopback gateway the router depends on (04 §4.1); `Gateway` implements it.
 pub trait GatewayRoutes: Send + Sync {
@@ -40,10 +40,10 @@ pub(crate) fn protocol_suffix(protocol: Protocol) -> &'static str {
     }
 }
 
-/// `thinkrail-<short id>-<oc|or|am>`.
+/// `autorail-<short id>-<oc|or|am>`.
 pub(crate) fn route_name(provider: &str, protocol: Protocol) -> String {
     format!(
-        "thinkrail-{}-{}",
+        "autorail-{}-{}",
         short_id(provider),
         protocol_suffix(protocol)
     )

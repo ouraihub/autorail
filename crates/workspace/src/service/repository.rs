@@ -2,7 +2,7 @@
 
 use std::{fs, path::Path};
 
-use thinkrail_core::{
+use autorail_core::{
     Branch, Commit, DiffRequest, Error, GitStatus, IoContext, Result, WorkspaceId,
 };
 use tracing::debug;
@@ -73,7 +73,7 @@ impl GitWorkspaceService {
 
     fn untracked_diff(&self, root: &Path, only: Option<&str>, diff: &mut String) -> Result<()> {
         for change in git::status(root)?.changes {
-            if change.status != thinkrail_core::ChangeStatus::Untracked
+            if change.status != autorail_core::ChangeStatus::Untracked
                 || only.is_some_and(|p| p != change.path)
             {
                 continue;

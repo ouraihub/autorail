@@ -1,12 +1,12 @@
 [package]
-name = "thinkrail-terminal"
+name = "autorail-terminal"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
-thinkrail-core.workspace = true
+autorail-core.workspace = true
 fs2.workspace = true
 lumakit-pty.workspace = true
 parking_lot.workspace = true

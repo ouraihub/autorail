@@ -1,5 +1,11 @@
 //! Interaction cards: confirm, select, text and multi-question answers sent back to the engine.
 
+use autorail_core::{Interaction, InteractionAnswer, InteractionKind};
+use autorail_ui::{
+    AutorailTheme,
+    components::{Status, StatusDot, label},
+    metrics::{radius, space, text},
+};
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled as _,
     Window,
@@ -11,12 +17,6 @@ use gpui_kit::{
     prelude::FluentBuilder as _,
 };
 use serde_json::{Value, json};
-use thinkrail_core::{Interaction, InteractionAnswer, InteractionKind};
-use thinkrail_ui::{
-    ThinkrailTheme,
-    components::{Status, StatusDot, label},
-    metrics::{radius, space, text},
-};
 
 use super::ChatPanel;
 use crate::strings::chat as s;
@@ -28,7 +28,7 @@ impl ChatPanel {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let id = interaction.request_id.clone();
         let cancel_id = id.clone();
         let title = match (interaction.kind, interaction.title.is_empty()) {
@@ -154,7 +154,7 @@ impl ChatPanel {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let qid = question["id"].as_str().unwrap_or_default().to_owned();
         let key = format!("{request}/{qid}");
         let multi = question["multi"] == true;

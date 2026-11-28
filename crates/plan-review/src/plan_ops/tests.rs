@@ -1,4 +1,4 @@
-use thinkrail_core::{ErrorKind, Origin, Plan, PlanStatus};
+use autorail_core::{ErrorKind, Origin, Plan, PlanStatus};
 
 use super::*;
 

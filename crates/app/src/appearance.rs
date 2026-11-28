@@ -14,13 +14,13 @@ use std::{
     sync::Arc,
 };
 
-use gpui_kit::{App, BorrowAppContext as _, Global, WindowAppearance};
-use thinkrail_core::{AppPrefService, AppearancePrefs, Error, ErrorCode as _, ThemeMode};
-use thinkrail_ui::{
-    Appearance, ThemeCatalog, ThinkrailTheme,
+use autorail_core::{AppPrefService, AppearancePrefs, Error, ErrorCode as _, ThemeMode};
+use autorail_ui::{
+    Appearance, AutorailTheme, ThemeCatalog,
     fonts::{self, FaceInfo},
     theme::{FileIssue, SystemThemes},
 };
+use gpui_kit::{App, BorrowAppContext as _, Global, WindowAppearance};
 use tracing::{debug, warn};
 
 pub use files::FileProblem;
@@ -83,7 +83,7 @@ pub fn system_appearance(appearance: WindowAppearance) -> Appearance {
 
 fn installed_families(cx: &App) -> Vec<String> {
     let mut names = cx.text_system().all_font_names();
-    names.retain(|name| !name.starts_with('.') && thinkrail_core::is_font_family_name(name));
+    names.retain(|name| !name.starts_with('.') && autorail_core::is_font_family_name(name));
     names.sort_by_key(|name| name.to_lowercase());
     names.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
     names
@@ -220,7 +220,7 @@ impl AppearanceState {
     }
 
     /// The theme on screen for these preferences.
-    fn current_theme(&self) -> Arc<ThinkrailTheme> {
+    fn current_theme(&self) -> Arc<AutorailTheme> {
         let pair = self.prefs.system_theme_pair.as_ref();
         let system = match (self.prefs.theme_mode, pair) {
             (ThemeMode::System, Some(pair)) => Some(SystemThemes {
@@ -253,7 +253,7 @@ impl AppearanceState {
             },
             cx,
         );
-        thinkrail_ui::Typography::set(typography, cx);
+        autorail_ui::Typography::set(typography, cx);
         theme.install(None, cx);
         cx.refresh_windows();
     }
@@ -281,7 +281,7 @@ impl AppearanceState {
             Arc::clone(&state.service)
         };
         Self::apply(cx);
-        let (trace, root) = thinkrail_observability::TraceContext::root("appearance.save", "ui");
+        let (trace, root) = autorail_observability::TraceContext::root("appearance.save", "ui");
         let span = root.span().clone();
         let job_span = span.clone();
         let job = cx
@@ -318,7 +318,7 @@ impl AppearanceState {
         let state = cx.global::<Self>();
         let (themes_dir, fonts_dir) = (state.themes_dir.clone(), state.fonts_dir.clone());
         let (_trace, root) =
-            thinkrail_observability::TraceContext::root("appearance.fonts.add", "ui");
+            autorail_observability::TraceContext::root("appearance.fonts.add", "ui");
         let span = root.span().clone();
         let job_span = span.clone();
         let job = cx.background_executor().spawn(async move {

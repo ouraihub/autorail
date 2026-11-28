@@ -1,4 +1,4 @@
-//! The settings database `thinkrail.db` (agent-settings 04 §3, 07; native-multi-agent 06):
+//! The settings database `autorail.db` (agent-settings 04 §3, 07; native-multi-agent 06):
 //! providers with their keys, MCP servers, model preferences (incl. the default Agent), chat
 //! bindings and host preferences. Implements `ProviderService`, `McpService`, `ModelPrefService`,
 //! `ChatBindingService` and `AppPrefService` on one Turso file.

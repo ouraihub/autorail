@@ -6,8 +6,8 @@ use std::{
     thread,
 };
 
+use autorail_core::{Endpoint, Protocol};
 use gpui_kit::{AppContext as _, ElementId, TestAppContext, test::TestWindowExt as _};
-use thinkrail_core::{Endpoint, Protocol};
 
 use super::super::ProvidersPage;
 use crate::testing;

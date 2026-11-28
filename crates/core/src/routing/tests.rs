@@ -8,7 +8,7 @@ fn default_routing_is_empty() {
 #[test]
 fn routing_with_env_is_not_empty_and_hides_values() {
     let routing = EngineRouting {
-        env: vec![("THINKRAIL_X".into(), Secret::new("sk-test-a"))],
+        env: vec![("AUTORAIL_X".into(), Secret::new("sk-test-a"))],
         ..EngineRouting::default()
     };
     assert!(!routing.is_empty());

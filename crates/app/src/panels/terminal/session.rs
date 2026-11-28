@@ -1,7 +1,7 @@
 //! Tab and PTY link lifecycle: workspace tabs, attach/detach, close, and terminal service calls.
 
+use autorail_core::{AttachRequest, Attached, TerminalEvent, TerminalRuntimeId, WorkspaceId};
 use gpui_kit::Context;
-use thinkrail_core::{AttachRequest, Attached, TerminalEvent, TerminalRuntimeId, WorkspaceId};
 use tracing::debug;
 
 use super::{Link, SHELL, TerminalPanel, grid, term};
@@ -97,7 +97,7 @@ impl TerminalPanel {
         run(
             cx,
             move || service.attach(request),
-            move |this, result: thinkrail_core::Result<Attached>, cx| {
+            move |this, result: autorail_core::Result<Attached>, cx| {
                 if this.attempt != attempt {
                     return;
                 }

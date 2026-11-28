@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
+use autorail_ui::{AutorailTheme, Typography};
 use gpui_kit::{AppContext as _, ElementId, TestAppContext, px, test::TestWindowExt as _};
-use thinkrail_ui::{ThinkrailTheme, Typography};
 
 use super::AppearancePage;
 use crate::{appearance::AppearanceState, testing};
@@ -25,13 +25,13 @@ fn mode_contrast_and_code_size_apply_at_once_and_are_stored(cx: &mut TestAppCont
         .unwrap();
         cx.run_until_parked();
     };
-    cx.update(|cx| assert_eq!(ThinkrailTheme::global(cx).id, "dark"));
+    cx.update(|cx| assert_eq!(AutorailTheme::global(cx).id, "dark"));
 
     click(cx, segment("theme-mode", 1));
-    cx.update(|cx| assert_eq!(ThinkrailTheme::global(cx).id, "light"));
+    cx.update(|cx| assert_eq!(AutorailTheme::global(cx).id, "light"));
 
     click(cx, segment("theme-contrast", 1));
-    cx.update(|cx| assert_eq!(ThinkrailTheme::global(cx).id, "high-contrast-light"));
+    cx.update(|cx| assert_eq!(AutorailTheme::global(cx).id, "high-contrast-light"));
 
     click(cx, ElementId::from("font-size-larger"));
     assert_eq!(Typography::current().code_size, px(14.));

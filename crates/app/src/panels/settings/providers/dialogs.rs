@@ -1,5 +1,10 @@
 //! 服务商设置（新建 / 改名 / 接入方式 / 删除）与线路设置（协议、API 地址、请求头）对话框。
 
+use autorail_core::{Access, Endpoint, LINE_PROTOCOLS, Protocol, Provider, ProviderInput};
+use autorail_ui::{
+    components::{Segment, label},
+    metrics::text,
+};
 use gpui_kit::{
     AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Window,
     assets::IconName,
@@ -12,11 +17,6 @@ use gpui_kit::{
     },
     prelude::FluentBuilder as _,
     px,
-};
-use thinkrail_core::{Access, Endpoint, LINE_PROTOCOLS, Protocol, Provider, ProviderInput};
-use thinkrail_ui::{
-    components::{Segment, label},
-    metrics::text,
 };
 
 use super::{ProvidersPage, error_text, open_form, theme, valid_url};

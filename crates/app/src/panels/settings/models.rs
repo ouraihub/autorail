@@ -5,16 +5,16 @@
 //! Routing changes received during background work are coalesced into a subsequent refresh.
 //! Each group renders in its own submodule and changes state only through the methods here.
 
+use autorail_core::{
+    BackendKind, EngineNote, ModelChoice, ModelPrefs, ModelRef, ModelStatus, Provider,
+    ProviderModel, ReviewSwitch, ThinkingLevel,
+};
 use gpui_kit::{
     AppContext as _, Context, Entity, SharedString, Subscription, Window,
     component::{
         input::{InputEvent, InputState},
         select::SelectItem,
     },
-};
-use thinkrail_core::{
-    BackendKind, EngineNote, ModelChoice, ModelPrefs, ModelRef, ModelStatus, Provider,
-    ProviderModel, ReviewSwitch, ThinkingLevel,
 };
 
 use crate::{
@@ -75,10 +75,11 @@ fn visibility_models(providers: Vec<Provider>) -> Vec<VisibilityModel> {
         .into_iter()
         .filter(|provider| provider.input.enabled)
     {
-        for model in
-            provider.input.models.into_iter().filter(|model| {
-                model.enabled && model.model_type == thinkrail_core::ModelType::Chat
-            })
+        for model in provider
+            .input
+            .models
+            .into_iter()
+            .filter(|model| model.enabled && model.model_type == autorail_core::ModelType::Chat)
         {
             models.push(VisibilityModel {
                 reference: ModelRef {

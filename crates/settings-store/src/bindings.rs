@@ -1,6 +1,6 @@
 //! `ChatBindingService`: which engine each chat runs and its native session (agent-settings 07 §4).
 
-use thinkrail_core::{ChatBinding, ChatBindingService, ChatId, Result, WorkspaceId};
+use autorail_core::{ChatBinding, ChatBindingService, ChatId, Result, WorkspaceId};
 use tracing::debug;
 
 use crate::{db, store::SqliteSettingsStore};

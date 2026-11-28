@@ -2,7 +2,7 @@
 
 use std::{fs, sync::Arc};
 
-use thinkrail_core::{AgentRuntime, BackendKind, ErrorKind, StartSession, ThinkingLevel};
+use autorail_core::{AgentRuntime, BackendKind, ErrorKind, StartSession, ThinkingLevel};
 
 use super::{fixture, request};
 use crate::{OmpRuntime, PiRuntime, projection::tests::Events};
@@ -73,7 +73,7 @@ fn assert_not_persisted(dir: &std::path::Path, needle: &str) {
 }
 
 #[test]
-#[ignore = "needs THINKRAIL_SMOKE_PI"]
+#[ignore = "needs AUTORAIL_SMOKE_PI"]
 fn pi_switches_model_in_a_running_session() {
     let f = fixture();
     fs::write(
@@ -89,12 +89,12 @@ fn pi_switches_model_in_a_running_session() {
     .unwrap();
     switch_round(
         &PiRuntime::new(),
-        request(BackendKind::Pi, "THINKRAIL_SMOKE_PI", &f),
+        request(BackendKind::Pi, "AUTORAIL_SMOKE_PI", &f),
     );
 }
 
 #[test]
-#[ignore = "needs THINKRAIL_SMOKE_OMP"]
+#[ignore = "needs AUTORAIL_SMOKE_OMP"]
 fn omp_switches_model_in_a_running_session() {
     let f = fixture();
     fs::write(
@@ -104,6 +104,6 @@ fn omp_switches_model_in_a_running_session() {
     .unwrap();
     switch_round(
         &OmpRuntime::new(),
-        request(BackendKind::Omp, "THINKRAIL_SMOKE_OMP", &f),
+        request(BackendKind::Omp, "AUTORAIL_SMOKE_OMP", &f),
     );
 }

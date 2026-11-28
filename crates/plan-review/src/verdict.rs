@@ -1,11 +1,11 @@
 //! The reviewer's verdict (agent-settings 08 §5.4, §5.6): parsing the model's reply, what a
 //! verdict does to a step's review state, and when the host re-reviews on its own.
 
-use serde_json::{Map, Value};
-use thinkrail_core::{
+use autorail_core::{
     FindingState, ItemChange, ModelRef, PlanItem, PlanItemId, PlanStatus, ReviewFinding,
     ReviewOutcome, ReviewRecord, StepReviews, Verdict,
 };
+use serde_json::{Map, Value};
 
 const READING_ORDER_LIMIT: usize = 12;
 const KINDS: [&str; 4] = ["inline", "diff", "file", "review"];

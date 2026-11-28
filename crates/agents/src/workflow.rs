@@ -1,11 +1,11 @@
-//! ThinkRail's workflow system (original `pi-thinkrail-workflow`, `spec-graph` and `pi-todos`
-//! skills at thinkrail `9360d9fa`): the bundled skills every engine loads from a staged directory,
+//! AutoRail's workflow system (original `pi-thinkrail-workflow`, `spec-graph` and `pi-todos`
+//! skills at autorail `9360d9fa`): the bundled skills every engine loads from a staged directory,
 //! and the two system-prompt rules the original extensions inject (`WORKFLOW_RULE`, `SPEC_RULE`).
-//! The `spec_*` and `todo_*` tools the skills call are host tools (`thinkrail-host-tools`).
+//! The `spec_*` and `todo_*` tools the skills call are host tools (`autorail-host-tools`).
 
 use std::path::{Path, PathBuf};
 
-use thinkrail_core::{BackendKind, Result};
+use autorail_core::{BackendKind, Result};
 
 use crate::host;
 

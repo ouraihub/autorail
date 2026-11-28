@@ -2,8 +2,8 @@
 
 use std::{collections::HashMap, sync::atomic::Ordering};
 
+use autorail_core::ErrorCode as _;
 use serde_json::{Value, json};
-use thinkrail_core::ErrorCode as _;
 use tracing::{info, warn};
 
 use super::OmpSession;

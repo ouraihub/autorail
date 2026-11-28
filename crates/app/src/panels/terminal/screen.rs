@@ -1,10 +1,10 @@
 //! Grid rendering through `lumakit_term_view`: theme palette, viewport size, scrollback, status.
 
+use autorail_core::GridSize;
+use autorail_ui::{AutorailTheme, TerminalFont};
 use gpui_kit::{App, Bounds, Context, Pixels, Rgba, Window, point, px, size};
 use lumakit_term::{Palette, SnapshotRgba};
 use lumakit_term_view::{Metrics, Overlays, paint_frame};
-use thinkrail_core::GridSize;
-use thinkrail_ui::{TerminalFont, ThinkrailTheme};
 
 use super::{Link, TerminalPanel, grid};
 use crate::strings::terminal as s;
@@ -16,7 +16,7 @@ fn rgba(c: Rgba) -> SnapshotRgba {
 
 /// The theme's terminal colours: ANSI 0–15, default fg/bg, cursor and selection. Indices
 /// 16–255 (xterm cube and gray ramp) are fixed and resolved by `lumakit_term`.
-pub(super) fn palette(theme: &ThinkrailTheme, cursor: bool) -> Palette {
+pub(super) fn palette(theme: &AutorailTheme, cursor: bool) -> Palette {
     let r = theme.roles;
     Palette {
         foreground: rgba(r.text_default),
@@ -85,7 +85,7 @@ impl TerminalPanel {
 
     pub(super) fn paint_screen(&self, window: &mut Window, cx: &mut App) {
         let Some(bounds) = self.bounds else { return };
-        let palette = palette(ThinkrailTheme::global(cx), self.runtime().is_some());
+        let palette = palette(AutorailTheme::global(cx), self.runtime().is_some());
         let metrics = Metrics {
             cell_width: self.cell_width,
             line_height: self.line_height,

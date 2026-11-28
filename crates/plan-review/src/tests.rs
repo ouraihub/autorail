@@ -1,10 +1,10 @@
 use std::{fs, path::PathBuf, sync::Arc};
 
-use tempfile::TempDir;
-use thinkrail_core::{
+use autorail_core::{
     Error, ErrorKind, ItemChange, NewReviewComment, Origin, PlanReviewService, PlanScope,
     PlanStatus, Result, ReviewRecord, ReviewState, Verdict, WorkspaceId, WorkspaceRoots,
 };
+use tempfile::TempDir;
 
 use crate::{
     JsonPlanReviewStore,
@@ -84,7 +84,7 @@ fn plans_persist_per_scope_and_across_instances() {
                 ..NewItem::default()
             },
         )?;
-        Err(thinkrail_core::Error::invalid("abort"))
+        Err(autorail_core::Error::invalid("abort"))
     });
     assert!(failed.is_err());
     assert_eq!(

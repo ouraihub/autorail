@@ -1,17 +1,17 @@
 //! The default-Agent guidance of agent-settings 07 §5.1: one line saying what is missing and a
 //! button that opens 设置 → 编码搭档 at the relevant engine. Shared by 新建项目 and the chat column.
 
+use autorail_core::{BackendKind, Readiness};
+use autorail_ui::{
+    AutorailTheme,
+    components::label,
+    metrics::{space, text},
+};
 use gpui_kit::{
     Entity, IntoElement, ParentElement as _, Styled as _,
     base::{h_flex, v_flex},
     component::{Sizable as _, WindowExt as _, button::Button},
     div,
-};
-use thinkrail_core::{BackendKind, Readiness};
-use thinkrail_ui::{
-    ThinkrailTheme,
-    components::label,
-    metrics::{space, text},
 };
 
 use super::settings::SettingsDialog;
@@ -48,7 +48,7 @@ pub fn row(
     cx: &gpui_kit::App,
 ) -> Option<impl IntoElement + use<>> {
     let (text_line, action, backend) = message(readiness)?;
-    let r = ThinkrailTheme::global(cx).roles;
+    let r = AutorailTheme::global(cx).roles;
     Some(
         h_flex()
             .gap(space::S12)

@@ -1,6 +1,11 @@
 //! Models page composition: the groups in the original's order, then the page-level save state,
 //! error with retry and empty state.
 
+use autorail_ui::{
+    AutorailTheme,
+    components::label,
+    metrics::{space, text},
+};
 use gpui_kit::{
     Context, InteractiveElement as _, IntoElement, ParentElement as _, Render, Styled as _, Window,
     base::v_flex,
@@ -10,18 +15,13 @@ use gpui_kit::{
     },
     prelude::FluentBuilder as _,
 };
-use thinkrail_ui::{
-    ThinkrailTheme,
-    components::label,
-    metrics::{space, text},
-};
 
 use super::{super::rows::group, ModelsPage};
 use crate::strings::settings_models as s;
 
 impl Render for ModelsPage {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let default_group = self.default_group(&r, window, cx);
         let visibility_group = self.visibility_group(&r, cx);
         let review_group = self.review_group(&r, window, cx);

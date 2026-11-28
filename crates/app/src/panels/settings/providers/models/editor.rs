@@ -1,5 +1,12 @@
 //! 手动添加模型与模型设置对话框（`AddModel`、`ModelSettings`）。
 
+use autorail_core::{
+    DiscoveredModel, ModelType, Protocol, ProviderModel, ThinkingLevel, model_from_discovery,
+};
+use autorail_ui::{
+    components::label,
+    metrics::{space, text},
+};
 use gpui_kit::{
     AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Window,
     assets::IconName,
@@ -14,13 +21,6 @@ use gpui_kit::{
     div,
     prelude::FluentBuilder as _,
     px,
-};
-use thinkrail_core::{
-    DiscoveredModel, ModelType, Protocol, ProviderModel, ThinkingLevel, model_from_discovery,
-};
-use thinkrail_ui::{
-    components::label,
-    metrics::{space, text},
 };
 
 use super::Cap;
@@ -189,9 +189,7 @@ impl ProvidersPage {
                                     .models
                                     .iter_mut()
                                     .find(|m| m.model_id == model.model_id)
-                                    .ok_or_else(|| {
-                                        thinkrail_core::Error::not_found("模型已移除")
-                                    })?;
+                                    .ok_or_else(|| autorail_core::Error::not_found("模型已移除"))?;
                                 *slot = model;
                                 service.update(&target, provider.revision, input)
                             },

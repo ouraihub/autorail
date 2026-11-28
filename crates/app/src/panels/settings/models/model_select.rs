@@ -2,6 +2,8 @@
 //! owner supplies what its first entry means and which model's levels the effort list shows;
 //! the pair only renders and reports choices.
 
+use autorail_core::{ModelChoice, ModelRef, ThinkingLevel, clamp_effort};
+use autorail_ui::metrics::space;
 use gpui_kit::{
     AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled as _, Subscription,
     Window,
@@ -12,8 +14,6 @@ use gpui_kit::{
     },
     px,
 };
-use thinkrail_core::{ModelChoice, ModelRef, ThinkingLevel, clamp_effort};
-use thinkrail_ui::metrics::space;
 
 use super::{ModelsPage, SelectOption, Snapshot, model_reference};
 use crate::strings::settings_models as s;

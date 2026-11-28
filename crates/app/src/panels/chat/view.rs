@@ -2,6 +2,12 @@
 
 use std::rc::Rc;
 
+use autorail_core::{BackendKind, ChatId, SessionPhase};
+use autorail_ui::{
+    AutorailTheme, Roles,
+    components::{IconButton, Status, StatusDot, Tab, TabStrip, label},
+    metrics::{radius, size, space, text},
+};
 use gpui_kit::{
     AnyElement, ClipboardItem, Context, InteractiveElement as _, IntoElement, ParentElement as _,
     StatefulInteractiveElement as _, Styled as _, Window,
@@ -15,12 +21,6 @@ use gpui_kit::{
     div,
     prelude::FluentBuilder as _,
     px,
-};
-use thinkrail_core::{BackendKind, ChatId, SessionPhase};
-use thinkrail_ui::{
-    Roles, ThinkrailTheme,
-    components::{IconButton, Status, StatusDot, Tab, TabStrip, label},
-    metrics::{radius, size, space, text},
 };
 
 use super::{Chat, ChatPanel, empty, plan, transcript};
@@ -177,7 +177,7 @@ impl ChatPanel {
         disabled: bool,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let busy = matches!(phase, SessionPhase::Running | SessionPhase::Waiting);
         let action = if busy {
             IconButton::new("chat-stop", IconName::Square)

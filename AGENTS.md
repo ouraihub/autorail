@@ -1,4 +1,4 @@
-# ThinkRail Native：AI 协作入口
+# AutoRail Native：AI 协作入口
 
 开始任何编码任务前，必须读取 docs/AI工程规范.md。
 它约束架构边界、接口、模块、日志、错误、语言、测试和验证。

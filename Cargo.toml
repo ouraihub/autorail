@@ -21,16 +21,16 @@ rust-version = "1.99"
 publish = false
 
 [workspace.dependencies]
-thinkrail-core = { path = "crates/core" }
-thinkrail-workspace = { path = "crates/workspace" }
-thinkrail-settings-store = { path = "crates/settings-store" }
-thinkrail-routing = { path = "crates/routing" }
-thinkrail-plan-review = { path = "crates/plan-review" }
-thinkrail-terminal = { path = "crates/terminal" }
-thinkrail-agents = { path = "crates/agents" }
-thinkrail-host-tools = { path = "crates/host-tools" }
-thinkrail-observability = { path = "crates/observability" }
-thinkrail-ui = { path = "crates/ui" }
+autorail-core = { path = "crates/core" }
+autorail-workspace = { path = "crates/workspace" }
+autorail-settings-store = { path = "crates/settings-store" }
+autorail-routing = { path = "crates/routing" }
+autorail-plan-review = { path = "crates/plan-review" }
+autorail-terminal = { path = "crates/terminal" }
+autorail-agents = { path = "crates/agents" }
+autorail-host-tools = { path = "crates/host-tools" }
+autorail-observability = { path = "crates/observability" }
+autorail-ui = { path = "crates/ui" }
 gpui-kit = { version = "=0.11.0", features = ["gpui-fast"] }
 # Shared desktop components; pinned to a pushed LumaKit commit so CI and other machines resolve it.
 lumakit-support = { git = "https://github.com/ouraihub/LumaKit.git", rev = "099d603d0d5755579908bdbceb5a14cee854fa8e" }

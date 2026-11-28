@@ -1,11 +1,11 @@
 //! Maps host model contracts to the shared picker; engines and preferences remain host-owned.
 use std::collections::HashSet;
 
-use gpui_kit::{AppContext as _, Context, Entity, Subscription, Window};
-use lumakit_model_picker::{Effort, Model, Picker, PickerData, PickerEvent, Selection};
-use thinkrail_core::{
+use autorail_core::{
     ChatId, Error, ModelChoice, ModelPrefs, ModelRef, SessionPhase, ThinkingLevel,
 };
+use gpui_kit::{AppContext as _, Context, Entity, Subscription, Window};
+use lumakit_model_picker::{Effort, Model, Picker, PickerData, PickerEvent, Selection};
 
 use super::ChatPanel;
 use crate::state::{AppEvent, run};
@@ -42,7 +42,7 @@ impl ModelPicker {
         &mut self,
         id: &ChatId,
         prefs: ModelPrefs,
-        providers: &[thinkrail_core::Provider],
+        providers: &[autorail_core::Provider],
     ) {
         self.refreshing.remove(id);
         self.prefs = prefs;

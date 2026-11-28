@@ -2,7 +2,7 @@
 
 use std::{fs, path::Path};
 
-use thinkrail_core::{
+use autorail_core::{
     Error, IoContext, NewWorkspace, ProjectId, Result, Workspace, WorkspaceId, WorkspaceKind,
 };
 use tracing::debug;
@@ -134,7 +134,7 @@ impl GitWorkspaceService {
                 if let Err(cleanup) =
                     git::ok(&project_path, &["worktree", "remove", "--", &path_arg])
                 {
-                    tracing::warn!(workspace = %workspace.id, code = %thinkrail_core::ErrorCode::code(&cleanup), "workspace.managed.cleanup_failed");
+                    tracing::warn!(workspace = %workspace.id, code = %autorail_core::ErrorCode::code(&cleanup), "workspace.managed.cleanup_failed");
                 }
                 Err(error)
             }

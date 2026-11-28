@@ -3,8 +3,8 @@
 
 use std::collections::HashMap;
 
+use autorail_core::{ContentBlock, Message, Role, ToolStatus};
 use serde_json::Value;
-use thinkrail_core::{ContentBlock, Message, Role, ToolStatus};
 
 use crate::{
     projection::Projection,

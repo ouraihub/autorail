@@ -9,13 +9,13 @@ use std::{
     time::{Duration, Instant},
 };
 
-use thinkrail_core::{
+use autorail_core::{
     AgentRuntime, BackendKind, ChatBindingService, ChatId, ContentBlock, EngineSetup,
     ModelPrefService, ModelRouter, PlanItemId, PlanReviewService, PlanScope, PlanStatus,
     ReviewEvent, ReviewHandle, ReviewOrigin, ReviewOutcome, ReviewResult, ReviewRunner, Role,
     SessionEvent, SessionPhase, SessionRole, SessionSink, StartSession, WorkspaceService,
 };
-use thinkrail_plan_review::{plan_ops, review, verdict};
+use autorail_plan_review::{plan_ops, review, verdict};
 
 use super::Services;
 
@@ -25,7 +25,7 @@ const TIMEOUT: Duration = Duration::from_secs(15 * 60);
 
 #[derive(Default)]
 struct SinkState {
-    snapshot: Option<thinkrail_core::SessionSnapshot>,
+    snapshot: Option<autorail_core::SessionSnapshot>,
 }
 
 struct ReviewerSink {
@@ -147,7 +147,7 @@ impl AppReviewRunner {
                     return Ok(project.id);
                 }
             }
-            Err(thinkrail_core::Error::not_found("工作区项目"))
+            Err(autorail_core::Error::not_found("工作区项目"))
         }) {
             Ok(project) => project,
             Err(error) => return Self::failure(error.to_string()),
@@ -158,7 +158,7 @@ impl AppReviewRunner {
         let _entered = reviewer_span.enter();
         tracing::info!("review.session_preparing");
         let wanted_model = prefs.review.model.clone().or(prefs.default_model.clone());
-        let request = thinkrail_core::RouteRequest {
+        let request = autorail_core::RouteRequest {
             chat: reviewer_chat.clone(),
             project,
             backend: binding.backend,
@@ -311,7 +311,7 @@ impl AppReviewRunner {
         match session.dispose() {
             Ok(()) => tracing::debug!("review.session_disposed"),
             Err(error) => tracing::warn!(
-                code = thinkrail_core::ErrorCode::code(&error),
+                code = autorail_core::ErrorCode::code(&error),
                 "review.dispose_failed"
             ),
         }

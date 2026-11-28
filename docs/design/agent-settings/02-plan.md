@@ -50,7 +50,7 @@ M0 实测（2026-10-31，Windows，`turso` 0.8.3 关闭默认特性，`pollster`
 
 ### 3.1 位置
 
-- 数据库文件：`<可执行文件所在目录>/data/thinkrail.db`。启动时指定了 `--data-dir` 时改为 `<data-dir>/thinkrail.db`，测试和多实例因此互不干扰。
+- 数据库文件：`<可执行文件所在目录>/data/autorail.db`。启动时指定了 `--data-dir` 时改为 `<data-dir>/autorail.db`，测试和多实例因此互不干扰。
 - JSON 数据（档案、工作区、计划审查、终端目录）和日志默认位于 `~/.autorail`，不自动导入原版或旧原生版目录（§9）。
 - 便携目录要求可执行文件所在目录可写；安装到 `Program Files` 时不可写，启动时报错并提示用 `--data-dir`。
 
@@ -71,7 +71,7 @@ M0 实测（2026-10-31，Windows，`turso` 0.8.3 关闭默认特性，`pollster`
 
 ### 3.3 API 密钥的存储与显示
 
-- 按 S08，密钥以明文存在 `thinkrail.db` 里，数据库文件拷到别的机器可以直接用。代价：任何能读这个文件的程序或人都能拿到密钥；`data/` 目录不要放进同步盘或版本库。
+- 按 S08，密钥以明文存在 `autorail.db` 里，数据库文件拷到别的机器可以直接用。代价：任何能读这个文件的程序或人都能拿到密钥；`data/` 目录不要放进同步盘或版本库。
 - 界面回显密钥，参考 Cherry（`ProviderSettings/ConnectionSettings/ApiKey.tsx`、`shared/utils/api/format.ts`）：
   - 默认显示掩码：长度大于 8 时为“前 2 位 + `****` + 后 4 位”，否则显示 `••••••••`；等宽字体。
   - 行内“显示 / 隐藏”（眼睛图标）切换明文；“复制”把明文写入剪贴板；“编辑”打开输入框（密码框，同样带显示切换）；“删除”清除密钥。切换到另一个提供方时回到掩码状态。
@@ -101,8 +101,8 @@ M0 实测（2026-10-31，Windows，`turso` 0.8.3 关闭默认特性，`pollster`
 
 ```mermaid
 flowchart LR
-  subgraph Host[ThinkRail 宿主进程]
-    DB[(thinkrail.db)]
+  subgraph Host[AutoRail 宿主进程]
+    DB[(autorail.db)]
     GW[本机网关 127.0.0.1:随机端口]
     Proj[投影器]
   end
@@ -131,16 +131,16 @@ flowchart LR
 
 | 引擎 | 提供方投影 | 密钥投影 | 默认模型 |
 |---|---|---|---|
-| pi | `-e` 扩展调用 `registerProvider`（不写 `models.json`） | `apiKey: "$THINKRAIL_PROVIDER_<短 id>_KEY"`，值放进子进程环境 | 启动参数 `--model 提供方/模型 --thinking 档位` |
-| OMP | `-e` 扩展调用 `registerProvider`（M0 实测：RPC 模式生效） | `apiKey: "THINKRAIL_PROVIDER_<短 id>_KEY"` + `auth: "apiKey"` | `--config <yml>` 覆盖层写 `modelRoles.default: 提供方/模型[:档位]`（M0 实测生效，不改用户的 `config.yml`） |
-| DSH | `--patch` 覆盖层写 `llm-pi-ai.providers` 和 `acp` 入口 | `apiKeyEnv: THINKRAIL_PROVIDER_<短 id>_KEY` | `acp: {provider, model}`；力度在 `session/new` 后用 `session/set_config_option` 设置 |
+| pi | `-e` 扩展调用 `registerProvider`（不写 `models.json`） | `apiKey: "$AUTORAIL_PROVIDER_<短 id>_KEY"`，值放进子进程环境 | 启动参数 `--model 提供方/模型 --thinking 档位` |
+| OMP | `-e` 扩展调用 `registerProvider`（M0 实测：RPC 模式生效） | `apiKey: "AUTORAIL_PROVIDER_<短 id>_KEY"` + `auth: "apiKey"` | `--config <yml>` 覆盖层写 `modelRoles.default: 提供方/模型[:档位]`（M0 实测生效，不改用户的 `config.yml`） |
+| DSH | `--patch` 覆盖层写 `llm-pi-ai.providers` 和 `acp` 入口 | `apiKeyEnv: AUTORAIL_PROVIDER_<短 id>_KEY` | `acp: {provider, model}`；力度在 `session/new` 后用 `session/set_config_option` 设置 |
 
-- 路由名用提供方 UUID 的前 12 位：`thinkrail-<短 id>`，与用户自己的条目区分开（参考 Cherry 的归属标记做法）。
+- 路由名用提供方 UUID 的前 12 位：`autorail-<短 id>`，与用户自己的条目区分开（参考 Cherry 的归属标记做法）。
 - 协议选择（沿用 Cherry `resolveEffectiveEndpoint`）：引擎偏好的协议（若模型声明了且提供方配置了地址）→ 模型的第一个协议 → 提供方的默认协议。三个引擎都支持 `anthropic-messages`，模型同时声明 OpenAI 和 Claude 时优先 Claude（与 Cherry 投影 pi 时相同）。
 - 模型字段按引擎拼写：`vision` → `input: [text, image]`；`reasoning` + `efforts` → pi/OMP 的 `reasoning` 和档位映射、DSH 的 `reasoningEfforts`。不推理的模型在 DSH 写 `reasoningEfforts: false`；推理模型只映射用户声明过的档位，未声明的不发（Cherry 的教训：发了默认 `medium`，严格的端点会拒绝）。
 - 地址规则沿用 Cherry `formatApiHost` / `withoutTrailingApiVersion`：去掉首尾空白和末尾 `/`；末尾 `#` 表示原样使用、不自动补版本。OpenAI 类地址自动补 `/v1`（已含 `/v<数字>` 时不补）；Claude 地址交给三个引擎时**去掉**末尾的 `/vN`，因为 Anthropic SDK 会自己拼 `/v1/messages`。
 - Claude 协议的鉴权：同时可用 `x-api-key` 和 `Authorization: Bearer`（Cherry 对中转两者都发）；OMP 的 `anthropic-messages` 提供方必须写 `auth: apiKey`。额外请求头值里的 `$`、开头的 `!` 要转义，pi 会把它们当模板解析（Cherry `toPiHeaders`）。
-- 启动前从继承的环境中删掉 `THINKRAIL_PROVIDER_*`，防止残留变量覆盖。
+- 启动前从继承的环境中删掉 `AUTORAIL_PROVIDER_*`，防止残留变量覆盖。
 - 图像（S05，沿用 Cherry `isVisionModel`）：模型 `vision = true` 才投影 `input: [text, image]`。没有自动识别：查找模型时若上游返回了能力信息就采用，否则默认关闭，由用户在模型行里打开“视觉”。
 - 查找模型：OpenAI 类 `GET {地址}/v1/models`；Claude 类同样请求 `{地址}/v1/models`，同时带 `x-api-key`、`Authorization: Bearer` 和 `anthropic-version: 2023-06-01`（Cherry 对 Anthropic 官方只用 `x-api-key`，对中转用两者）。“检测”用所选模型发一次最小请求，15 秒超时、不重试（Cherry `checkModel`）。
 
@@ -168,7 +168,7 @@ flowchart LR
 - 投影到各引擎（启动聊天时按该聊天所在项目计算生效集合）：
   - pi：在现有 `-e` 扩展里额外调用 `registerMcpServer`。
   - DSH：追加到 `session/new` / `session/resume` 的 `mcpServers`。DSH 的 MCP 服务器启动失败会让整个会话创建失败，宿主要把失败的服务器名报给用户。
-  - OMP：RPC 模式没有注入接口，扩展 API 也没有 `registerMcpServer`；`--config` 覆盖层只承载 `config.yml` 类设置，不能放 MCP 服务器。M0 实测可行的做法是写配置目录下的 `mcp.json`，这是用户自己的 OMP 配置文件。所以宿主**合并**写入：只增删名字以 `thinkrail-` 开头的条目，保留用户的其他条目和未知字段，原子替换（参考 Cherry 的归属标记做法）。覆盖层同时设置 `mcp.enableProjectConfig: false`，避免 OMP 读取项目里 `.claude`、`.cursor` 等外部配置。M0 中项目内 `.claude/mcp.json` 和根目录 `mcp.json` 在有无这个设置时都没有被加载，泄漏没有复现；这个设置仍然保留，作为防护。
+  - OMP：RPC 模式没有注入接口，扩展 API 也没有 `registerMcpServer`；`--config` 覆盖层只承载 `config.yml` 类设置，不能放 MCP 服务器。M0 实测可行的做法是写配置目录下的 `mcp.json`，这是用户自己的 OMP 配置文件。所以宿主**合并**写入：只增删名字以 `autorail-` 开头的条目，保留用户的其他条目和未知字段，原子替换（参考 Cherry 的归属标记做法）。覆盖层同时设置 `mcp.enableProjectConfig: false`，避免 OMP 读取项目里 `.claude`、`.cursor` 等外部配置。M0 中项目内 `.claude/mcp.json` 和根目录 `mcp.json` 在有无这个设置时都没有被加载，泄漏没有复现；这个设置仍然保留，作为防护。
 - 本期不做：运行状态与工具数、日志、重新连接、OAuth 登录、暴露级别、仓库内 `.pi/mcp.json` 的审批。这些依赖引擎上报，三个协议里目前都没有对应事件 `[INFERENCE]`。
 
 ## 6. 界面（设计，对标原版 01 §1）

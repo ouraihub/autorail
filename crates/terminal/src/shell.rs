@@ -1,4 +1,4 @@
-use thinkrail_core::{Error, Result, Shell};
+use autorail_core::{Error, Result, Shell};
 
 /// Executable for an explicitly chosen shell; shells foreign to this platform are rejected.
 pub(crate) fn program(shell: Shell) -> Result<&'static str> {
@@ -22,7 +22,7 @@ pub(crate) fn args(shell: Shell) -> Vec<String> {
     }
 }
 
-/// Environment every ThinkRail shell gets on top of the inherited one.
+/// Environment every AutoRail shell gets on top of the inherited one.
 pub(crate) fn env() -> Vec<(String, String)> {
     vec![
         ("TERM".into(), "xterm-256color".into()),

@@ -114,13 +114,13 @@ fn independent_enable_never_saves_url_or_model_draft(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn pasted_key_is_saved_before_check_with_either_blur_order(cx: &mut TestAppContext) {
+    use autorail_core::{Endpoint, Protocol};
     use std::{
         io::{Read as _, Write as _},
         net::TcpListener,
         thread,
         time::{Duration, Instant},
     };
-    use thinkrail_core::{Endpoint, Protocol};
 
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     listener.set_nonblocking(true).unwrap();

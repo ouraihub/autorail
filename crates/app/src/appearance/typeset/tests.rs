@@ -1,6 +1,6 @@
+use autorail_core::{AppearancePrefs, FontChoice, FontFamily, FontRole};
+use autorail_ui::{Typography, fonts};
 use gpui_kit::px;
-use thinkrail_core::{AppearancePrefs, FontChoice, FontFamily, FontRole};
-use thinkrail_ui::{Typography, fonts};
 
 use super::*;
 

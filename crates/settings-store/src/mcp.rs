@@ -3,7 +3,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use thinkrail_core::{
+use autorail_core::{
     EffectiveMcpServer, Error, McpOrigin, McpScope, McpServer, McpServerId, McpServerInput,
     McpService, ProjectId, Result,
 };

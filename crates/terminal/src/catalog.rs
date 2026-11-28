@@ -5,9 +5,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use autorail_core::{Error, IoContext, Result, WorkspaceId};
 use parking_lot::{Mutex, MutexGuard};
 use serde::{Deserialize, Serialize};
-use thinkrail_core::{Error, IoContext, Result, WorkspaceId};
 
 const FILE_NAME: &str = "terminals.json";
 const LOCK_NAME: &str = "terminals.json.lock";

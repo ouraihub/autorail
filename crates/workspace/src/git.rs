@@ -4,7 +4,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use thinkrail_core::{Branch, Change, ChangeStatus, Commit, Error, GitStatus, IoContext, Result};
+use autorail_core::{Branch, Change, ChangeStatus, Commit, Error, GitStatus, IoContext, Result};
 use tracing::warn;
 
 mod process;
@@ -298,7 +298,7 @@ pub(crate) fn null_device() -> &'static str {
 
 /// `git init -b main`, stage everything and an initial commit (empty when the folder is), so
 /// HEAD exists and worktrees work. A failure removes the new `.git`. When the user has no Git
-/// identity, the commit is signed `ThinkRail <thinkrail@localhost>` (original ThinkRail).
+/// identity, the commit is signed `AutoRail <autorail@localhost>` (original ThinkRail).
 pub(crate) fn bootstrap(root: &Path) -> Result<()> {
     ok(root, &["init", "-q", "-b", "main"])?;
     let committed = (|| {
@@ -309,14 +309,14 @@ pub(crate) fn bootstrap(root: &Path) -> Result<()> {
             .trim()
             .is_empty()
         {
-            args.extend(["-c", "user.name=ThinkRail"]);
+            args.extend(["-c", "user.name=AutoRail"]);
         }
         if run(root, &["config", "user.email"], &[1])?
             .stdout
             .trim()
             .is_empty()
         {
-            args.extend(["-c", "user.email=thinkrail@localhost"]);
+            args.extend(["-c", "user.email=autorail@localhost"]);
         }
         args.extend([
             "commit",

@@ -7,11 +7,11 @@ use std::{
     time::{Duration, Instant},
 };
 
-use parking_lot::Mutex;
-use serde_json::{Value, json};
-use thinkrail_core::{
+use autorail_core::{
     Error, ErrorKind, Interaction, InteractionAnswer, InteractionKind, InteractionOption, Result,
 };
+use parking_lot::Mutex;
+use serde_json::{Value, json};
 use tracing::warn;
 
 use super::str_of;

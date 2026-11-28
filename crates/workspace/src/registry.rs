@@ -5,10 +5,10 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use serde::{Deserialize, Serialize};
-use thinkrail_core::{
+use autorail_core::{
     Error, IoContext, Project, ProjectId, Result, Workspace, WorkspaceId, WorkspaceKind,
 };
+use serde::{Deserialize, Serialize};
 
 use crate::paths::{bounded_read, is_link};
 

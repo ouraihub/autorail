@@ -4,8 +4,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use autorail_core::{Error, IoContext, Result, ReviewComment};
 use sha2::{Digest, Sha256};
-use thinkrail_core::{Error, IoContext, Result, ReviewComment};
 
 const MAX_FILE: u64 = 16 * 1024 * 1024;
 

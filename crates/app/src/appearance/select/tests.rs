@@ -1,5 +1,5 @@
-use thinkrail_core::{AppearancePrefs, SystemThemePair, ThemeMode};
-use thinkrail_ui::{Appearance, Contrast, ThemeCatalog};
+use autorail_core::{AppearancePrefs, SystemThemePair, ThemeMode};
+use autorail_ui::{Appearance, Contrast, ThemeCatalog};
 
 use super::*;
 

@@ -11,7 +11,7 @@
    - `scripts\msvc\cargo-msvc.bat test --workspace`
    - `scripts\msvc\cargo-msvc.bat clippy --workspace --all-targets -- -D warnings`
    - 任务列出的额外验证（真实引擎或窗口）。
-4. **规范**：库层只用 `thinkrail_core::Error`；非测试代码不用 `unwrap` / `expect`；不加 `#[allow]` 来过 lint；日志与错误消息不得含密钥、请求头值、环境变量值；依赖精确锁定（`=x.y.z`），在根 `Cargo.toml` 的 `[workspace.dependencies]` 声明后再引用。
+4. **规范**：库层只用 `autorail_core::Error`；非测试代码不用 `unwrap` / `expect`；不加 `#[allow]` 来过 lint；日志与错误消息不得含密钥、请求头值、环境变量值；依赖精确锁定（`=x.y.z`），在根 `Cargo.toml` 的 `[workspace.dependencies]` 声明后再引用。
 5. **不做**：空实现、占位界面、mock 兜底、自动批准、超出任务范围的“顺手改进”。
 6. **trait 有变动时**迁移所有调用者，删除被替代的旧代码，不留兼容层。
 7. **测试**只用临时目录、占位密钥（如 `sk-test-a`）、本机回环上的假上游；真实中转只在标了“需用户同意”的步骤里使用，用 `#[ignore = "needs …"]` 隔离。
@@ -68,7 +68,7 @@ flowchart LR
 ### T2 settings-store
 
 - **读**：04 §1、§3；02 §2（M0 实测：外键每个连接都要开）。
-- **改**：根 `Cargo.toml`（members 加 `crates/settings-store`；`[workspace.dependencies]` 加 `turso = { version = "=0.8.3", default-features = false }`、`pollster = "=1.0.1"`、`thinkrail-settings-store = { path = "crates/settings-store" }`）；新建 `crates/settings-store/` 全部文件（04 §3.1）。
+- **改**：根 `Cargo.toml`（members 加 `crates/settings-store`；`[workspace.dependencies]` 加 `turso = { version = "=0.8.3", default-features = false }`、`pollster = "=1.0.1"`、`autorail-settings-store = { path = "crates/settings-store" }`）；新建 `crates/settings-store/` 全部文件（04 §3.1）。
 - **做**：
   1. 先写一个最小测试确认 `turso::Database` 能否被多个线程共享（`Send + Sync` 编译检查 + 两个线程各开连接写入）；结论写进 04 §3.1 那条 `[INFERENCE]` 并去掉标记。
   2. 建表与迁移（04 §3.2）；版本更高时 `Corrupt` 且不改文件。
@@ -90,7 +90,7 @@ flowchart LR
 - **做**：
   1. `url::base_url` 与 `pub fn preview(raw, protocol) -> String`（04 §4.2，§7.6 的预览用）。
   2. `Router` 实现 `ModelRouter::prepare / signature / catalog / release`（04 §4.3–4.6）。网关相关的部分通过一个窄接口 `trait GatewayRoutes { fn base_url(&self, route: &str, protocol: Protocol) -> Result<String>; fn register(&self, chat: &ChatId) -> Secret; fn release(&self, chat: &ChatId); }` 依赖，T4 的 `Gateway` 实现它；本任务的测试用一个记录调用的测试替身。
-  3. 测试用 `thinkrail-settings-store` 的真实实现（dev-dependency）+ 临时目录，不 mock 存储。
+  3. 测试用 `autorail-settings-store` 的真实实现（dev-dependency）+ 临时目录，不 mock 存储。
 - **测试**：
   - 地址规范化：04 §4.2 列出的全部组合。
   - 空存储 → `EngineRouting::is_empty()`。
@@ -119,7 +119,7 @@ flowchart LR
   - 两个密钥时上游依次收到不同密钥（按请求轮换）。
   - 上游分 3 块返回的响应被分块转发（客户端读到不止一块）。
   - 上游不可达 → 502，消息不含密钥。
-  - 依赖树检查：`cargo tree -e normal -p thinkrail-routing` 中没有 `aws-lc`、`openssl`、`native-tls`（写成一条测试或在汇报中贴命令输出）。
+  - 依赖树检查：`cargo tree -e normal -p autorail-routing` 中没有 `aws-lc`、`openssl`、`native-tls`（写成一条测试或在汇报中贴命令输出）。
 - **验收**：完成门槛通过。
 
 ### T5 routing：探测
@@ -147,9 +147,9 @@ flowchart LR
 - **读**：04 §6.2–6.4 中提供方和默认模型部分；01 §3.1–3.2。
 - **改**：`pi.rs`、`omp.rs`、`dsh.rs`、`projection_engine.rs`。
 - **做**：
-  1. pi：生成 `pi-thinkrail.js`（宿主工具 + `registerProvider`）；新会话加 `--model`、`--thinking`。
-  2. OMP：生成 `omp-thinkrail.ts`（`registerProvider`，TypeScript 最小接口，不用 `any`）与 `omp-thinkrail.yml`（`modelRoles.default`、`mcp.enableProjectConfig: false`）；加 `-e`、`--config`。
-  3. DSH：生成 `dsh-thinkrail.patch.yml`（`tool-todo`、`llm-pi-ai.providers`、`acp`）。
+  1. pi：生成 `pi-autorail.js`（宿主工具 + `registerProvider`）；新会话加 `--model`、`--thinking`。
+  2. OMP：生成 `omp-autorail.ts`（`registerProvider`，TypeScript 最小接口，不用 `any`）与 `omp-autorail.yml`（`modelRoles.default`、`mcp.enableProjectConfig: false`）；加 `-e`、`--config`。
+  3. DSH：生成 `dsh-autorail.patch.yml`（`tool-todo`、`llm-pi-ai.providers`、`acp`）。
   4. 生成函数都是纯函数，单测用快照（期望字符串写在测试里）。
 - **实测并回写 04**（需用户同意使用真实中转；用隔离的空配置目录）：
   - 三个引擎各自只靠投影（配置目录里没有任何模型配置）能用 easyclaude 回复一轮；发送一张 PNG 能描述图片内容。
@@ -163,7 +163,7 @@ flowchart LR
 - **读**：04 §6.2–6.4 中 MCP 部分；02 §5。
 - **改**：`pi.rs`、`dsh.rs`、新建 `crates/agents/src/omp_mcp.rs`（含测试）。
 - **做**：pi 在扩展里 `registerMcpServer`（值读 `process.env`）；DSH 追加到 `mcpServers`（值从 `routing.env` 取）；OMP 合并写配置目录的 `mcp.json`（04 §6.3 的 5 条规则）。
-- **测试**：`omp_mcp` 合并保留用户条目和未知顶层字段、删除过期的 `thinkrail-` 条目、无变化不写文件、非法 JSON 不改文件并报 `Invalid`、写入的值是 `${VAR}` 不是明文；DSH 的 `session/new` 参数包含投影条目（对生成的 JSON 断言）。
+- **测试**：`omp_mcp` 合并保留用户条目和未知顶层字段、删除过期的 `autorail-` 条目、无变化不写文件、非法 JSON 不改文件并报 `Invalid`、写入的值是 `${VAR}` 不是明文；DSH 的 `session/new` 参数包含投影条目（对生成的 JSON 断言）。
 - **实测**（本机 stdio echo MCP 服务器，与 M0 相同的做法，返回不可猜测的标记）：三个引擎都能调用它并复述标记。
 - **验收**：完成门槛通过 + 实测记录。
 
@@ -179,14 +179,14 @@ flowchart LR
 ### T10 app：组装与聊天启动
 
 - **读**：03 §5.1、§5.3；04 §7.1–7.3。
-- **改**：`crates/app/Cargo.toml`（加 `thinkrail-settings-store`、`thinkrail-routing`）、`main.rs`、`services.rs`、`state.rs`、`panels/chat.rs`。
+- **改**：`crates/app/Cargo.toml`（加 `autorail-settings-store`、`autorail-routing`）、`main.rs`、`services.rs`、`state.rs`、`panels/chat.rs`。
 - **做**：
   1. `Args.db_path` 与默认位置（04 §7.1）；数据库目录不可写时启动报错并提示 `--data-dir`。
   2. `Services` 新增 5 个字段与 `support_dir(chat)`；`build` 组装。
   3. `start_engine` 调 `router.prepare`、填 `routing` 与 `support_dir`；`close_chat` 调 `router.release` 并删除 `support_dir`。
   4. `AppEvent::RoutingChanged` 与“签名变化后空闲重启 / 运行中延后重启”（03 §5.3）。
 - **测试**：`db_path` 的推导（给 / 不给 `--data-dir`）；签名比较决定是否重启的逻辑抽成纯函数后单测。
-- **窗口验证**：用 `--data-dir` 指向临时目录启动；数据库文件出现在 `<data-dir>/thinkrail.db`；没有提供方时新建聊天行为与之前一致（回归）。
+- **窗口验证**：用 `--data-dir` 指向临时目录启动；数据库文件出现在 `<data-dir>/autorail.db`；没有提供方时新建聊天行为与之前一致（回归）。
 - **验收**：完成门槛通过 + 窗口截图。
 
 ### T11 app：设置外壳与模型页
@@ -265,14 +265,14 @@ flowchart LR
 
 | 编号 | 验收项 | 任务 | 状态 | 证据 |
 |---|---|---|---|---|
-| A01 | 设置数据存在 `<exe>/data/thinkrail.db`（或 `<data-dir>/thinkrail.db`），Turso 正式版 | T2、T10 | 🟡 | 存储侧测试与 `main.rs` 路径测试通过；原生窗口以临时 `--data-dir` 启动成功，数据库路径逻辑覆盖 `.autorail` 默认目录和显式目录。启动数据库失败时提示检查可写目录或使用 `--data-dir`。完整文件创建检查仍待独立保留证据。 |
-| A02 | 提供方全局一份，所有档案共用 | T3、T15 | 🟡 | 路由侧（T3）：`thinkrail-routing::Router` 只读全局 `ProviderService`，`RouteRequest` 不含档案；三个引擎同一份配置（测试 `dsh_with_extra_headers_switches_a_direct_provider_to_the_gateway` 对 pi / DSH 用同一存储）。待 T15 实测 |
+| A01 | 设置数据存在 `<exe>/data/autorail.db`（或 `<data-dir>/autorail.db`），Turso 正式版 | T2、T10 | 🟡 | 存储侧测试与 `main.rs` 路径测试通过；原生窗口以临时 `--data-dir` 启动成功，数据库路径逻辑覆盖 `.autorail` 默认目录和显式目录。启动数据库失败时提示检查可写目录或使用 `--data-dir`。完整文件创建检查仍待独立保留证据。 |
+| A02 | 提供方全局一份，所有档案共用 | T3、T15 | 🟡 | 路由侧（T3）：`autorail-routing::Router` 只读全局 `ProviderService`，`RouteRequest` 不含档案；三个引擎同一份配置（测试 `dsh_with_extra_headers_switches_a_direct_provider_to_the_gateway` 对 pi / DSH 用同一存储）。待 T15 实测 |
 | A03 | 一个提供方可同时配 OpenAI 与 Claude 地址，模型按端点类型路由 | T3、T7 | 🟡 | 路由测试 `one_provider_with_two_protocols_projects_two_routes`、`base_url_normalization_matrix` 通过；三引擎实际加载投影并按路由切换成功（`smoke::{pi,omp,dsh}_loads_the_projected_provider_default_model_and_mcp_server`）。未发送真实中转请求 |
 | A04 | 多密钥轮换：直连每次启动轮换，网关每个请求轮换 | T2、T3、T4、T15 | 🟡 | 轮询（T2）：`next_key` 按 04 §3.4；测试 `round_robin_rotation`、`deleting_the_cursor_key_restarts_from_the_first`。直连（T3）：`direct_rotation_keeps_the_signature_until_keys_change`（两次 `prepare` 用到 `sk-test-a`、`sk-test-b`；`signature` 不推进且与 `prepare` 一致；停用一个密钥后签名改变）。网关（T4）：`gateway_rotates_keys_per_request`（三个请求上游依次收到 a、b、a）。探测不推进（T5）：`check_keys_checks_each_enabled_key_without_rotating`。待 T15 真实中转 |
 | A05 | 密钥掩码回显、显示、复制、编辑、删除、启停、检测所有密钥 | T12 | 🟡 | `providers.rs` 已实现全部操作；Cherry 风格提供方页已通过 `cargo check`、app 单测和 clippy，真实窗口启动验证完成。密钥明文显示/复制/检测流程未使用真实凭据，仍待授权验收。 |
 | A06 | 视觉模型能识别图片（三个引擎） | T7、T15 | ⬜ | |
 | A07 | 直连方式三个引擎都能用中转回复 | T7、T15 | 🟡 | 三个真实引擎连接本机 SSE 上游完成一轮并得到准确助手回复。真实中转未调用 |
-| A08 | 网关方式三个引擎都能用中转回复；无令牌请求 401 | T4、T15 | 🟡 | 网关（T4，本机 hyper 假上游）：`gateway_rejects_missing_wrong_and_released_tokens`（无令牌、错令牌、被替换的令牌、`release` 后均 401）；`gateway_404s_outside_the_whitelist_and_for_unknown_routes`；`gateway_forwards_paths_keys_and_headers`（OpenAI / Anthropic 地址带与不带 `/v1` 时上游路径正确；上游收到真实密钥而非令牌，提供方请求头加上，`anthropic-version` / `anthropic-beta` 保留）；`gateway_streams_chunks_and_reports_unreachable_upstreams`（3 块分块转发、不可达 502 且不含密钥）。依赖树 `cargo tree -e normal -p thinkrail-routing` 无 `aws-lc` / `openssl` / `native-tls`（ring 0.17.14 + rustls 0.23.46）。待 T15 三个引擎实测 |
+| A08 | 网关方式三个引擎都能用中转回复；无令牌请求 401 | T4、T15 | 🟡 | 网关（T4，本机 hyper 假上游）：`gateway_rejects_missing_wrong_and_released_tokens`（无令牌、错令牌、被替换的令牌、`release` 后均 401）；`gateway_404s_outside_the_whitelist_and_for_unknown_routes`；`gateway_forwards_paths_keys_and_headers`（OpenAI / Anthropic 地址带与不带 `/v1` 时上游路径正确；上游收到真实密钥而非令牌，提供方请求头加上，`anthropic-version` / `anthropic-beta` 保留）；`gateway_streams_chunks_and_reports_unreachable_upstreams`（3 块分块转发、不可达 502 且不含密钥）。依赖树 `cargo tree -e normal -p autorail-routing` 无 `aws-lc` / `openssl` / `native-tls`（ring 0.17.14 + rustls 0.23.46）。待 T15 三个引擎实测 |
 | A09 | MCP 全局 + 项目覆盖，三个引擎都能调用 | T2、T8、T13、T15 | 🟡 | 存储覆盖规则测试通过；pi/OMP/DSH 真实进程启动临时 echo MCP，收到注入值并执行 tools/list；DSH 命令按 PATH 解析为绝对路径。未用真实模型选择并调用 MCP 工具，UI 覆盖待验 |
 | A10 | 默认模型与力度对新聊天生效；运行中可切换模型 | T7、T9、T11、T14 | 🟡 | pi/OMP/DSH 投影启动与协议切换测试通过；新增 `chat.rs` routing 状态单测覆盖 unchanged、idle restart、running pending；设置对话框已在临时无提供方窗口打开。真实中转后的下一轮回复和完整设置页交互仍未验。 |
 | A11 | 配置变化后空闲重启，运行中延后 | T10、T15 | 🟡 | `chat.rs` 的 `routing_action` 单测覆盖 unchanged、idle restart、running pending 三种状态；真实引擎端到端重启尚未验证。 |

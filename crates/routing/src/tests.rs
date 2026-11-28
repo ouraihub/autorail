@@ -1,5 +1,13 @@
 use std::{io, net::SocketAddr, sync::Arc, time::Duration};
 
+use autorail_core::{
+    Access, BackendKind, ChatId, Endpoint, EngineNote, EngineProvider, EngineRouting, EnvValue,
+    ErrorKind, Header, McpScope, McpServerInput, McpService, McpTransport, ModelPrefService,
+    ModelRef, ModelRouter, ModelStatus, ModelType, ProbeTarget, ProjectId, ProjectedMcpTransport,
+    Protocol, Provider, ProviderInput, ProviderKeyInput, ProviderKeyUpdate, ProviderModel,
+    ProviderProbe, ProviderService, Result, RouteRequest, Secret, ThinkingLevel,
+};
+use autorail_settings_store::SqliteSettingsStore;
 use bytes::Bytes;
 use http_body_util::{BodyExt, Full, StreamBody, combinators::BoxBody};
 use hyper::{
@@ -13,14 +21,6 @@ use hyper_util::{
 };
 use parking_lot::Mutex;
 use tempfile::TempDir;
-use thinkrail_core::{
-    Access, BackendKind, ChatId, Endpoint, EngineNote, EngineProvider, EngineRouting, EnvValue,
-    ErrorKind, Header, McpScope, McpServerInput, McpService, McpTransport, ModelPrefService,
-    ModelRef, ModelRouter, ModelStatus, ModelType, ProbeTarget, ProjectId, ProjectedMcpTransport,
-    Protocol, Provider, ProviderInput, ProviderKeyInput, ProviderKeyUpdate, ProviderModel,
-    ProviderProbe, ProviderService, Result, RouteRequest, Secret, ThinkingLevel,
-};
-use thinkrail_settings_store::SqliteSettingsStore;
 
 use crate::{Gateway, GatewayRoutes, Probe, Router, preview, runtime, url::base_url};
 
@@ -36,7 +36,7 @@ struct Fixture {
 
 fn fixture() -> Fixture {
     let dir = TempDir::new().unwrap();
-    let store = Arc::new(SqliteSettingsStore::open(&dir.path().join("thinkrail.db")).unwrap());
+    let store = Arc::new(SqliteSettingsStore::open(&dir.path().join("autorail.db")).unwrap());
     Fixture { _dir: dir, store }
 }
 
@@ -278,7 +278,7 @@ fn one_provider_with_two_protocols_projects_two_routes() {
 
     assert_eq!(routing.providers.len(), 2);
     let oc = &routing.providers[0];
-    assert_eq!(oc.route, format!("thinkrail-{short}-oc"));
+    assert_eq!(oc.route, format!("autorail-{short}-oc"));
     assert_eq!(oc.protocol, Protocol::OpenaiChat);
     assert_eq!(oc.base_url, "https://relay.example/v1");
     assert_eq!(
@@ -290,14 +290,14 @@ fn one_provider_with_two_protocols_projects_two_routes() {
         (128_000, 8_000)
     );
     let am = &routing.providers[1];
-    assert_eq!(am.route, format!("thinkrail-{short}-am"));
+    assert_eq!(am.route, format!("autorail-{short}-am"));
     assert_eq!(am.base_url, "https://relay.example");
     assert_eq!(
         am.models.iter().map(|m| m.id.as_str()).collect::<Vec<_>>(),
         ["claude-test"]
     );
 
-    let key_var = format!("THINKRAIL_PROVIDER_{upper}_KEY");
+    let key_var = format!("AUTORAIL_PROVIDER_{upper}_KEY");
     assert!(
         routing
             .providers
@@ -305,10 +305,10 @@ fn one_provider_with_two_protocols_projects_two_routes() {
             .all(|p| p.key_var == key_var && p.display_name == "Relay")
     );
     assert_eq!(oc.headers[0].name, "X-Trace");
-    assert_eq!(oc.headers[0].var, format!("THINKRAIL_HDR_{upper}_0"));
+    assert_eq!(oc.headers[0].var, format!("AUTORAIL_HDR_{upper}_0"));
     assert_eq!(env(&routing, &key_var), Some(KEYS[0]));
     assert_eq!(
-        env(&routing, &format!("THINKRAIL_HDR_{upper}_0")),
+        env(&routing, &format!("AUTORAIL_HDR_{upper}_0")),
         Some(HEADER_VALUE)
     );
     assert_eq!(routing.env.len(), 2);
@@ -319,7 +319,7 @@ fn one_provider_with_two_protocols_projects_two_routes() {
 fn direct_rotation_keeps_the_signature_until_keys_change() {
     let fx = fixture();
     let provider = create(&fx, input("Relay", Access::Direct), &KEYS[..2]);
-    let key_var = format!("THINKRAIL_PROVIDER_{}_KEY", short(&provider).to_uppercase());
+    let key_var = format!("AUTORAIL_PROVIDER_{}_KEY", short(&provider).to_uppercase());
     let router = router(&fx, Arc::new(FakeGateway::default()));
     let req = request(BackendKind::Omp, true);
 
@@ -359,7 +359,7 @@ fn editing_a_direct_key_invalidates_the_launch_without_rotating_it() {
         .unwrap();
     assert_ne!(router.signature(&req).unwrap(), before);
     let routing = router.prepare(&req).unwrap();
-    let key_var = format!("THINKRAIL_PROVIDER_{}_KEY", short(&provider).to_uppercase());
+    let key_var = format!("AUTORAIL_PROVIDER_{}_KEY", short(&provider).to_uppercase());
     assert_eq!(env(&routing, &key_var), Some(KEYS[1]));
 }
 
@@ -370,8 +370,8 @@ fn all_keys_disabled_is_invalid_and_no_keys_uses_the_placeholder() {
     let router = router(&fx, Arc::new(FakeGateway::default()));
     let req = request(BackendKind::Pi, true);
     let routing = router.prepare(&req).unwrap();
-    let key_var = format!("THINKRAIL_PROVIDER_{}_KEY", short(&local).to_uppercase());
-    assert_eq!(env(&routing, &key_var), Some("thinkrail-no-key"));
+    let key_var = format!("AUTORAIL_PROVIDER_{}_KEY", short(&local).to_uppercase());
+    assert_eq!(env(&routing, &key_var), Some("autorail-no-key"));
 
     let relay = create(&fx, input("Relay", Access::Direct), &KEYS[..1]);
     set_key_enabled(&fx, &relay, 0, false);
@@ -395,23 +395,23 @@ fn gateway_mode_uses_gateway_addresses_and_tokens() {
 
     assert_eq!(
         routing.providers[0].base_url,
-        format!("http://gateway.test/p/thinkrail-{short}-oc")
+        format!("http://gateway.test/p/autorail-{short}-oc")
     );
     assert_eq!(
         routing.providers[1].base_url,
-        format!("http://gateway.test/p/thinkrail-{short}-am")
+        format!("http://gateway.test/p/autorail-{short}-am")
     );
     assert!(routing.providers.iter().all(|p| p.headers.is_empty()));
     assert_eq!(
         *gateway.base_urls.lock(),
         [
-            (format!("thinkrail-{short}-oc"), Protocol::OpenaiChat),
-            (format!("thinkrail-{short}-am"), Protocol::AnthropicMessages)
+            (format!("autorail-{short}-oc"), Protocol::OpenaiChat),
+            (format!("autorail-{short}-am"), Protocol::AnthropicMessages)
         ]
     );
     // One token per chat, shared by all routes; the real key never enters the environment.
     assert_eq!(*gateway.registered.lock(), std::slice::from_ref(&req.chat));
-    let key_var = format!("THINKRAIL_PROVIDER_{}_KEY", short.to_uppercase());
+    let key_var = format!("AUTORAIL_PROVIDER_{}_KEY", short.to_uppercase());
     assert_eq!(env(&routing, &key_var), Some("gw-token-1"));
     assert_eq!(routing.env.len(), 1);
     assert!(routing.env.iter().all(|(_, v)| !KEYS.contains(&v.expose())));
@@ -459,7 +459,7 @@ fn dsh_with_extra_headers_switches_a_direct_provider_to_the_gateway() {
     assert_eq!(
         env(
             &routing,
-            &format!("THINKRAIL_PROVIDER_{}_KEY", short.to_uppercase())
+            &format!("AUTORAIL_PROVIDER_{}_KEY", short.to_uppercase())
         ),
         Some("gw-token-1")
     );
@@ -501,7 +501,7 @@ fn default_model_only_for_new_sessions_with_clamped_effort() {
     pick("both", ThinkingLevel::Max);
     let routing = router.prepare(&request(BackendKind::Pi, true)).unwrap();
     let default = routing.default_model.unwrap();
-    assert_eq!(default.route, format!("thinkrail-{short}-am"));
+    assert_eq!(default.route, format!("autorail-{short}-am"));
     assert_eq!(
         (default.model_id.as_str(), default.effort),
         ("both", Some(ThinkingLevel::High))
@@ -531,7 +531,7 @@ fn default_model_only_for_new_sessions_with_clamped_effort() {
         .unwrap();
     assert_eq!(
         (default.route, default.effort),
-        (format!("thinkrail-{short}-oc"), None)
+        (format!("autorail-{short}-oc"), None)
     );
 
     // The model is deleted: the preference stays, the launch has no default.
@@ -636,7 +636,7 @@ fn mcp_values_resolve_into_env_under_id_derived_names() {
         .collect::<String>()
         .to_uppercase();
     assert_eq!(routing.mcp.len(), 2);
-    assert_eq!(routing.mcp[0].name, "thinkrail-docs");
+    assert_eq!(routing.mcp[0].name, "autorail-docs");
     let ProjectedMcpTransport::Stdio {
         command,
         args,
@@ -656,28 +656,28 @@ fn mcp_values_resolve_into_env_under_id_derived_names() {
     assert_eq!(
         vars,
         [
-            ("TOKEN", format!("THINKRAIL_MCP_{docs_short}_E0")),
-            ("SEARCH", format!("THINKRAIL_MCP_{docs_short}_E1")),
-            ("ALSO", format!("THINKRAIL_MCP_{docs_short}_E2")),
+            ("TOKEN", format!("AUTORAIL_MCP_{docs_short}_E0")),
+            ("SEARCH", format!("AUTORAIL_MCP_{docs_short}_E1")),
+            ("ALSO", format!("AUTORAIL_MCP_{docs_short}_E2")),
         ]
     );
     let path = std::env::var("PATH").unwrap();
     assert_eq!(
-        env(&routing, &format!("THINKRAIL_MCP_{docs_short}_E0")),
+        env(&routing, &format!("AUTORAIL_MCP_{docs_short}_E0")),
         Some("mcp-secret-value")
     );
     assert_eq!(
-        env(&routing, &format!("THINKRAIL_MCP_{docs_short}_E1")),
+        env(&routing, &format!("AUTORAIL_MCP_{docs_short}_E1")),
         Some(path.as_str())
     );
     assert_eq!(
-        env(&routing, &format!("THINKRAIL_MCP_{docs_short}_E2")),
+        env(&routing, &format!("AUTORAIL_MCP_{docs_short}_E2")),
         Some(path.as_str())
     );
     let ProjectedMcpTransport::Http { headers, .. } = &routing.mcp[1].transport else {
         panic!()
     };
-    assert_eq!(headers[0].var, format!("THINKRAIL_MCP_{web_short}_H0"));
+    assert_eq!(headers[0].var, format!("AUTORAIL_MCP_{web_short}_H0"));
     // Only referenced values: three stdio env values + one header, nothing else.
     assert_eq!(routing.env.len(), 4);
     assert!(!routing.env.iter().any(|(name, _)| name == "PATH"));
@@ -705,7 +705,7 @@ fn missing_mcp_variable_is_invalid() {
     let transport = McpTransport::Stdio {
         command: "x".into(),
         args: vec![],
-        env: vec![value("TOKEN", "${THINKRAIL_TEST_SURELY_UNSET_VARIABLE}")],
+        env: vec![value("TOKEN", "${AUTORAIL_TEST_SURELY_UNSET_VARIABLE}")],
     };
     McpService::create(&*fx.store, mcp_input("broken", transport)).unwrap();
     let message = kind(
@@ -714,7 +714,7 @@ fn missing_mcp_variable_is_invalid() {
     );
     assert!(
         message.contains(
-            "MCP 服务器 broken 引用的环境变量 THINKRAIL_TEST_SURELY_UNSET_VARIABLE 未设置"
+            "MCP 服务器 broken 引用的环境变量 AUTORAIL_TEST_SURELY_UNSET_VARIABLE 未设置"
         ),
         "{message}"
     );
@@ -761,8 +761,8 @@ fn catalog_hides_hidden_models_and_lists_each_model_once() {
     assert_eq!(
         listed,
         [
-            ("claude-test", format!("thinkrail-{short}-am")),
-            ("both", format!("thinkrail-{short}-am"))
+            ("claude-test", format!("autorail-{short}-am")),
+            ("both", format!("autorail-{short}-am"))
         ],
         "disabled and non-chat models stay out"
     );
@@ -938,7 +938,7 @@ fn gateway_rejects_missing_wrong_and_released_tokens() {
         "{}/chat/completions",
         gateway
             .base_url(
-                &format!("thinkrail-{}-oc", short(&provider)),
+                &format!("autorail-{}-oc", short(&provider)),
                 Protocol::OpenaiChat
             )
             .unwrap()
@@ -947,7 +947,7 @@ fn gateway_rejects_missing_wrong_and_released_tokens() {
 
     let (status, body) = post(&url, &[]);
     assert_eq!(status, 401);
-    assert!(joined(&body).contains("invalid ThinkRail gateway token"));
+    assert!(joined(&body).contains("invalid AutoRail gateway token"));
     assert_eq!(post(&url, &[("authorization", "Bearer nope")]).0, 401);
     assert_eq!(post(&url, &[("x-api-key", token.expose())]).0, 200);
     assert_eq!(
@@ -975,16 +975,13 @@ fn gateway_404s_outside_the_whitelist_and_for_unknown_routes() {
     let gateway = Gateway::new(fx.store.clone());
     let short = short(&provider);
     let oc = gateway
-        .base_url(&format!("thinkrail-{short}-oc"), Protocol::OpenaiChat)
+        .base_url(&format!("autorail-{short}-oc"), Protocol::OpenaiChat)
         .unwrap();
     let am = gateway
-        .base_url(
-            &format!("thinkrail-{short}-am"),
-            Protocol::AnthropicMessages,
-        )
+        .base_url(&format!("autorail-{short}-am"), Protocol::AnthropicMessages)
         .unwrap();
     let or = gateway
-        .base_url(&format!("thinkrail-{short}-or"), Protocol::OpenaiResponses)
+        .base_url(&format!("autorail-{short}-or"), Protocol::OpenaiResponses)
         .unwrap();
     let token = gateway.register(&chat());
     let auth = [("x-api-key", token.expose())];
@@ -1014,10 +1011,10 @@ fn gateway_forwards_paths_keys_and_headers() {
     let gateway = Gateway::new(fx.store.clone());
     let sid = short(&provider);
     let oc = gateway
-        .base_url(&format!("thinkrail-{sid}-oc"), Protocol::OpenaiChat)
+        .base_url(&format!("autorail-{sid}-oc"), Protocol::OpenaiChat)
         .unwrap();
     let am = gateway
-        .base_url(&format!("thinkrail-{sid}-am"), Protocol::AnthropicMessages)
+        .base_url(&format!("autorail-{sid}-am"), Protocol::AnthropicMessages)
         .unwrap();
     assert!(oc.ends_with("/v1") && !am.ends_with("/v1"));
     let token = gateway.register(&chat());
@@ -1044,14 +1041,11 @@ fn gateway_forwards_paths_keys_and_headers() {
     let g2 = Gateway::new(fx2.store.clone());
     let token2 = g2.register(&chat());
     let oc2 = g2
-        .base_url(
-            &format!("thinkrail-{}-oc", short(&p2)),
-            Protocol::OpenaiChat,
-        )
+        .base_url(&format!("autorail-{}-oc", short(&p2)), Protocol::OpenaiChat)
         .unwrap();
     let am2 = g2
         .base_url(
-            &format!("thinkrail-{}-am", short(&p2)),
+            &format!("autorail-{}-am", short(&p2)),
             Protocol::AnthropicMessages,
         )
         .unwrap();
@@ -1110,7 +1104,7 @@ fn gateway_rotates_keys_per_request() {
         "{}/chat/completions",
         gateway
             .base_url(
-                &format!("thinkrail-{}-oc", short(&provider)),
+                &format!("autorail-{}-oc", short(&provider)),
                 Protocol::OpenaiChat
             )
             .unwrap()
@@ -1143,7 +1137,7 @@ fn gateway_streams_chunks_and_reports_unreachable_upstreams() {
     let short = short(&provider);
     let token = gateway.register(&chat());
     let oc = gateway
-        .base_url(&format!("thinkrail-{short}-oc"), Protocol::OpenaiChat)
+        .base_url(&format!("autorail-{short}-oc"), Protocol::OpenaiChat)
         .unwrap();
     let (status, chunks) = post(
         &format!("{oc}/chat/completions"),
@@ -1158,10 +1152,7 @@ fn gateway_streams_chunks_and_reports_unreachable_upstreams() {
     assert_eq!(joined(&chunks), "data: one\n\ndata: two\n\ndata: three\n\n");
 
     let am = gateway
-        .base_url(
-            &format!("thinkrail-{short}-am"),
-            Protocol::AnthropicMessages,
-        )
+        .base_url(&format!("autorail-{short}-am"), Protocol::AnthropicMessages)
         .unwrap();
     let (status, body) = post(
         &format!("{am}/v1/messages"),
@@ -1411,7 +1402,7 @@ fn gateway_refuses_requests_after_the_last_key_is_disabled() {
         "{}/chat/completions",
         gateway
             .base_url(
-                &format!("thinkrail-{}-oc", short(&provider)),
+                &format!("autorail-{}-oc", short(&provider)),
                 Protocol::OpenaiChat
             )
             .unwrap()

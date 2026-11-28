@@ -3,15 +3,15 @@
 
 use std::ops::Range;
 
-use gpui_kit::{
-    AnyElement, IntoElement, ParentElement as _, Pixels, Rgba, Styled as _, base::h_flex, div,
-    prelude::FluentBuilder as _, px,
-};
-use thinkrail_core::FileContent;
-use thinkrail_ui::{
+use autorail_core::FileContent;
+use autorail_ui::{
     Roles,
     components::TextStyled as _,
     metrics::{size, space, text},
+};
+use gpui_kit::{
+    AnyElement, IntoElement, ParentElement as _, Pixels, Rgba, Styled as _, base::h_flex, div,
+    prelude::FluentBuilder as _, px,
 };
 
 use super::{diff, wrap};

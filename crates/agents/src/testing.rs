@@ -3,14 +3,14 @@
 
 use std::{ffi::OsString, fs, path::PathBuf, sync::Arc};
 
-use serde_json::Value;
-use tempfile::TempDir;
-use thinkrail_core::{
+use autorail_core::{
     BackendKind, DefaultModel, EngineRouting, EnvBinding, Error, HostToolAccess, HostToolHandler,
     HostToolOptions, HostToolResult, HostToolSpec, Launch, PlanScope, ProjectedMcpServer,
     ProjectedMcpTransport, ProjectedModel, ProjectedProvider, Protocol, Result, Secret,
     SessionRole, StartSession, ThinkingLevel,
 };
+use serde_json::Value;
+use tempfile::TempDir;
 
 /// Placeholder secrets of [`secret_routing`]; none may appear in a generated file.
 pub(crate) const SECRETS: [&str; 3] = ["sk-test-a", "sk-test-b", "sk-test-c"];
@@ -58,7 +58,7 @@ impl Fixture {
     }
 
     pub(crate) fn exe(&self) -> PathBuf {
-        self.root.path().join("thinkrail.exe")
+        self.root.path().join("autorail.exe")
     }
 
     /// `support/<name>` as it appears in a host argument.
@@ -130,11 +130,11 @@ pub(crate) fn secret_routing() -> EngineRouting {
     EngineRouting {
         env: vec![
             (
-                "THINKRAIL_PROVIDER_1A2B3C4D_KEY".into(),
+                "AUTORAIL_PROVIDER_1A2B3C4D_KEY".into(),
                 Secret::new(SECRETS[0]),
             ),
-            ("THINKRAIL_HDR_1A2B3C4D_0".into(), Secret::new(SECRETS[1])),
-            ("THINKRAIL_MCP_5E6F7A8B_H0".into(), Secret::new(SECRETS[2])),
+            ("AUTORAIL_HDR_1A2B3C4D_0".into(), Secret::new(SECRETS[1])),
+            ("AUTORAIL_MCP_5E6F7A8B_H0".into(), Secret::new(SECRETS[2])),
         ],
         ..EngineRouting::default()
     }
@@ -178,59 +178,59 @@ pub(crate) fn sample_routing() -> EngineRouting {
     EngineRouting {
         providers: vec![
             ProjectedProvider {
-                route: "thinkrail-1a2b3c4d-am".into(),
+                route: "autorail-1a2b3c4d-am".into(),
                 display_name: "中转 A".into(),
                 protocol: Protocol::AnthropicMessages,
                 base_url: "https://api.example.com".into(),
-                key_var: "THINKRAIL_PROVIDER_1A2B3C4D_KEY".into(),
-                headers: vec![binding("x-extra", "THINKRAIL_HDR_1A2B3C4D_0")],
+                key_var: "AUTORAIL_PROVIDER_1A2B3C4D_KEY".into(),
+                headers: vec![binding("x-extra", "AUTORAIL_HDR_1A2B3C4D_0")],
                 models: vec![claude],
             },
             ProjectedProvider {
-                route: "thinkrail-9f8e7d6c-oc".into(),
+                route: "autorail-9f8e7d6c-oc".into(),
                 display_name: "OpenAI B".into(),
                 protocol: Protocol::OpenaiChat,
                 base_url: "https://b.example.com/v1".into(),
-                key_var: "THINKRAIL_PROVIDER_9F8E7D6C_KEY".into(),
+                key_var: "AUTORAIL_PROVIDER_9F8E7D6C_KEY".into(),
                 headers: Vec::new(),
                 models: vec![plain],
             },
         ],
         default_model: Some(DefaultModel {
-            route: "thinkrail-1a2b3c4d-am".into(),
+            route: "autorail-1a2b3c4d-am".into(),
             model_id: "claude-x".into(),
             effort: Some(ThinkingLevel::High),
         }),
         mcp: vec![
             ProjectedMcpServer {
-                name: "thinkrail-echo".into(),
+                name: "autorail-echo".into(),
                 transport: ProjectedMcpTransport::Stdio {
                     command: "node".into(),
                     args: vec!["echo.js".into()],
-                    env: vec![binding("ECHO_TOKEN", "THINKRAIL_MCP_5E6F7A8B_E0")],
+                    env: vec![binding("ECHO_TOKEN", "AUTORAIL_MCP_5E6F7A8B_E0")],
                 },
             },
             ProjectedMcpServer {
-                name: "thinkrail-docs".into(),
+                name: "autorail-docs".into(),
                 transport: ProjectedMcpTransport::Http {
                     url: "https://mcp.example.com/mcp".into(),
-                    headers: vec![binding("Authorization", "THINKRAIL_MCP_0A0B0C0D_H0")],
+                    headers: vec![binding("Authorization", "AUTORAIL_MCP_0A0B0C0D_H0")],
                 },
             },
         ],
         env: vec![
             (
-                "THINKRAIL_PROVIDER_1A2B3C4D_KEY".into(),
+                "AUTORAIL_PROVIDER_1A2B3C4D_KEY".into(),
                 Secret::new(SECRETS[0]),
             ),
-            ("THINKRAIL_HDR_1A2B3C4D_0".into(), Secret::new(SECRETS[1])),
+            ("AUTORAIL_HDR_1A2B3C4D_0".into(), Secret::new(SECRETS[1])),
             (
-                "THINKRAIL_PROVIDER_9F8E7D6C_KEY".into(),
-                Secret::new("thinkrail-no-key"),
+                "AUTORAIL_PROVIDER_9F8E7D6C_KEY".into(),
+                Secret::new("autorail-no-key"),
             ),
-            ("THINKRAIL_MCP_5E6F7A8B_E0".into(), Secret::new(SECRETS[2])),
+            ("AUTORAIL_MCP_5E6F7A8B_E0".into(), Secret::new(SECRETS[2])),
             (
-                "THINKRAIL_MCP_0A0B0C0D_H0".into(),
+                "AUTORAIL_MCP_0A0B0C0D_H0".into(),
                 Secret::new(format!("Bearer {}", SECRETS[0])),
             ),
         ],
@@ -247,6 +247,6 @@ pub(crate) fn dsh_routing() -> EngineRouting {
     }
     routing
         .env
-        .retain(|(name, _)| !name.starts_with("THINKRAIL_HDR_"));
+        .retain(|(name, _)| !name.starts_with("AUTORAIL_HDR_"));
     routing
 }

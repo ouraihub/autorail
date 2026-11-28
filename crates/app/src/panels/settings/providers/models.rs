@@ -3,6 +3,11 @@
 use std::collections::{BTreeMap, HashSet};
 
 use super::theme;
+use autorail_core::{ModelType, Protocol, ProviderInput, ProviderModel, line_models, model_group};
+use autorail_ui::{
+    components::{IconButton, label},
+    metrics::{radius, space, text},
+};
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled as _,
     Window,
@@ -19,11 +24,6 @@ use gpui_kit::{
     px,
 };
 use lumakit_gpui::providers as ui;
-use thinkrail_core::{ModelType, Protocol, ProviderInput, ProviderModel, line_models, model_group};
-use thinkrail_ui::{
-    components::{IconButton, label},
-    metrics::{radius, space, text},
-};
 
 use super::{ProvidersPage, avatar, error_text};
 use crate::strings::settings_providers as s;

@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use parking_lot::Mutex;
-use thinkrail_core::{
+use autorail_core::{
     BackendKind, Capabilities, ContentBlock, Interaction, InteractionKind, Message, Role,
     SessionError, SessionEvent, SessionPhase, SessionSink, ToolStatus,
 };
+use parking_lot::Mutex;
 
 use super::*;
 
@@ -220,11 +220,11 @@ fn streamed_text_past_the_message_bound_is_dropped_from_the_projection_only() {
 #[test]
 fn command_and_name_setters_publish_only_on_change() {
     let (mut p, events) = projection();
-    let commands = vec![thinkrail_core::SlashCommand {
+    let commands = vec![autorail_core::SlashCommand {
         name: "skill:review".into(),
         description: None,
         hint: None,
-        source: thinkrail_core::CommandSource::Skill,
+        source: autorail_core::CommandSource::Skill,
         scope: None,
     }];
     p.set_commands(commands.clone());

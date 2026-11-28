@@ -4,17 +4,17 @@
 //! only; [`acp_mcp_servers`] is the one place values are read, and its output travels over stdin.
 //! Not to be confused with [`crate::projection`], the session snapshot projection.
 
-use serde_json::{Value, json};
-use thinkrail_core::{
+use autorail_core::{
     EngineRouting, EnvBinding, Error, ProjectedMcpServer, ProjectedMcpTransport, ProjectedModel,
     ProjectedProvider, Protocol, Result, ThinkingLevel,
 };
+use serde_json::{Value, json};
 
 /// Generated file names under `StartSession.support_dir` (04 §6.2–6.4).
-pub(crate) const PI_EXTENSION_FILE: &str = "pi-thinkrail.js";
-pub(crate) const OMP_EXTENSION_FILE: &str = "omp-thinkrail.ts";
-pub(crate) const OMP_OVERLAY_FILE: &str = "omp-thinkrail.yml";
-pub(crate) const DSH_PATCH_FILE: &str = "dsh-thinkrail.patch.yml";
+pub(crate) const PI_EXTENSION_FILE: &str = "pi-autorail.js";
+pub(crate) const OMP_EXTENSION_FILE: &str = "omp-autorail.ts";
+pub(crate) const OMP_OVERLAY_FILE: &str = "omp-autorail.yml";
+pub(crate) const DSH_PATCH_FILE: &str = "dsh-autorail.patch.yml";
 
 /// Every level in ascending order; generated maps follow this order.
 pub(crate) const LEVELS: [ThinkingLevel; 7] = [
@@ -140,13 +140,13 @@ fn model_ref(route: &str, model_id: &str) -> String {
 /// The host tool server of the pi extension. `exposure: "direct"` declares the tools to the model
 /// (the default codemode hides them); the per-request `timeout` of 1200 s outlasts a plan-step
 /// review (15 minutes, agent-settings 08 §5.5). The child inherits pi's environment, which carries
-/// `THINKRAIL_HOST_PIPE` / `THINKRAIL_HOST_TOKEN`.
-const PI_HOST_TOOLS: &str = r#"	pi.registerMcpServer("thinkrail", {
-		command: process.env.THINKRAIL_HOST_EXE,
+/// `AUTORAIL_HOST_PIPE` / `AUTORAIL_HOST_TOKEN`.
+const PI_HOST_TOOLS: &str = r#"	pi.registerMcpServer("autorail", {
+		command: process.env.AUTORAIL_HOST_EXE,
 		args: ["mcp-host"],
 		exposure: "direct",
 		timeout: 1200,
-		description: "ThinkRail host: this chat's TODO plan and review comments.",
+		description: "AutoRail host: this chat's TODO plan and review comments.",
 	});
 "#;
 
@@ -254,7 +254,7 @@ fn pi_rules() -> String {
     )
 }
 
-/// `pi-thinkrail.js` (04 §6.2): the workflow rules, host tools (when on), then providers, then
+/// `pi-autorail.js` (04 §6.2): the workflow rules, host tools (when on), then providers, then
 /// MCP servers.
 pub(crate) fn pi_extension(host_tools: bool, routing: &EngineRouting) -> String {
     let mut body = String::from("export default function (pi) {\n");
@@ -292,7 +292,7 @@ pub(crate) fn pi_model_args(routing: &EngineRouting) -> Vec<String> {
     args
 }
 
-/// The extension API surface `omp-thinkrail.ts` uses; the rest of OMP's API stays untyped.
+/// The extension API surface `omp-autorail.ts` uses; the rest of OMP's API stays untyped.
 const OMP_EXTENSION_HEAD: &str = "interface ExtensionApi {\n\tregisterProvider(name: string, config: Record<string, unknown>): void;\n\ton(event: \"before_agent_start\", handler: (event: { systemPrompt: string[] }) => { systemPrompt: string[] } | void): void;\n}\n\nexport default function (pi: ExtensionApi): void {\n";
 
 /// OMP model fields. `thinking` is left out on purpose: OMP passes it through verbatim and a
@@ -343,7 +343,7 @@ fn omp_provider(provider: &ProjectedProvider) -> String {
     out
 }
 
-/// `omp-thinkrail.ts` (04 §6.3): the workflow rules appended to OMP's system prompt
+/// `omp-autorail.ts` (04 §6.3): the workflow rules appended to OMP's system prompt
 /// (`before_agent_start` → `systemPrompt`), then provider registrations (host tools travel over RPC).
 pub(crate) fn omp_extension(routing: &EngineRouting) -> String {
     let mut body = OMP_EXTENSION_HEAD.to_owned();
@@ -378,7 +378,7 @@ pub(crate) fn model_flag(routing: &EngineRouting) -> Option<String> {
     })
 }
 
-/// `omp-thinkrail.yml` (04 §6.3), loaded with `--config`: the bundled skills directory, project
+/// `omp-autorail.yml` (04 §6.3), loaded with `--config`: the bundled skills directory, project
 /// MCP configs off when there are host MCP servers, and the default model as `modelRoles.default`.
 pub(crate) fn omp_overlay(routing: &EngineRouting, skills: &std::path::Path) -> String {
     let mut body = format!(
@@ -414,7 +414,7 @@ fn dsh_model(model: &ProjectedModel) -> String {
 /// `@deepseek-ai/dsh-acp-app` 0.2.1-rc.5 `system-prompt.personaPrefix`, restated in our patch row.
 const DSH_ACP_PERSONA: &str = "You are a coding agent powered by the {{model}} model.";
 
-/// `dsh-thinkrail.patch.yml` (04 §6.4): the bundled skills directory, the workflow rules as the
+/// `dsh-autorail.patch.yml` (04 §6.4): the bundled skills directory, the workflow rules as the
 /// persona suffix (the `acp` persona prefix is restated: a patch row replaces its whole config),
 /// the built-in TODO tool off (host tools on), the providers merged into `llm-pi-ai`, and the
 /// `acp` default model. Providers carry no headers: DSH cannot reference header values by

@@ -2,10 +2,10 @@
 //! `get_available_commands` / `available_commands_update`, plus the system note that reports
 //! host-run command results.
 
-use serde_json::Value;
-use thinkrail_core::{
+use autorail_core::{
     CommandScope, CommandSource, ContentBlock, ErrorCode as _, Message, Result, Role, SlashCommand,
 };
+use serde_json::Value;
 use tracing::{debug, warn};
 
 use crate::{projection::Projection, session::new_id};

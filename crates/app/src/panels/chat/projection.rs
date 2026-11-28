@@ -1,7 +1,7 @@
 //! The UI copy of one chat's `SessionSnapshot`, kept current from `SessionEvent`s. Revisions only
 //! move forward: a late event never overwrites a newer state.
 
-use thinkrail_core::{ContentBlock, SessionEvent, SessionSnapshot};
+use autorail_core::{ContentBlock, SessionEvent, SessionSnapshot};
 
 /// Applies `event` to the chat's projection. Returns whether anything changed.
 pub fn apply(current: &mut Option<SessionSnapshot>, event: SessionEvent) -> bool {
@@ -78,7 +78,7 @@ fn fresh(current: &mut Option<SessionSnapshot>, revision: u64) -> Option<&mut Se
 
 #[cfg(test)]
 mod tests {
-    use thinkrail_core::{
+    use autorail_core::{
         BackendKind, Capabilities, ChatId, Message, Role, SessionError, SessionPhase,
     };
 

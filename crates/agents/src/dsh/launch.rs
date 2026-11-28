@@ -8,8 +8,8 @@ use crate::{
     process::{self, LaunchSpec},
     projection_engine, workflow,
 };
+use autorail_core::{Error, IoContext, Result, SessionRole, StartSession};
 use serde_json::{Value, json};
-use thinkrail_core::{Error, IoContext, Result, SessionRole, StartSession};
 
 /// Host arguments and environment of one DSH launch: the generated patch (bundled skills,
 /// workflow rules, built-in TODO tool off, providers, `acp` default model). Also returns the
@@ -126,13 +126,13 @@ pub(super) fn preserve_user_routes(
                 .map_err(|_| Error::protocol("无法编码 DSH 提供方投影"))?;
             let value = serde_json::to_string(&json!({"base": original, "projected": projected}))
                 .map_err(|_| Error::protocol("无法编码 DSH 合并配置"))?;
-            env.push(("THINKRAIL_DSH_MERGED_CONFIG".into(), value.into()));
+            env.push(("AUTORAIL_DSH_MERGED_CONFIG".into(), value.into()));
             output.push(concat!("- id: llm-pi-ai\n  config: !!js >-\n    ",
                 "((raw) => { const visit = (v) => v && typeof v === \"object\" ? ",
                 "(typeof v.__jsExpr === \"string\" ? eval(v.__jsExpr) : ",
                 "Array.isArray(v) ? v.map(visit) : Object.fromEntries(Object.entries(v).map(([k,x]) => [k,visit(x)]))) : v; ",
                 "const base = visit(raw.base); return { ...base, providers: { ...base.providers, ...raw.projected.providers } }; ",
-                "})(JSON.parse(process.env.THINKRAIL_DSH_MERGED_CONFIG))\n").to_owned());
+                "})(JSON.parse(process.env.AUTORAIL_DSH_MERGED_CONFIG))\n").to_owned());
         } else {
             output.push(
                 serde_yaml_ng::to_string(&vec![entry])

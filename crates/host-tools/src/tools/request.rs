@@ -3,12 +3,12 @@
 
 use std::sync::Arc;
 
-use serde_json::Value;
-use thinkrail_core::{
+use autorail_core::{
     HostToolOptions, ModelPrefService, PlanItemId, PlanScope, PlanStatus, Result, ReviewOrigin,
     ReviewOutcome, ReviewRunner,
 };
-use thinkrail_plan_review::plan_ops;
+use autorail_plan_review::plan_ops;
+use serde_json::Value;
 
 use super::args::string;
 use super::{HostTools, Outcome, classify, refuse};

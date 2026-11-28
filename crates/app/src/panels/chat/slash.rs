@@ -2,6 +2,12 @@
 //! ↑↓ / Enter / Tab / Esc keys captured before the textarea sees them while the menu shows, and
 //! completion of the draft to `/name `.
 
+use autorail_core::BackendKind;
+use autorail_ui::{
+    AutorailTheme,
+    components::label,
+    metrics::{radius, size, space, text},
+};
 use gpui_kit::{
     AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _, ScrollHandle,
     StatefulInteractiveElement as _, Styled as _, TestSupportExt as _, Window,
@@ -10,12 +16,6 @@ use gpui_kit::{
     div,
     prelude::FluentBuilder as _,
     px,
-};
-use thinkrail_core::BackendKind;
-use thinkrail_ui::{
-    ThinkrailTheme,
-    components::label,
-    metrics::{radius, size, space, text},
 };
 
 use super::{
@@ -183,7 +183,7 @@ impl ChatPanel {
         if rows.is_empty() {
             return None;
         }
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let selected = self.slash.selected.min(rows.len() - 1);
         let row_height = f32::from(text::CODE_TEXT.size) * text::CODE_TEXT.line_height
             + 2. * f32::from(space::S4);

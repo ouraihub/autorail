@@ -6,7 +6,7 @@
 //! (the Agent may edit user items, as in the original). The UI path uses [`remove_by_user`], which
 //! refuses `Done` items because completed steps are the plan's audit trail.
 
-use thinkrail_core::{Error, Origin, Plan, PlanGroup, PlanItem, PlanItemId, PlanStatus, Result};
+use autorail_core::{Error, Origin, Plan, PlanGroup, PlanItem, PlanItemId, PlanStatus, Result};
 
 const CARRIED_LOOSE_GROUP: &str = "Completed";
 const MAX_TITLE: usize = 500;

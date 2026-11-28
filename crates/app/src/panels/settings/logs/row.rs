@@ -1,6 +1,12 @@
 //! One line of the 后台日志 list: time, level, the short TraceId tag (filters its chain), 复制 on
 //! the ENTRY line only, operation, component and the message or lifecycle summary.
 
+use autorail_observability::LogEntry;
+use autorail_ui::{
+    Roles,
+    components::label,
+    metrics::{radius, space, text},
+};
 use gpui_kit::{
     ClipboardItem, Context, InteractiveElement as _, IntoElement, ParentElement as _, Styled as _,
     base::h_flex,
@@ -10,12 +16,6 @@ use gpui_kit::{
     },
     prelude::FluentBuilder as _,
     px,
-};
-use thinkrail_observability::LogEntry;
-use thinkrail_ui::{
-    Roles,
-    components::label,
-    metrics::{radius, space, text},
 };
 
 use super::LogsPage;

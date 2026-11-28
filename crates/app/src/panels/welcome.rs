@@ -1,6 +1,11 @@
 //! Welcome (original ThinkRail `Welcome`, no-projects state): the wordmark and two cards,
 //! 新建项目 (primary) and 打开项目.
 
+use autorail_ui::{
+    AutorailTheme,
+    components::label,
+    metrics::{radius, space, text},
+};
 use gpui_kit::{
     Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _, Render,
     StatefulInteractiveElement as _, Styled as _, Window,
@@ -8,11 +13,6 @@ use gpui_kit::{
     base::{h_flex, v_flex},
     component::Icon,
     px,
-};
-use thinkrail_ui::{
-    ThinkrailTheme,
-    components::label,
-    metrics::{radius, space, text},
 };
 
 use super::open_project;
@@ -30,7 +30,7 @@ impl Welcome {
 
 impl Render for Welcome {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let card = |id: &'static str,
                     icon: IconName,
                     title: &'static str,
@@ -74,7 +74,7 @@ impl Render for Welcome {
             .gap(space::S24)
             .child(
                 label(text::BRAND_HERO, s::BRAND)
-                    .font_family(thinkrail_ui::fonts::BRAND)
+                    .font_family(autorail_ui::fonts::BRAND)
                     .text_color(r.primary),
             )
             .child(

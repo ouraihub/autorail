@@ -1,6 +1,6 @@
 //! OMP launch arguments: CLI flags, generated extension and overlay, and the `mcp.json` sync.
 
-use thinkrail_core::{Result, SessionRole, StartSession};
+use autorail_core::{Result, SessionRole, StartSession};
 
 use crate::{
     host, omp_mcp,
@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Host arguments and environment of one OMP launch: the extension (`-e`: workflow rules and
-/// providers), the overlay (`--config`: bundled skills, MCP, default model) and the `thinkrail-`
+/// providers), the overlay (`--config`: bundled skills, MCP, default model) and the `autorail-`
 pub(super) fn launch_spec(request: &StartSession) -> Result<LaunchSpec<'_>> {
     let reviewer = matches!(request.role, SessionRole::Reviewer { .. });
     let mut host_args: Vec<String> = ["--mode", "rpc-ui", "--approval-mode", "always-ask"]

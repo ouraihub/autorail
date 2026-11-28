@@ -1,7 +1,7 @@
 use std::fs;
 
+use autorail_core::{BackendKind, EngineRouting};
 use serde_json::{Value, json};
-use thinkrail_core::{BackendKind, EngineRouting};
 
 use super::{launch_spec, withdraw::stopped_request};
 use crate::{
@@ -88,8 +88,8 @@ fn finished_errored_or_unanswered_turns_are_left_alone() {
 fn every_launch_loads_the_workflow_extension_and_skills() {
     let f = Fixture::new();
     let (extension, overlay) = (
-        f.support_arg("omp-thinkrail.ts"),
-        f.support_arg("omp-thinkrail.yml"),
+        f.support_arg("omp-autorail.ts"),
+        f.support_arg("omp-autorail.yml"),
     );
     for (resume, host_tools) in [(None, false), (None, true), (Some("s.jsonl"), true)] {
         let request = f.request(
@@ -165,8 +165,8 @@ fn routing_adds_the_extension_overlay_and_mcp_entries() {
     let request = f.request(BackendKind::Omp, None, true, routing.clone());
     let spec = launch_spec(&request).unwrap();
     let (extension, overlay) = (
-        f.support_arg("omp-thinkrail.ts"),
-        f.support_arg("omp-thinkrail.yml"),
+        f.support_arg("omp-autorail.ts"),
+        f.support_arg("omp-autorail.yml"),
     );
     assert_eq!(
         spec.host_args,
@@ -194,7 +194,7 @@ fn routing_adds_the_extension_overlay_and_mcp_entries() {
         serde_json::from_str(&fs::read_to_string(f.config().join("mcp.json")).unwrap()).unwrap();
     let mut names: Vec<&String> = mcp["mcpServers"].as_object().unwrap().keys().collect();
     names.sort();
-    assert_eq!(names, ["mine", "thinkrail-docs", "thinkrail-echo"]);
+    assert_eq!(names, ["autorail-docs", "autorail-echo", "mine"]);
     f.assert_no_secret_written();
     let text = fs::read_to_string(f.config().join("mcp.json")).unwrap();
     assert!(SECRETS.iter().all(|s| !text.contains(s)));
@@ -222,7 +222,7 @@ fn routing_adds_the_extension_overlay_and_mcp_entries() {
     assert_eq!(
         mcp,
         json!({"mcpServers": {"mine": {"command": "x"}}}),
-        "stale thinkrail- entries are removed"
+        "stale autorail- entries are removed"
     );
 }
 

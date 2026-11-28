@@ -1,6 +1,6 @@
 //! MCP server projection: effective servers with their env/header values resolved and bound.
 
-use thinkrail_core::{
+use autorail_core::{
     EnvBinding, EnvValue, Error, McpTransport, ProjectedMcpServer, ProjectedMcpTransport, Result,
     RouteRequest,
 };
@@ -47,7 +47,7 @@ fn bind(
     let mut bindings = Vec::with_capacity(values.len());
     let mut resolved = Vec::with_capacity(values.len());
     for (index, entry) in values.iter().enumerate() {
-        let var = format!("THINKRAIL_MCP_{}_{letter}{index}", short.to_uppercase());
+        let var = format!("AUTORAIL_MCP_{}_{letter}{index}", short.to_uppercase());
         resolved.push((var.clone(), resolve(server, &entry.value)?));
         bindings.push(EnvBinding {
             name: entry.name.clone(),
@@ -70,7 +70,7 @@ impl Router {
             let server = &entry.server;
             let short = short_id(server.id.as_str());
             let display = server.input.name.as_str();
-            let name = format!("thinkrail-{display}");
+            let name = format!("autorail-{display}");
             let resolved = match &server.input.transport {
                 McpTransport::Stdio { command, args, env } => {
                     let (bindings, values) = bind(display, &short, 'E', env)?;

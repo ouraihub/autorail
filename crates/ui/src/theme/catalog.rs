@@ -12,7 +12,7 @@ use std::{
     sync::{Arc, LazyLock},
 };
 
-use super::{Appearance, Contrast, ManifestErrorKind, ThinkrailTheme, manifest::is_theme_slug};
+use super::{Appearance, AutorailTheme, Contrast, ManifestErrorKind, manifest::is_theme_slug};
 
 /// The configured default theme (original `DEFAULT_CONFIG.theme`); listed first.
 pub const DEFAULT_THEME: &str = "dark";
@@ -90,7 +90,7 @@ pub struct ThemePair {
 /// The theme to install for a configuration.
 #[derive(Debug, Clone)]
 pub struct Resolution {
-    pub theme: Arc<ThinkrailTheme>,
+    pub theme: Arc<AutorailTheme>,
     /// The id the configuration asked for (system mode: the slot of the current appearance).
     pub requested_id: String,
     /// The requested theme is missing (or has the wrong appearance) and `theme` replaces it.
@@ -100,18 +100,18 @@ pub struct Resolution {
 /// Bundled themes, checked once: the default and a fallback per appearance and contrast.
 #[derive(Debug)]
 struct Bundled {
-    themes: Vec<Arc<ThinkrailTheme>>,
-    default: Arc<ThinkrailTheme>,
+    themes: Vec<Arc<AutorailTheme>>,
+    default: Arc<AutorailTheme>,
     /// `[normal, high]`: the preferred contrast, else normal, else the lowest order.
-    light: [Arc<ThinkrailTheme>; 2],
-    dark: [Arc<ThinkrailTheme>; 2],
+    light: [Arc<AutorailTheme>; 2],
+    dark: [Arc<AutorailTheme>; 2],
 }
 
 #[derive(Debug, Clone)]
 pub struct ThemeCatalog {
     bundled: Arc<Bundled>,
     /// Bundled and user themes in display order.
-    themes: Vec<Arc<ThinkrailTheme>>,
+    themes: Vec<Arc<AutorailTheme>>,
     issues: Vec<UserThemeIssue>,
 }
 
@@ -120,7 +120,7 @@ fn compare_text(a: &str, b: &str) -> Ordering {
     a.encode_utf16().cmp(b.encode_utf16())
 }
 
-fn by_order(a: &ThinkrailTheme, b: &ThinkrailTheme) -> Ordering {
+fn by_order(a: &AutorailTheme, b: &AutorailTheme) -> Ordering {
     a.order
         .cmp(&b.order)
         .then_with(|| compare_text(&a.label, &b.label))
@@ -128,7 +128,7 @@ fn by_order(a: &ThinkrailTheme, b: &ThinkrailTheme) -> Ordering {
 }
 
 /// Display order: the default theme first, then order, label, id.
-fn display_order(a: &Arc<ThinkrailTheme>, b: &Arc<ThinkrailTheme>) -> Ordering {
+fn display_order(a: &Arc<AutorailTheme>, b: &Arc<AutorailTheme>) -> Ordering {
     match (a.id == DEFAULT_THEME, b.id == DEFAULT_THEME) {
         (true, false) => Ordering::Less,
         (false, true) => Ordering::Greater,
@@ -145,10 +145,10 @@ fn canonical(id: &str) -> &str {
 
 impl Bundled {
     fn load() -> Result<Self, String> {
-        let mut themes: Vec<Arc<ThinkrailTheme>> = Vec::new();
+        let mut themes: Vec<Arc<AutorailTheme>> = Vec::new();
         for (name, json) in BUNDLED {
-            let theme = ThinkrailTheme::parse(json)
-                .map_err(|e| format!("内置主题 {name} 无法解析：{e}"))?;
+            let theme =
+                AutorailTheme::parse(json).map_err(|e| format!("内置主题 {name} 无法解析：{e}"))?;
             if themes.iter().any(|t| t.id == theme.id) || theme.id.starts_with(USER_PREFIX) {
                 return Err(format!("内置主题 id 无效或重复：{}", theme.id));
             }
@@ -159,8 +159,8 @@ impl Bundled {
             .find(|t| t.id == DEFAULT_THEME)
             .cloned()
             .ok_or_else(|| format!("缺少内置默认主题：{DEFAULT_THEME}"))?;
-        let fallbacks = |appearance: Appearance| -> Result<[Arc<ThinkrailTheme>; 2], String> {
-            let mut matching: Vec<&Arc<ThinkrailTheme>> = themes
+        let fallbacks = |appearance: Appearance| -> Result<[Arc<AutorailTheme>; 2], String> {
+            let mut matching: Vec<&Arc<AutorailTheme>> = themes
                 .iter()
                 .filter(|t| t.appearance == appearance)
                 .collect();
@@ -183,7 +183,7 @@ impl Bundled {
     }
 
     /// The original's `fallbackTheme(appearance, preferredContrast)`; `None` prefers normal.
-    fn fallback(&self, appearance: Appearance, contrast: Option<Contrast>) -> &Arc<ThinkrailTheme> {
+    fn fallback(&self, appearance: Appearance, contrast: Option<Contrast>) -> &Arc<AutorailTheme> {
         let slots = match appearance {
             Appearance::Light => &self.light,
             Appearance::Dark => &self.dark,
@@ -243,7 +243,7 @@ impl ThemeCatalog {
                     continue;
                 }
             };
-            let mut theme = match ThinkrailTheme::parse(&text) {
+            let mut theme = match AutorailTheme::parse(&text) {
                 Ok(theme) => theme,
                 Err(error) => {
                     let kind = match error.kind {
@@ -273,7 +273,7 @@ impl ThemeCatalog {
     }
 
     /// Every theme in display order: the default first, then order, label, id.
-    pub fn list(&self) -> &[Arc<ThinkrailTheme>] {
+    pub fn list(&self) -> &[Arc<AutorailTheme>] {
         &self.themes
     }
 
@@ -283,7 +283,7 @@ impl ThemeCatalog {
     }
 
     /// The theme with this id (a renamed id finds its new name).
-    pub fn get(&self, id: &str) -> Option<&Arc<ThinkrailTheme>> {
+    pub fn get(&self, id: &str) -> Option<&Arc<AutorailTheme>> {
         let id = canonical(id);
         self.themes.iter().find(|t| t.id == id)
     }
@@ -340,10 +340,10 @@ impl ThemeCatalog {
     /// (`dark`, `light`, `high-contrast-*`), else the first listed (original `counterpart`).
     pub fn counterpart(
         &self,
-        from: &ThinkrailTheme,
+        from: &AutorailTheme,
         appearance: Appearance,
         contrast: Contrast,
-    ) -> Option<&Arc<ThinkrailTheme>> {
+    ) -> Option<&Arc<AutorailTheme>> {
         let family = family::key(&from.id);
         let mut candidates = self
             .themes
@@ -362,9 +362,9 @@ impl ThemeCatalog {
     /// first listed theme of that appearance.
     pub fn appearance_target<'a>(
         &'a self,
-        from: &'a Arc<ThinkrailTheme>,
+        from: &'a Arc<AutorailTheme>,
         appearance: Appearance,
-    ) -> Option<&'a Arc<ThinkrailTheme>> {
+    ) -> Option<&'a Arc<AutorailTheme>> {
         if from.appearance == appearance {
             return Some(from);
         }

@@ -1,6 +1,12 @@
 //! The Balanced layout (04 §9.2): top bar, activity bar + Projects, chat column, file/diff +
 //! Changes, bottom terminal. Only this view arranges panels; panels never know where they sit.
 
+use autorail_core::SessionEvent;
+use autorail_ui::{
+    AutorailTheme,
+    components::{ActivityItem, Breadcrumb, IconButton, Status, StatusDot, TextStyled as _, label},
+    metrics::{size, space, text},
+};
 use gpui_kit::assets::IconName;
 use gpui_kit::{
     AppContext as _, ClipboardItem, Context, Entity, InteractiveElement as _, IntoElement,
@@ -14,12 +20,6 @@ use gpui_kit::{
     div,
     prelude::FluentBuilder as _,
     px,
-};
-use thinkrail_core::SessionEvent;
-use thinkrail_ui::{
-    ThinkrailTheme,
-    components::{ActivityItem, Breadcrumb, IconButton, Status, StatusDot, TextStyled as _, label},
-    metrics::{size, space, text},
 };
 
 use crate::{
@@ -103,7 +103,7 @@ impl Workbench {
 
     fn pump_plans(
         chat: &Entity<ChatPanel>,
-        changes: async_channel::Receiver<(tracing::Span, thinkrail_core::PlanScope)>,
+        changes: async_channel::Receiver<(tracing::Span, autorail_core::PlanScope)>,
         cx: &mut Context<Self>,
     ) {
         let chat = chat.downgrade();
@@ -123,7 +123,7 @@ impl Workbench {
 
     fn pump_reviews(
         chat: &Entity<ChatPanel>,
-        events: async_channel::Receiver<(tracing::Span, thinkrail_core::ReviewEvent)>,
+        events: async_channel::Receiver<(tracing::Span, autorail_core::ReviewEvent)>,
         cx: &mut Context<Self>,
     ) {
         let chat = chat.downgrade();
@@ -144,7 +144,7 @@ impl Workbench {
 
     fn pump_terminals(
         terminal: &Entity<TerminalPanel>,
-        events: async_channel::Receiver<(tracing::Span, thinkrail_core::TerminalEvent)>,
+        events: async_channel::Receiver<(tracing::Span, autorail_core::TerminalEvent)>,
         cx: &mut Context<Self>,
     ) {
         let terminal = terminal.downgrade();
@@ -163,7 +163,7 @@ impl Workbench {
     }
 
     fn top_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let state = self.state.read(cx);
         let project = state
             .current_project()
@@ -185,7 +185,7 @@ impl Workbench {
                     .gap(space::S16)
                     .child(
                         label(text::HEADING_SM, s::BRAND)
-                            .font_family(thinkrail_ui::fonts::BRAND)
+                            .font_family(autorail_ui::fonts::BRAND)
                             .text_color(r.primary),
                     )
                     .child(
@@ -217,7 +217,7 @@ impl Workbench {
     }
 
     fn activity_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         v_flex()
             .w(size::ACTIVITY_BAR)
             .flex_none()
@@ -249,7 +249,7 @@ impl Workbench {
 
     fn notice(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
         let notice = self.state.read(cx).notice.clone()?;
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         Some(
             h_flex()
                 .flex_none()
@@ -302,7 +302,7 @@ impl Workbench {
 
 impl Render for Workbench {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let center = h_resizable("center")
             .child(resizable_panel().size(px(460.)).child(self.chat.clone()))
             .child(

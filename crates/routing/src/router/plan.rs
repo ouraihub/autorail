@@ -1,6 +1,6 @@
 //! Route planning: which (provider, protocol) routes and models an engine gets, and its default model.
 
-use thinkrail_core::{
+use autorail_core::{
     Access, BackendKind, DefaultModel, EngineProvider, Error, ModelPrefs, ModelRef, ProjectedModel,
     Protocol, Provider, ProviderModel, Result, ThinkingLevel, clamp_effort,
 };
@@ -214,6 +214,6 @@ pub(super) fn session_model(
 }
 
 /// Engines get enabled chat models only; image, embedding and other types stay in settings.
-pub(super) fn usable(model: &thinkrail_core::ProviderModel) -> bool {
-    model.enabled && model.model_type == thinkrail_core::ModelType::Chat
+pub(super) fn usable(model: &autorail_core::ProviderModel) -> bool {
+    model.enabled && model.model_type == autorail_core::ModelType::Chat
 }

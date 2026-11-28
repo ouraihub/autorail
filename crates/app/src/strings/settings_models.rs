@@ -1,6 +1,6 @@
 //! 模型设置页文案与显示格式。
 
-use thinkrail_core::{BackendKind, EngineNote, ModelStatus, ThinkingLevel};
+use autorail_core::{BackendKind, EngineNote, ModelStatus, ThinkingLevel};
 
 pub const TITLE: &str = "模型";
 pub const DEFAULT: &str = "默认模型";

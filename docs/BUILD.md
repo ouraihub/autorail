@@ -19,7 +19,7 @@ scripts\msvc\cargo-msvc.bat build                      # 开发构建
 scripts\msvc\cargo-msvc.bat fmt --all                  # 格式化
 scripts\msvc\cargo-msvc.bat test --workspace           # 单元测试与集成测试
 scripts\msvc\cargo-msvc.bat clippy --workspace --all-targets -- -D warnings
-scripts\msvc\cargo-msvc.bat run -p thinkrail-native -- --data-dir D:\tmp\tr-data
+scripts\msvc\cargo-msvc.bat run -p autorail-native -- --data-dir D:\tmp\tr-data
 ```
 
 `rust-toolchain.toml` 固定了 `rustfmt` 和 `clippy` 组件，rustup 会自动安装。GitHub Actions 的 `ci` 检查在每次 push 和 PR 上依次运行 `fmt --all -- --check`、clippy 和 `test --workspace`，用的是和本机相同的命令；推送前先在本机跑一遍。
@@ -35,8 +35,8 @@ scripts\msvc\package-exe.bat
 脚本会使用便携 MSVC 构建 `--workspace --release`，然后生成：
 
 ```text
-dist\thinkrail-native\thinkrail-native.exe
-dist\thinkrail-native-x64.zip
+dist\autorail-native\autorail-native.exe
+dist\autorail-native-x64.zip
 ```
 
 也可以传版本号，让 ZIP 带版本名：
@@ -50,12 +50,12 @@ scripts\msvc\package-exe.bat 0.1.0
 需要真实进程的测试默认标为 ignored，按需运行：
 
 ```powershell
-scripts\msvc\cargo-msvc.bat test -p thinkrail-terminal windows_pty_lifecycle_smoke -- --ignored --nocapture
+scripts\msvc\cargo-msvc.bat test -p autorail-terminal windows_pty_lifecycle_smoke -- --ignored --nocapture
 # 隔离配置、占位模型，无凭据、不发模型请求。按实际安装位置设置：
-$env:THINKRAIL_SMOKE_PI = 'C:/path/node.exe|C:/path/pi-coding-agent/dist/bundle/cli.js'
-$env:THINKRAIL_SMOKE_OMP = 'C:/path/omp.exe'
-$env:THINKRAIL_SMOKE_DSH = 'C:/path/node.exe|C:/path/dsh/lib/bin.js'
-scripts\msvc\cargo-msvc.bat test -p thinkrail-agents smoke:: -- --ignored --nocapture --test-threads=1
+$env:AUTORAIL_SMOKE_PI = 'C:/path/node.exe|C:/path/pi-coding-agent/dist/bundle/cli.js'
+$env:AUTORAIL_SMOKE_OMP = 'C:/path/omp.exe'
+$env:AUTORAIL_SMOKE_DSH = 'C:/path/node.exe|C:/path/dsh/lib/bin.js'
+scripts\msvc\cargo-msvc.bat test -p autorail-agents smoke:: -- --ignored --nocapture --test-threads=1
 ```
 
 它先注入便携 MSVC 的 `PATH`、`LIB`、`INCLUDE`，并检查 `cl.exe`、`link.exe` 确实来自便携目录，再调用 cargo。直接运行 `cargo` 会用到 Git for Windows `usr\bin` 里的 `link.exe`（GNU coreutils 的 link 命令，不是链接器），报 `extra operand … Try 'link --help'`。Windows SDK 的 `rc.exe` 也来自这套工具链，`turso` 等依赖的构建脚本需要它。
@@ -78,7 +78,7 @@ git read-tree HEAD; git checkout-index -f -a
 
 应用安装包不带 Agent 引擎。打开“设置 → 编码搭档”：已在 `PATH` 上的 `pi` / `omp` / `dsh` 会被检测到并标“系统”；没装的点“安装”，应用下载固定版本的 Node v24.22.2 或 Bun 1.4.4（校验 SHA-256），再把 pi 1.4.0、OMP 18.14.2、DSH 0.2.1-rc.5 装到 `<data>/coding`，标“内置”。“设为默认”决定新聊天用哪个引擎；新建项目或新建聊天时没装引擎、没设默认，界面会给出引导按钮直接打开这一页。引擎使用自己的默认配置目录（pi `~/.pi/agent`、OMP `~/.omp/agent`、DSH `~/.dsh`）。中转地址、模型和 API 密钥在“模型服务”中配置；每个引擎用哪个服务商在“编码搭档”里选，也可以选“{引擎} 官方”继续用引擎原有的模型配置。
 
-模型、提供方、密钥、MCP、默认 Agent 和聊天绑定存在 `<exe>/data/thinkrail.db`；显式 `--data-dir <目录>` 时数据库在该目录。项目与日志默认位于 `%USERPROFILE%/.autorail`，不读取或自动迁移 `.thinkrail`、`.thinkrail-native` 的数据；旧开发版的 `agent-profiles.json` 不再读取，旧版本号的 `thinkrail.db` 需要删除后重建。API 密钥按用户选择明文存储，复制/显示才取出；请保护数据库文件。所有项目共用 OMP 的默认配置目录，MCP 集合以最后启动的项目为准。
+模型、提供方、密钥、MCP、默认 Agent 和聊天绑定存在 `<exe>/data/autorail.db`；显式 `--data-dir <目录>` 时数据库在该目录。项目与日志默认位于 `%USERPROFILE%/.autorail`，不读取或自动迁移 `.autorail`、`.autorail-native` 的数据；旧开发版的 `agent-profiles.json` 不再读取，旧版本号的 `autorail.db` 需要删除后重建。API 密钥按用户选择明文存储，复制/显示才取出；请保护数据库文件。所有项目共用 OMP 的默认配置目录，MCP 集合以最后启动的项目为准。
 
 模型选择器使用 LumaKit 的 `crates/lumakit-model-picker`，以 Git 依赖固定到 GitHub 上 LumaKit 的提交（见根 `Cargo.toml`，更新步骤见 `AGENTS.md`），不依赖 LumaKit 的 AI／数据库／设计系统。入口位于聊天输入框下方，浮层向上展开；顶部不再保留模型和力度的重复下拉。每个模型的说明为“{路由} · {上下文} 上下文”，上下文格式与设置页共用 `settings_models::format_context`（`1M`、`272K`）。图标为原 ThinkRail 使用的 Remix 4.9.0 SVG，许可保存在共享 crate 的 `LICENSE-REMIX`。
 
@@ -99,10 +99,10 @@ Native 密钥管理使用共享 `key_entry` 的标签／密钥／提交行和内
 本轮通过便携 MSVC wrapper、外部临时 `--config C:\Users\Administrator\AppData\Local\Temp\shared-provider-ui-cda1gesx\native-patch.toml` 联调未发布的 LumaKit；仓库不加入本地 path patch。定向验证：
 
 ```powershell
-scripts\msvc\cargo-msvc.bat test -p thinkrail-native panels::settings::providers --config <临时配置> -- --test-threads=1
-scripts\msvc\cargo-msvc.bat test -p thinkrail-native --test providers --config <临时配置>
-scripts\msvc\cargo-msvc.bat clippy -p thinkrail-native --all-targets --config <临时配置> -- -D warnings
-scripts\msvc\cargo-msvc.bat build -p thinkrail-native --config <临时配置>
+scripts\msvc\cargo-msvc.bat test -p autorail-native panels::settings::providers --config <临时配置> -- --test-threads=1
+scripts\msvc\cargo-msvc.bat test -p autorail-native --test providers --config <临时配置>
+scripts\msvc\cargo-msvc.bat clippy -p autorail-native --all-targets --config <临时配置> -- -D warnings
+scripts\msvc\cargo-msvc.bat build -p autorail-native --config <临时配置>
 ```
 
 结果：提供方 UI 单元回归 5 项通过（包含本轮新增的成功后清空、无标签添加、仅改标签不改密钥、失败保留输入及编辑目标），公开服务集成测试 1 项通过，严格 clippy 与 debug build 通过。未以本轮定向验证替代整个 workspace 验证。
@@ -116,7 +116,7 @@ scripts\msvc\cargo-msvc.bat build -p thinkrail-native --config <临时配置>
 随后共享 `KeyRow` 保留掩码最小宽度并允许行内动作换行，Native 管理行也允许启用开关换行；再次运行严格 clippy／debug build 通过。修正后重新实窗捕获 `settings-provider-final-{320,375,414,768}.png`、`key-manager-final-{320,375,414,768}.png` 和 `key-manager-final-wide.png`：320 的标签、掩码可见，复制／编辑／删除／启用和关闭均可达；主行的眼睛在短宽度时换到行内第二行，375／414 保持可用，768／宽屏管理输入为一行。截图显示长标签／掩码按可用宽度截断，不承诺完整明文可读；查看／复制仍可用。中间的 `*-corrected-{375,414,768}.png` 被桌面截屏选择浮层遮挡，不作为验收证据，最终使用上述 `*-final-*`。本轮自行启动的调试进程均正常关闭，没有结束其他会话。
 
 
-之后按原始参照将真实 enabled `Switch` 移到共享 `KeyRow::trailing`，使开关与标签／掩码／动作处于同一边框内，删除 Native 外层行包装；原有保存语义保持不变。该调整通过 wrapper `fmt`、定向 `check -p thinkrail-native` 和 debug build。最终实窗证据为同目录 `key-manager-bordered-switch-320.png` 与 `key-manager-bordered-switch-wide.png`：320 内标签／掩码一行，复制／编辑／删除／开关在边框内第二行，宽屏同一边框内单行。实际点击开关关闭／开启，计数分别显示 `0 / 1 已启用`、`1 / 1 已启用`，截图为 `key-manager-bordered-switch-disabled-320.png`、`key-manager-bordered-switch-enabled-320.png`。自启进程 PID 24312 正常退出；最终远程 Git pin 的构建仍由集成验收记录补充。
+之后按原始参照将真实 enabled `Switch` 移到共享 `KeyRow::trailing`，使开关与标签／掩码／动作处于同一边框内，删除 Native 外层行包装；原有保存语义保持不变。该调整通过 wrapper `fmt`、定向 `check -p autorail-native` 和 debug build。最终实窗证据为同目录 `key-manager-bordered-switch-320.png` 与 `key-manager-bordered-switch-wide.png`：320 内标签／掩码一行，复制／编辑／删除／开关在边框内第二行，宽屏同一边框内单行。实际点击开关关闭／开启，计数分别显示 `0 / 1 已启用`、`1 / 1 已启用`，截图为 `key-manager-bordered-switch-disabled-320.png`、`key-manager-bordered-switch-enabled-320.png`。自启进程 PID 24312 正常退出；最终远程 Git pin 的构建仍由集成验收记录补充。
 
 最终依赖已固定到推送后的 LumaKit `f263608cdc5efcb107ab7d3d060a9caba85d0afa`，所有 LumaKit rev 一致；不需要本地 patch。无临时配置的 all-targets check、fmt、宿主严格 clippy、5项提供方 UI回归通过。临时 patch 阶段 workspace严格clippy和全部测试通过，16项既有下载/引擎/ConPTY测试仍按原约定ignored。锁文件只保留新增共享组件及LumaKit来源变化，不升级无关依赖。
 
@@ -135,7 +135,7 @@ scripts\msvc\cargo-msvc.bat build -p thinkrail-native --config <临时配置>
 | 清理/事务恢复/channel/thread 失败被丢弃或误报成功 | 明确异常责任、清理失败摘要、事务提交后再报告完成；worker panic 保持传播；不完整 spec 索引拒绝读写 |
 | 日志 filter 解析失败静默 fallback | 无效配置拒绝初始化，不改变用户选择 |
 
-本地验证命令（均经便携 MSVC wrapper）：`fmt --all -- --check`、`clippy --workspace --all-targets --locked -- -D warnings`、`test --workspace --locked`、`build -p thinkrail-native --locked`。352 项通过，16 项既有外部引擎/下载/ConPTY ignored 未改。新增回归覆盖同步真实 HTTP + GPUI picker 添加持久化/失败重试、panic abort 前落盘/off 过滤/脱敏、DB commit 失败、Git index 恢复失败、MCP worker 写失败/panic、部分 spec 索引拒绝、安装清理和 stderr 读取失败。panic release 定向 3 项通过；release 缺少符号时允许地址栈，不保证函数名。
+本地验证命令（均经便携 MSVC wrapper）：`fmt --all -- --check`、`clippy --workspace --all-targets --locked -- -D warnings`、`test --workspace --locked`、`build -p autorail-native --locked`。352 项通过，16 项既有外部引擎/下载/ConPTY ignored 未改。新增回归覆盖同步真实 HTTP + GPUI picker 添加持久化/失败重试、panic abort 前落盘/off 过滤/脱敏、DB commit 失败、Git index 恢复失败、MCP worker 写失败/panic、部分 spec 索引拒绝、安装清理和 stderr 读取失败。panic release 定向 3 项通过；release 缺少符号时允许地址栈，不保证函数名。
 
 实际 debug 程序使用隔离 `C:/Users/Administrator/AppData/Local/Temp/native-log-audit-4efuo0fq/` 与本地回环，观察同步成功、HTTP 429 失败、重试成功且窗口继续存活，截图 `sync-success.png` / `sync-failure.png` / `sync-retry.png`。失败 TraceId `fe38f608bc726771845c3cb428a96149` 只有一个最终 ERROR，成功均 ENTRY/EXIT；日志无测试上游正文。正式数据与真实供应商未访问。
 
@@ -153,6 +153,6 @@ GitHub 新运行 [42756799363](https://github.com/ouraihub/autorail/actions/runs
 
 首个密钥的 Enter/失焦保存与“检测”串联在后台完成：检测等待保存成功，保存失败保留输入且不发探测请求；密钥写入后的 provider revision 使旧检测结果失效。输入提示明确支持直接检测，不在 UI 线程同步写数据库。
 
-验证均经 `scripts/msvc/cargo-msvc.bat`：格式化、`test -p thinkrail-native panels::settings::providers -- --test-threads=1`（9 项通过）、`clippy -p thinkrail-native --all-targets -- -D warnings` 通过。新增回归使用真实隔离存储和本地 HTTP，覆盖检测先触发、失焦保存先触发、删除后重新粘贴，以及保存失败保留输入。未运行全 workspace 测试。
+验证均经 `scripts/msvc/cargo-msvc.bat`：格式化、`test -p autorail-native panels::settings::providers -- --test-threads=1`（9 项通过）、`clippy -p autorail-native --all-targets -- -D warnings` 通过。新增回归使用真实隔离存储和本地 HTTP，覆盖检测先触发、失焦保存先触发、删除后重新粘贴，以及保存失败保留输入。未运行全 workspace 测试。
 
-`scripts/msvc/package-exe.bat` 已更新 `dist/thinkrail-native/thinkrail-native.exe` 与 `dist/thinkrail-native-x64.zip`。Release 实窗使用独立 `--data-dir` 和本地回环服务，粘贴测试密钥后直接检测，数据库只保存一次，服务确认收到认证头，界面显示“连接正常 · 可用 1 个模型”。未读取真实密钥或修改用户数据库。截图：`C:/Users/Administrator/AppData/Local/Temp/thinkrail-key-check-ivwiu0he/04-paste-direct-check.png`。
+`scripts/msvc/package-exe.bat` 已更新 `dist/autorail-native/autorail-native.exe` 与 `dist/autorail-native-x64.zip`。Release 实窗使用独立 `--data-dir` 和本地回环服务，粘贴测试密钥后直接检测，数据库只保存一次，服务确认收到认证头，界面显示“连接正常 · 可用 1 个模型”。未读取真实密钥或修改用户数据库。截图：`C:/Users/Administrator/AppData/Local/Temp/autorail-key-check-ivwiu0he/04-paste-direct-check.png`。

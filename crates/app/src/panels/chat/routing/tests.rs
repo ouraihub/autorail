@@ -1,7 +1,7 @@
 //! Routing decisions for a changed launch signature.
 
 use super::{RoutingAction, routing_action};
-use thinkrail_core::SessionPhase;
+use autorail_core::SessionPhase;
 
 #[test]
 fn unchanged_signature_keeps_running_session() {

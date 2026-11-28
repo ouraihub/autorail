@@ -1,6 +1,12 @@
 //! 编辑器 group (original `LineWidthSettings.tsx`, kind `file`; 08 A14, A19, A20): the file and
 //! diff line width and 适应面板.
 
+use autorail_core::LineWidth;
+use autorail_ui::{
+    AutorailTheme,
+    components::label,
+    metrics::{space, text},
+};
 use gpui_kit::{
     AnyElement, Context, Entity, Focusable as _, InteractiveElement as _, IntoElement,
     ParentElement as _, Styled as _, TestSupportExt as _, Window,
@@ -12,12 +18,6 @@ use gpui_kit::{
     },
     prelude::FluentBuilder as _,
     px,
-};
-use thinkrail_core::LineWidth;
-use thinkrail_ui::{
-    ThinkrailTheme,
-    components::label,
-    metrics::{space, text},
 };
 
 use super::{
@@ -92,7 +92,7 @@ impl AppearancePage {
     }
 
     pub(super) fn editor_group(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let prefs = &cx.global::<AppearanceState>().prefs;
         let (width, bounded) = (prefs.file_line_width, prefs.file_line_width_bounded);
         let invalid = parsed(&self.line_width.read(cx).value()).is_none();

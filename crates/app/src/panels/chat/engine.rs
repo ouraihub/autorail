@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use gpui_kit::Context;
-use thinkrail_core::{
+use autorail_core::{
     AgentSession, BackendKind, ChatBinding, ChatId, Error, ErrorCode as _, Readiness, Result,
     RouteRequest, SessionRole, StartSession,
 };
+use gpui_kit::Context;
 use tracing::{error, info, warn};
 
 use super::{ChatPanel, StartInput, Started};
@@ -31,7 +31,7 @@ pub(super) fn start_engine(input: StartInput) -> Result<std::result::Result<Star
 fn launch_engine(
     input: StartInput,
     backend: BackendKind,
-    launch: thinkrail_core::Launch,
+    launch: autorail_core::Launch,
 ) -> Result<Started> {
     let StartInput {
         services,

@@ -1,7 +1,7 @@
 //! Size accounting and bounding of projected messages, and carrying tool results across a
 //! message replacement.
 
-use thinkrail_core::{ContentBlock, Message, ToolStatus};
+use autorail_core::{ContentBlock, Message, ToolStatus};
 
 pub(super) const MAX_MESSAGE_BYTES: usize = 256 * 1024;
 pub(super) const TRUNCATED: &str = "\n…[已截断]";

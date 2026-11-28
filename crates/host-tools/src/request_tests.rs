@@ -1,18 +1,18 @@
 use std::{path::PathBuf, sync::Arc};
 
-use parking_lot::Mutex;
-use serde_json::json;
-use tempfile::TempDir;
-use thinkrail_core::{
+use autorail_core::{
     BackendKind, EngineProvider, FindingState, HostToolHandler, HostToolOptions, ItemChange,
     ModelPrefService, ModelPrefs, ModelRef, PlanItemId, PlanReviewService, PlanScope, PlanStatus,
     Result, ReviewFinding, ReviewHandle, ReviewOrigin, ReviewOutcome, ReviewRecord, ReviewResult,
     ReviewRunner, ReviewSwitch, StartedReview, ThinkingLevel, Verdict, WorkspaceId, WorkspaceRoots,
 };
-use thinkrail_plan_review::{
+use autorail_plan_review::{
     JsonPlanReviewStore,
     plan_ops::{self, ItemPatch, NewItem},
 };
+use parking_lot::Mutex;
+use serde_json::json;
+use tempfile::TempDir;
 
 use crate::HostTools;
 

@@ -1,5 +1,11 @@
 //! MCP page rendering: scope switch, server rows, presets and the import panel.
 
+use autorail_core::{McpOrigin, McpServer, McpTransport};
+use autorail_ui::{
+    AutorailTheme,
+    components::{IconButton, Segment, label},
+    metrics::{space, text},
+};
 use gpui_kit::{
     Context, InteractiveElement as _, IntoElement, ParentElement as _, Render, Styled as _, Window,
     assets::IconName,
@@ -13,12 +19,6 @@ use gpui_kit::{
     prelude::FluentBuilder as _,
     px,
 };
-use thinkrail_core::{McpOrigin, McpServer, McpTransport};
-use thinkrail_ui::{
-    ThinkrailTheme,
-    components::{IconButton, Segment, label},
-    metrics::{space, text},
-};
 
 use super::{McpPage, TransportKind, ViewScope, editor::set_input};
 use crate::strings::settings_mcp as s;
@@ -31,7 +31,7 @@ impl McpPage {
         enabled: bool,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let id = server.id.clone();
         let edit = server.clone();
         let toggle = server.clone();
@@ -126,7 +126,7 @@ impl McpPage {
 
 impl Render for McpPage {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let project_label = self
             .state
             .read(cx)

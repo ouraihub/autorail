@@ -1,7 +1,7 @@
 //! A failure reported from a background job carries that job's TraceId to the notice bar.
 
+use autorail_core::Error;
 use gpui_kit::{Context, Entity, IntoElement, Render, TestAppContext, Window, div};
-use thinkrail_core::Error;
 
 use super::{AppState, run};
 use crate::testing;

@@ -1,11 +1,11 @@
 //! MCP server settings: global entries and project-effective overrides.
 
+use autorail_core::{
+    EffectiveMcpServer, McpOrigin, McpScope, McpServer, McpServerId, McpServerInput, ProjectId,
+};
 use gpui_kit::{
     AppContext as _, Context, Entity, Subscription, Window,
     component::input::{InputEvent, InputState, TextareaState},
-};
-use thinkrail_core::{
-    EffectiveMcpServer, McpOrigin, McpScope, McpServer, McpServerId, McpServerInput, ProjectId,
 };
 
 use crate::{
@@ -196,7 +196,7 @@ impl McpPage {
             move || {
                 if origin_is_global {
                     let project = project
-                        .ok_or_else(|| thinkrail_core::Error::not_found(s::PROJECT_MISSING))?;
+                        .ok_or_else(|| autorail_core::Error::not_found(s::PROJECT_MISSING))?;
                     service.set_override(&project, &server.id, Some(enabled))
                 } else {
                     let mut input = server.input.clone();

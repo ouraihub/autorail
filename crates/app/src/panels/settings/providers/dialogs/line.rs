@@ -1,5 +1,11 @@
 //! 线路设置对话框（协议、API 地址、请求头）与移除线路确认。
 
+use autorail_core::{Header, Protocol, free_protocols, remove_line, retarget_line, set_line};
+use autorail_routing::preview;
+use autorail_ui::{
+    components::{IconButton, label},
+    metrics::{space, text},
+};
 use gpui_kit::{
     AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Window,
     base::{h_flex, v_flex},
@@ -10,12 +16,6 @@ use gpui_kit::{
     },
     prelude::FluentBuilder as _,
     px,
-};
-use thinkrail_core::{Header, Protocol, free_protocols, remove_line, retarget_line, set_line};
-use thinkrail_routing::preview;
-use thinkrail_ui::{
-    components::{IconButton, label},
-    metrics::{space, text},
 };
 
 use super::protocol_menu;
@@ -28,7 +28,7 @@ use lumakit_gpui::providers as ui;
 /// 线路设置：协议、API 地址、请求头（请求头对整个服务商生效）。`editing` 为 None 时新建线路。
 struct LineForm {
     page: Entity<ProvidersPage>,
-    provider: thinkrail_core::ProviderId,
+    provider: autorail_core::ProviderId,
     editing: Option<Protocol>,
     options: Vec<Protocol>,
     protocol: Protocol,
@@ -305,7 +305,7 @@ impl ProvidersPage {
 
     fn open_remove_line(
         &mut self,
-        provider: thinkrail_core::ProviderId,
+        provider: autorail_core::ProviderId,
         protocol: Protocol,
         window: &mut Window,
         cx: &mut Context<Self>,

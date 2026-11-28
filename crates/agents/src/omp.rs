@@ -10,14 +10,14 @@ use std::{
     time::{Duration, Instant},
 };
 
-use parking_lot::Mutex;
-use serde_json::{Value, json};
-use thinkrail_core::ErrorCode as _;
-use thinkrail_core::{
+use autorail_core::ErrorCode as _;
+use autorail_core::{
     AgentRuntime, AgentSession, BackendKind, Capabilities, Error, HostToolHandler, HostToolOptions,
     InteractionAnswer, NativeSessionKey, PlanScope, Result, SessionSink, SessionSnapshot,
     StartSession, ThinkingLevel,
 };
+use parking_lot::Mutex;
+use serde_json::{Value, json};
 use tracing::info;
 
 use crate::{
@@ -329,7 +329,7 @@ impl AgentSession for OmpSession {
         self.live.state.lock().snapshot()
     }
 
-    fn usage_snapshot(&self) -> Result<Option<thinkrail_core::SessionUsage>> {
+    fn usage_snapshot(&self) -> Result<Option<autorail_core::SessionUsage>> {
         self.live.ensure_idle()?;
         let state = self.call("get_state", json!({}), COMMAND)?;
         let stats = self.call("get_session_stats", json!({}), COMMAND)?;

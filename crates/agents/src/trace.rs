@@ -4,8 +4,8 @@
 //! its root is closed as `REGISTERED` right away; boundaries below run inside its span and carry
 //! the same TraceId. Bounded process, turn, request and tool operations run beneath that context.
 
-use thinkrail_core::StartSession;
-use thinkrail_observability::{OperationGuard, TraceContext, operation};
+use autorail_core::StartSession;
+use autorail_observability::{OperationGuard, TraceContext, operation};
 use tracing::Span;
 pub(crate) struct SessionTrace {
     /// The context is explicitly carried to every worker boundary.

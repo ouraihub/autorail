@@ -1,16 +1,16 @@
 //! 可见模型 group: a disclosure row that opens in place (not a sub-page) to a search field and
 //! one switch per model. Only hidden models are stored, so new models appear on their own.
 
+use autorail_ui::{
+    Roles,
+    components::label,
+    metrics::{space, text},
+};
 use gpui_kit::{
     AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _, Styled as _,
     base::{h_flex, v_flex},
     component::{Disableable as _, input::Input, scroll::ScrollableElement as _, switch::Switch},
     px,
-};
-use thinkrail_ui::{
-    Roles,
-    components::label,
-    metrics::{space, text},
 };
 
 use super::{super::rows::disclosure, ModelsPage, PreferenceWrite};

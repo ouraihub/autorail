@@ -1,7 +1,7 @@
 //! Unit tests for model visibility and the default group's effort rule.
 
 use super::*;
-use thinkrail_core::{Access, ProjectedModel, Protocol, ProviderId, ProviderInput};
+use autorail_core::{Access, ProjectedModel, Protocol, ProviderId, ProviderInput};
 
 fn provider(enabled: bool) -> Provider {
     Provider {
@@ -16,7 +16,7 @@ fn provider(enabled: bool) -> Provider {
             enabled,
             models: vec![ProviderModel {
                 model_id: "hidden-model-id".into(),
-                model_type: thinkrail_core::ModelType::Chat,
+                model_type: autorail_core::ModelType::Chat,
                 name: "Hidden Model".into(),
                 protocols: vec![Protocol::OpenaiChat],
                 context_window: None,

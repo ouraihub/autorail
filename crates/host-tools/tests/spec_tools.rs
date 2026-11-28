@@ -7,13 +7,13 @@
 
 use std::{fs, path::Path, path::PathBuf, sync::Arc};
 
-use serde_json::{Value, json};
-use tempfile::TempDir;
-use thinkrail_core::{
+use autorail_core::{
     HostToolHandler, HostToolResult, PlanScope, Result, WorkspaceId, WorkspaceRoots,
 };
-use thinkrail_host_tools::HostTools;
-use thinkrail_plan_review::JsonPlanReviewStore;
+use autorail_host_tools::HostTools;
+use autorail_plan_review::JsonPlanReviewStore;
+use serde_json::{Value, json};
+use tempfile::TempDir;
 
 struct Root(PathBuf);
 
@@ -55,7 +55,7 @@ impl Fixture {
             .tools
             .call(
                 &scope,
-                thinkrail_core::HostToolOptions::default(),
+                autorail_core::HostToolOptions::default(),
                 name,
                 args,
             )

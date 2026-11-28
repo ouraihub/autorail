@@ -5,7 +5,7 @@ use super::{
     form::{Form, to_input},
     import::parse_import,
 };
-use thinkrail_core::{EnvValue, McpTransport};
+use autorail_core::{EnvValue, McpTransport};
 
 fn scope() -> McpScope {
     McpScope::Global

@@ -1,7 +1,7 @@
 //! Model-facing plan text: item and plan lines plus the follow-up nudges appended to results.
 
-use thinkrail_core::{Plan, PlanItem, PlanItemId, PlanStatus};
-use thinkrail_plan_review::plan_ops::{self, GroupStatus};
+use autorail_core::{Plan, PlanItem, PlanItemId, PlanStatus};
+use autorail_plan_review::plan_ops::{self, GroupStatus};
 
 pub(super) fn status_name(status: PlanStatus) -> &'static str {
     match status {

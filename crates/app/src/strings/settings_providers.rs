@@ -1,6 +1,6 @@
 //! 模型服务页文案（对标 Aether `providers.*` zh-CN）。
 
-use thinkrail_core::Protocol;
+use autorail_core::Protocol;
 
 pub const TITLE: &str = "模型服务";
 pub const LOADING: &str = "加载中…";
@@ -131,8 +131,8 @@ pub fn protocol(protocol: Protocol) -> &'static str {
     }
 }
 
-pub fn model_type(kind: thinkrail_core::ModelType) -> &'static str {
-    use thinkrail_core::ModelType as T;
+pub fn model_type(kind: autorail_core::ModelType) -> &'static str {
+    use autorail_core::ModelType as T;
     match kind {
         T::Chat => "对话",
         T::Image => "图像",

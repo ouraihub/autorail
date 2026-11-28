@@ -1,7 +1,7 @@
 //! pi-family wire telemetry adapter. Engine totals stay authoritative; cache counts are subsets.
 
+use autorail_core::SessionUsage;
 use serde_json::Value;
-use thinkrail_core::SessionUsage;
 
 pub(crate) fn parse(state: &Value, stats: &Value) -> SessionUsage {
     // pi reports context in session stats; OMP additionally exposes it in get_state.

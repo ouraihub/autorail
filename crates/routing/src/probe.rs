@@ -6,11 +6,11 @@ use std::{
     time::{Duration, Instant},
 };
 
-use serde_json::Value;
-use thinkrail_core::{
+use autorail_core::{
     DiscoveredModel, Error, KeyCheck, ProbeTarget, Protocol, ProviderId, ProviderProbe,
     ProviderService, Result,
 };
+use serde_json::Value;
 
 use crate::{runtime, url};
 
@@ -148,7 +148,7 @@ impl Probe {
                     let classified = classify(&error);
                     tracing::warn!(
                         stage = "send",
-                        code = thinkrail_core::ErrorCode::code(&classified),
+                        code = autorail_core::ErrorCode::code(&classified),
                         elapsed_ms = started.elapsed().as_millis() as u64,
                         "routing.probe.failed"
                     );
@@ -168,7 +168,7 @@ impl Probe {
                     tracing::warn!(
                         stage = "read",
                         status,
-                        code = thinkrail_core::ErrorCode::code(&classified),
+                        code = autorail_core::ErrorCode::code(&classified),
                         elapsed_ms = started.elapsed().as_millis() as u64,
                         "routing.probe.failed"
                     );
@@ -241,7 +241,7 @@ impl ProviderProbe for Probe {
             let elapsed_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
             if let Err(error) = &result {
                 failed += 1;
-                failure_code.get_or_insert(thinkrail_core::ErrorCode::code(error));
+                failure_code.get_or_insert(autorail_core::ErrorCode::code(error));
             }
             out.push(match result {
                 Ok(models) => KeyCheck {

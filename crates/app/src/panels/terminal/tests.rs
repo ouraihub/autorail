@@ -3,10 +3,10 @@
 
 use std::sync::Arc;
 
+use autorail_core::TerminalTab;
+use autorail_ui::AutorailTheme;
 use gpui_kit::{AppContext as _, ElementId, TestAppContext, test::TestWindowExt as _};
 use lumakit_term::SnapshotRgba;
-use thinkrail_core::TerminalTab;
-use thinkrail_ui::ThinkrailTheme;
 
 use super::{Link, TerminalPanel, screen::palette};
 use crate::testing;
@@ -15,7 +15,7 @@ use crate::testing;
 fn palette_follows_the_theme_and_hides_the_cursor_without_a_shell(cx: &mut TestAppContext) {
     let (_fixture, _panel) = testing::open(cx, TerminalPanel::new);
     cx.update(|cx| {
-        let theme = ThinkrailTheme::global(cx);
+        let theme = AutorailTheme::global(cx);
         let byte = |v: f32| (v * 255.).round() as u8;
         let red = theme.ansi.red;
         let live = palette(theme, true);
@@ -33,7 +33,7 @@ fn closing_the_shown_tab_clears_its_screen(cx: &mut TestAppContext) {
     let (fixture, panel) = testing::open(cx, TerminalPanel::new);
     cx.update(|cx| {
         panel.update(cx, |panel, cx| {
-            let workspace = thinkrail_core::WorkspaceId::from("ws");
+            let workspace = autorail_core::WorkspaceId::from("ws");
             panel.workspace = Some(workspace.clone());
             panel.tabs = vec![TerminalTab {
                 workspace,

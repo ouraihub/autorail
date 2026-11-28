@@ -3,6 +3,12 @@
 
 use std::{collections::HashSet, rc::Rc};
 
+use autorail_core::{ContentBlock, Message, Role, ToolStatus};
+use autorail_ui::{
+    Roles,
+    components::label,
+    metrics::{radius, size, space, text},
+};
 use gpui_kit::{
     AnyElement, App, InteractiveElement as _, IntoElement, ParentElement as _,
     StatefulInteractiveElement as _, Styled as _, Window,
@@ -11,12 +17,6 @@ use gpui_kit::{
     component::Icon,
     div,
     prelude::FluentBuilder as _,
-};
-use thinkrail_core::{ContentBlock, Message, Role, ToolStatus};
-use thinkrail_ui::{
-    Roles,
-    components::label,
-    metrics::{radius, size, space, text},
 };
 
 use crate::strings::chat as s;

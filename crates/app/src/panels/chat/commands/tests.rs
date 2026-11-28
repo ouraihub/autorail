@@ -1,6 +1,6 @@
 //! Query detection, menu merge/filter, built-in parsing and `/model` resolution.
 
-use thinkrail_core::{
+use autorail_core::{
     BackendKind, Capabilities, CommandScope, CommandSource, ModelChoice, ModelInfo, ProjectedModel,
     ProviderId, SlashCommand, ThinkingLevel,
 };

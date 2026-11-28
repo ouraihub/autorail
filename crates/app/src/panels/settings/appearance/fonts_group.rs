@@ -1,6 +1,12 @@
 //! 字体 group (original `FontsSettings.tsx:344-591`): the preview, the interface font and text
 //! weight, the code font, size and ligatures, and the fallback fonts under 高级.
 
+use autorail_core::{CodeFontSize, FontChoice, FontRole, FontWeightOffset};
+use autorail_ui::{
+    AutorailTheme, Roles,
+    components::label,
+    metrics::{radius, space, text},
+};
 use gpui_kit::{
     AnyElement, Context, IntoElement, ParentElement as _, Styled as _, Window,
     assets::IconName,
@@ -12,12 +18,6 @@ use gpui_kit::{
         switch::Switch,
     },
     prelude::FluentBuilder as _,
-};
-use thinkrail_core::{CodeFontSize, FontChoice, FontRole, FontWeightOffset};
-use thinkrail_ui::{
-    Roles, ThinkrailTheme,
-    components::label,
-    metrics::{radius, space, text},
 };
 
 use super::{
@@ -43,7 +43,7 @@ impl AppearancePage {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let state = cx.global::<AppearanceState>();
         let prefs = state.prefs.clone();
         let interface = role_font(&prefs.interface_font, FontRole::Interface, &state.families);
@@ -341,7 +341,7 @@ impl AppearancePage {
                             }),
                     )
             });
-        let full = choice.fallbacks.len() >= thinkrail_core::FONT_FALLBACKS_MAX;
+        let full = choice.fallbacks.len() >= autorail_core::FONT_FALLBACKS_MAX;
         let control = h_flex()
             .flex_wrap()
             .gap(space::S4)

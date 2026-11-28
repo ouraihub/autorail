@@ -2,13 +2,13 @@
 //! 自动修复循环 switches. No pinned model means the review follows the default chat model, so the
 //! first entry reads "{默认模型名}（默认）".
 
+use autorail_core::{ModelChoice, ModelRef, ReviewSwitch, ThinkingLevel};
+use autorail_ui::Roles;
 use gpui_kit::{
     AnyElement, Context, IntoElement, ParentElement as _, Subscription, Window,
     base::v_flex,
     component::{Disableable as _, switch::Switch},
 };
-use thinkrail_core::{ModelChoice, ModelRef, ReviewSwitch, ThinkingLevel};
-use thinkrail_ui::Roles;
 
 use super::{
     super::rows::{notice, row},

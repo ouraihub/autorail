@@ -7,20 +7,20 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use autorail_core::{Error, ErrorKind, HostToolAccess, IoContext, Result};
 use serde_json::{Value, json};
-use thinkrail_core::{Error, ErrorKind, HostToolAccess, IoContext, Result};
 
 use crate::process::plain_path;
 
-pub(crate) const SERVER: &str = "thinkrail";
-pub(crate) const PIPE_VAR: &str = "THINKRAIL_HOST_PIPE";
-pub(crate) const TOKEN_VAR: &str = "THINKRAIL_HOST_TOKEN";
+pub(crate) const SERVER: &str = "autorail";
+pub(crate) const PIPE_VAR: &str = "AUTORAIL_HOST_PIPE";
+pub(crate) const TOKEN_VAR: &str = "AUTORAIL_HOST_TOKEN";
 
 /// Variables every engine launch gets when host tools are on.
 pub(crate) fn env(access: &HostToolAccess) -> Vec<(String, OsString)> {
     vec![
         (
-            "THINKRAIL_HOST_EXE".to_owned(),
+            "AUTORAIL_HOST_EXE".to_owned(),
             plain_path(&access.executable).into_os_string(),
         ),
         (PIPE_VAR.to_owned(), access.pipe.clone().into()),

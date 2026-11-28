@@ -3,11 +3,11 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use parking_lot::Mutex;
-use thinkrail_core::{
+use autorail_core::{
     Commit, ErrorCode as _, PlanReviewService, PlanScope, Result, WorkspaceId, WorkspaceService,
 };
-use thinkrail_plan_review::window::{self, WindowGit};
+use autorail_plan_review::window::{self, WindowGit};
+use parking_lot::Mutex;
 use tracing::warn;
 
 /// Serializes reconcile passes per workspace: two chats of one worktree must not commit at once,

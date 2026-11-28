@@ -14,6 +14,12 @@ use crate::{
         settings_providers as s_providers,
     },
 };
+use autorail_core::BackendKind;
+use autorail_ui::{
+    AutorailTheme,
+    components::label,
+    metrics::{radius, size, space, text},
+};
 use gpui_kit::{
     App, AppContext as _, Context, Entity, InteractiveElement as _, IntoElement,
     ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window,
@@ -22,12 +28,6 @@ use gpui_kit::{
     component::{Icon, WindowExt as _, scroll::ScrollableElement as _},
     prelude::FluentBuilder as _,
     px,
-};
-use thinkrail_core::BackendKind;
-use thinkrail_ui::{
-    ThinkrailTheme,
-    components::label,
-    metrics::{radius, size, space, text},
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -132,7 +132,7 @@ impl SettingsView {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let active = self.page == page;
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let id = format!("settings-nav-{title}");
         v_flex()
             .id(id)
@@ -171,7 +171,7 @@ impl SettingsView {
 
 impl Render for SettingsView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let narrow = window.viewport_size().width < lumakit_design::metrics::size::NARROW;
         let content = match self.page {
             Page::Models => self.models.clone().into_any_element(),

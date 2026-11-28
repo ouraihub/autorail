@@ -3,6 +3,11 @@
 
 use std::sync::Arc;
 
+use autorail_ui::{
+    Appearance, AutorailTheme, Contrast, Roles, ThemeCatalog,
+    components::{Segment, label},
+    metrics::{radius, size, space, text},
+};
 use gpui_kit::{
     AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _,
     StatefulInteractiveElement as _, Styled as _,
@@ -14,11 +19,6 @@ use gpui_kit::{
         menu::{DropdownMenu as _, PopupMenuItem},
     },
     prelude::FluentBuilder as _,
-};
-use thinkrail_ui::{
-    Appearance, Contrast, Roles, ThemeCatalog, ThinkrailTheme,
-    components::{Segment, label},
-    metrics::{radius, size, space, text},
 };
 
 use super::{
@@ -34,7 +34,7 @@ use crate::{
 };
 
 /// A theme's display name: the original's Chinese name for a bundled one, else its label.
-pub fn theme_name(theme: &ThinkrailTheme) -> String {
+pub fn theme_name(theme: &AutorailTheme) -> String {
     s::bundled_theme_name(&theme.id).map_or_else(|| theme.label.clone(), str::to_owned)
 }
 
@@ -51,7 +51,7 @@ fn mode_index(mode: ModeChoice) -> usize {
 
 impl AppearancePage {
     pub(super) fn theme_group(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let r = thinkrail_ui::ThinkrailTheme::global(cx).roles;
+        let r = autorail_ui::AutorailTheme::global(cx).roles;
         let state = cx.global::<AppearanceState>();
         let (catalog, view, system) = (state.catalog.clone(), state.view(), state.system);
         let mode = Segment::new(
@@ -256,7 +256,7 @@ fn fallback_notices(view: &ThemeView, r: &Roles) -> Vec<AnyElement> {
 
 /// One row of the fixed theme list; the active one is highlighted and checked.
 fn theme_option(
-    theme: &ThinkrailTheme,
+    theme: &AutorailTheme,
     active: bool,
     r: &Roles,
     on_click: impl Fn(&gpui_kit::ClickEvent, &mut gpui_kit::Window, &mut gpui_kit::App) + 'static,
@@ -295,9 +295,9 @@ fn theme_option(
 fn slot_menu(
     catalog: &ThemeCatalog,
     appearance: Appearance,
-    resolved: &Arc<ThinkrailTheme>,
+    resolved: &Arc<AutorailTheme>,
 ) -> AnyElement {
-    let themes: Vec<Arc<ThinkrailTheme>> = catalog
+    let themes: Vec<Arc<AutorailTheme>> = catalog
         .list()
         .iter()
         .filter(|t| t.appearance == appearance)

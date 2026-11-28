@@ -8,8 +8,8 @@
 
 use std::{sync::mpsc, thread};
 
-use thinkrail_core::LogLevel;
-use thinkrail_observability::{TraceContext, init, operation};
+use autorail_core::LogLevel;
+use autorail_observability::{TraceContext, init, operation};
 
 #[test]
 fn initialized_subscriber_correlates_threads_and_lifecycle_fields() {
@@ -22,7 +22,7 @@ fn initialized_subscriber_correlates_threads_and_lifecycle_fields() {
     let (sender, receiver) = mpsc::channel();
 
     first_root.span().in_scope(|| {
-        tracing::info!(target: "thinkrail_test", "first root");
+        tracing::info!(target: "autorail_test", "first root");
         operation(&first, "test.channel", "service").fail("TEST_FAILURE");
         let worker_context = first.clone();
         let worker_span = first_root.span().clone();
@@ -36,11 +36,11 @@ fn initialized_subscriber_correlates_threads_and_lifecycle_fields() {
     receiver.recv().unwrap();
     first_root.finish("SUCCESS");
     second_root.span().in_scope(|| {
-        tracing::debug!(target: "thinkrail_test", "second root");
+        tracing::debug!(target: "autorail_test", "second root");
     });
     second_root.finish("SUCCESS");
     handle.set_level(LogLevel::Info).unwrap();
-    tracing::debug!(target: "thinkrail_test", "hidden at info");
+    tracing::debug!(target: "autorail_test", "hidden at info");
     let (info_trace, info_root) = TraceContext::root("test.info_failure", "ui");
     info_root.span().in_scope(|| {
         operation(&info_trace, "test.hidden_child", "service").finish("SUCCESS");
@@ -49,14 +49,14 @@ fn initialized_subscriber_correlates_threads_and_lifecycle_fields() {
     let dir = handle.dir().to_owned();
     drop(handle);
 
-    let entries = thinkrail_observability::tail(&dir, 100).unwrap();
+    let entries = autorail_observability::tail(&dir, 100).unwrap();
     let of = |trace: &TraceContext| -> Vec<_> {
         entries
             .iter()
             .filter(|entry| entry.trace_id.as_deref() == Some(trace.trace_id()))
             .collect()
     };
-    let lifecycle = |list: &[&thinkrail_observability::LogEntry], op: &str| -> Vec<String> {
+    let lifecycle = |list: &[&autorail_observability::LogEntry], op: &str| -> Vec<String> {
         list.iter()
             .filter(|entry| entry.operation.as_deref() == Some(op))
             .filter_map(|entry| entry.event.clone())
@@ -68,7 +68,7 @@ fn initialized_subscriber_correlates_threads_and_lifecycle_fields() {
     assert!(
         first_entries
             .iter()
-            .any(|entry| entry.message == "first root" && entry.component == "thinkrail_test")
+            .any(|entry| entry.message == "first root" && entry.component == "autorail_test")
     );
     assert!(
         second_entries

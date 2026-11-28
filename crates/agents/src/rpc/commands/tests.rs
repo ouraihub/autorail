@@ -1,5 +1,5 @@
+use autorail_core::{CommandScope, CommandSource};
 use serde_json::json;
-use thinkrail_core::{CommandScope, CommandSource};
 
 use super::*;
 

@@ -32,7 +32,7 @@ fn ids(catalog: &ThemeCatalog) -> Vec<&str> {
     catalog.list().iter().map(|t| t.id.as_str()).collect()
 }
 
-fn id(theme: Option<&Arc<ThinkrailTheme>>) -> Option<&str> {
+fn id(theme: Option<&Arc<AutorailTheme>>) -> Option<&str> {
     theme.map(|t| t.id.as_str())
 }
 

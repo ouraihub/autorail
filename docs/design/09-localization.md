@@ -227,7 +227,7 @@ rust_i18n::t!("app.chat.review.open_findings", count = count)
 开发模式增加 pseudo-locale 选项：
 
 ```text
-THINKRAIL_PSEUDO_LOCALE=1
+AUTORAIL_PSEUDO_LOCALE=1
 ```
 
 pseudo-locale 给文本加 marker 并适度扩展长度，用于发现布局溢出、截断和固定宽度按钮问题。

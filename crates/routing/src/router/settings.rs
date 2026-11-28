@@ -2,7 +2,7 @@
 //! regardless of any engine's 编码搭档 choice, why a saved model cannot be routed, and which
 //! engines a choice keeps away from these settings.
 
-use thinkrail_core::{
+use autorail_core::{
     BackendKind, EngineNote, EngineProvider, ModelChoice, ModelPrefs, ModelRef, ModelStatus,
     Provider, Result,
 };

@@ -1,8 +1,8 @@
 //! Model and thinking-level state of pi-family sessions: `get_state` parsing, switch commands and
 //! engine-initiated model events.
 
+use autorail_core::{ModelInfo, Result, ThinkingLevel};
 use serde_json::{Value, json};
-use thinkrail_core::{ModelInfo, Result, ThinkingLevel};
 
 use crate::{
     projection::Projection,

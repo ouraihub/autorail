@@ -1,10 +1,10 @@
 use std::{collections::HashMap, path::Path, sync::Arc};
 
-use parking_lot::Mutex;
-use thinkrail_core::{
+use autorail_core::{
     AttachRequest, Attached, Error, ErrorCode, GridSize, Result, TerminalRuntimeId,
     TerminalService, TerminalSink, TerminalTab, WorkspaceId, WorkspaceRoots,
 };
+use parking_lot::Mutex;
 use tracing::{info, warn};
 
 use crate::{

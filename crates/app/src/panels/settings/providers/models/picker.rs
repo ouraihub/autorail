@@ -2,6 +2,13 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
+use autorail_core::{
+    DiscoveredModel, ModelType, Protocol, ProviderModel, merge_picked, model_hints, model_type,
+};
+use autorail_ui::{
+    components::label,
+    metrics::{space, text},
+};
 use gpui_kit::{
     AppContext as _, Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
     Render, Styled as _, Subscription, Window,
@@ -17,13 +24,6 @@ use gpui_kit::{
     prelude::FluentBuilder as _,
     px,
 };
-use thinkrail_core::{
-    DiscoveredModel, ModelType, Protocol, ProviderModel, merge_picked, model_hints, model_type,
-};
-use thinkrail_ui::{
-    components::label,
-    metrics::{space, text},
-};
 
 use super::super::theme;
 use super::group_name;
@@ -36,7 +36,7 @@ use lumakit_gpui::providers as ui;
 /// did not list are left alone by `merge_picked`.
 struct ModelPicker {
     page: Entity<ProvidersPage>,
-    provider: thinkrail_core::ProviderId,
+    provider: autorail_core::ProviderId,
     saving: bool,
     error: Option<String>,
     saved_picked: BTreeSet<String>,
@@ -54,7 +54,7 @@ struct ModelPicker {
 
 pub(super) fn open_picker(
     page: Entity<ProvidersPage>,
-    provider: thinkrail_core::ProviderId,
+    provider: autorail_core::ProviderId,
     found: Vec<DiscoveredModel>,
     draft: Vec<ProviderModel>,
     line: Protocol,

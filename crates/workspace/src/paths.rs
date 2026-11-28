@@ -4,7 +4,7 @@ use std::{
     path::{Component, Path, PathBuf},
 };
 
-use thinkrail_core::{Error, ErrorKind, IoContext, Result};
+use autorail_core::{Error, ErrorKind, IoContext, Result};
 
 /// `.git` in any spelling Windows resolves to the same entry (trailing dots/spaces, 8.3 alias).
 pub(crate) fn forbidden_component(component: &str) -> bool {

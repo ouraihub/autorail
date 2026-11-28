@@ -1,5 +1,11 @@
 //! MCP server editor: opening, saving and rendering the add/edit form.
 
+use autorail_core::{EnvValue, McpScope, McpServer, McpTransport};
+use autorail_ui::{
+    AutorailTheme,
+    components::{IconButton, Segment, label},
+    metrics::{radius, space, text},
+};
 use gpui_kit::{
     AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled as _, Window,
     assets::IconName,
@@ -10,12 +16,6 @@ use gpui_kit::{
         input::{Input, InputState, Textarea, TextareaState},
     },
     prelude::FluentBuilder as _,
-};
-use thinkrail_core::{EnvValue, McpScope, McpServer, McpTransport};
-use thinkrail_ui::{
-    ThinkrailTheme,
-    components::{IconButton, Segment, label},
-    metrics::{radius, space, text},
 };
 
 use super::{
@@ -213,7 +213,7 @@ impl McpPage {
     }
 
     pub(super) fn editor(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let Some(editor) = &self.editor else {
             return v_flex().into_any_element();
         };

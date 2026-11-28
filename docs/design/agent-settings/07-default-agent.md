@@ -5,7 +5,7 @@
 ## 1. 现状问题
 
 - **默认 Agent 有两个入口。** “Agent 档案”页可以设默认；“编码搭档”的“设为默认”会在后台另建一个档案“{名称}（编码搭档）”再设默认（04 §7.10）。两处互相覆盖，用户分不清以哪个为准。
-- **配置分两处存。** 提供方、模型、MCP、编码搭档的服务商选择在 `thinkrail.db`；档案、默认档案、聊天绑定在 `agent-profiles.json`。
+- **配置分两处存。** 提供方、模型、MCP、编码搭档的服务商选择在 `autorail.db`；档案、默认档案、聊天绑定在 `agent-profiles.json`。
 - **新建项目后才报错。** 打开“让 Agent 起草规格”的开关创建项目后，如果没有默认档案，聊天顶部显示红色横幅 `NOT_FOUND`：“还没有默认 Agent 档案。请先在设置中新建档案并设为默认。”。这条提示把用户引到已经被编码搭档取代的档案页，而且此时项目已经建好了。
 - **检测和安装只在设置里。** 用户第一次用时，不知道要先去编码搭档装引擎。
 
@@ -14,9 +14,9 @@
 | 编号 | 决定 |
 |---|---|
 | D1 | 去掉 Agent 档案。引擎只来自编码搭档：托管安装，或 `PATH` 上检测到的 pi / omp / dsh（`EngineSetup::status`）。不再支持手填可执行文件、启动参数、配置目录和环境变量引用。 |
-| D2 | 默认 Agent 存成一个 `BackendKind`，放在 `thinkrail.db` 的 `model_prefs` 里，键为 `default_agent`。只有编码搭档的“设为默认”写它。 |
-| D3 | 聊天绑定改存到 `thinkrail.db` 的新表 `chat_bindings`。绑定只记后端和原生会话，不记启动路径；每次启动都按当时的检测结果找引擎。 |
-| D4 | 引擎使用自己的默认配置目录：pi `~/.pi/agent`，OMP `~/.omp/agent`，DSH `~/.dsh`。宿主仍只写每个聊天的辅助目录。OMP 的 `mcp.json` 照旧只增删 `thinkrail-` 开头的条目（04 §6.3）。 |
+| D2 | 默认 Agent 存成一个 `BackendKind`，放在 `autorail.db` 的 `model_prefs` 里，键为 `default_agent`。只有编码搭档的“设为默认”写它。 |
+| D3 | 聊天绑定改存到 `autorail.db` 的新表 `chat_bindings`。绑定只记后端和原生会话，不记启动路径；每次启动都按当时的检测结果找引擎。 |
+| D4 | 引擎使用自己的默认配置目录：pi `~/.pi/agent`，OMP `~/.omp/agent`，DSH `~/.dsh`。宿主仍只写每个聊天的辅助目录。OMP 的 `mcp.json` 照旧只增删 `autorail-` 开头的条目（04 §6.3）。 |
 | D5 | 新建项目时检查引擎和默认 Agent：一个引擎都没装，就引导去安装；装了但没有设默认（或默认的引擎已找不到），就引导去设为默认。新建聊天遇到同样情况，给出同样的引导。 |
 | D6 | 不迁移旧数据。这是新项目，`agent-profiles.json` 不再读取。数据库表结构只描述当前版本，不写升级步骤。 |
 
@@ -27,7 +27,7 @@
 | 默认 Agent | `ModelPrefService`（`model_prefs.default_agent`） | 只影响新聊天 |
 | 聊天绑定 | `ChatBindingService`（新 trait，`settings-store` 实现，表 `chat_bindings`） | 聊天创建时绑定后端，之后不再改 |
 | 引擎安装 | `EngineSetup`（检测结果，不持久化） | 托管安装在 `<data>/coding/`，系统安装在 `PATH` |
-| 引擎凭据、原生配置 | 引擎默认配置目录 | 宿主不读也不写，只合并 OMP `mcp.json` 中的 `thinkrail-` 条目 |
+| 引擎凭据、原生配置 | 引擎默认配置目录 | 宿主不读也不写，只合并 OMP `mcp.json` 中的 `autorail-` 条目 |
 | ~~档案、默认档案、档案版本~~ | 删除 | — |
 
 ## 4. 表结构

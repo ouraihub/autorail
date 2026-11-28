@@ -1,8 +1,8 @@
-use serde_json::{Value, json};
-use thinkrail_core::{
+use autorail_core::{
     ContentBlock, ErrorKind, Interaction, InteractionAnswer, InteractionKind, Role, SessionEvent,
     ThinkingLevel, ToolStatus,
 };
+use serde_json::{Value, json};
 
 use super::{
     dialogs::{UiRequest, cancel, ui_request, ui_response},
@@ -261,7 +261,7 @@ fn dialog_requests_map_to_interactions_and_answers_to_engine_replies() {
 #[test]
 fn model_switch_sends_set_model_then_the_level() {
     let frames: Vec<Value> = switch_commands(
-        "thinkrail-1a2b3c4d-am",
+        "autorail-1a2b3c4d-am",
         "claude-x",
         Some(ThinkingLevel::Xhigh),
     )
@@ -274,7 +274,7 @@ fn model_switch_sends_set_model_then_the_level() {
     assert_eq!(
         frames,
         [
-            json!({"type":"set_model","provider":"thinkrail-1a2b3c4d-am","modelId":"claude-x"}),
+            json!({"type":"set_model","provider":"autorail-1a2b3c4d-am","modelId":"claude-x"}),
             json!({"type":"set_thinking_level","level":"xhigh"}),
         ]
     );

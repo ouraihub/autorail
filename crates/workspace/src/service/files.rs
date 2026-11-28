@@ -2,7 +2,7 @@
 
 use std::fs::{self, File};
 
-use thinkrail_core::{DirEntry, EntryKind, Error, FileContent, IoContext, Result, WorkspaceId};
+use autorail_core::{DirEntry, EntryKind, Error, FileContent, IoContext, Result, WorkspaceId};
 
 use super::GitWorkspaceService;
 use crate::{

@@ -7,7 +7,7 @@
 
 use std::collections::BTreeSet;
 
-use thinkrail_core::{
+use autorail_core::{
     DiscoveredModel, ModelType, Protocol, ProviderModel, ThinkingLevel, merge_picked, model_group,
     model_hints, model_type,
 };

@@ -1,5 +1,5 @@
 //! The bounded read-back the log page uses (after AutoNote / Aether `tail`): the last 256 KiB of
-//! the newest `thinkrail-native.*.log`, at most 2000 lines. Each line is parsed with LumaKit's
+//! the newest `autorail-native.*.log`, at most 2000 lines. Each line is parsed with LumaKit's
 //! `parse_line`, the same contract `GrepFormat` writes, so the page never keeps its own parser.
 
 use std::{

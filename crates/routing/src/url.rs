@@ -1,7 +1,7 @@
 //! API address normalization, after Cherry `formatApiHost` / `withoutTrailingApiVersion`
 //! (agent-settings 04 §4.2).
 
-use thinkrail_core::Protocol;
+use autorail_core::Protocol;
 
 /// The base address an engine SDK is given for `protocol`.
 ///

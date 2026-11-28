@@ -1,6 +1,6 @@
-//! Domain types, service contracts and the error model shared by every ThinkRail Native crate.
+//! Domain types, service contracts and the error model shared by every AutoRail Native crate.
 //!
-//! This crate has no I/O and no UI: the service crates implement the traits, `thinkrail-native`
+//! This crate has no I/O and no UI: the service crates implement the traits, `autorail-native`
 //! consumes them through trait objects.
 
 mod agent;

@@ -1,6 +1,6 @@
 //! Turn lifecycle transitions, with spans owned until the actual settle or close boundary.
 
-use thinkrail_core::SessionError;
+use autorail_core::SessionError;
 
 use super::Projection;
 

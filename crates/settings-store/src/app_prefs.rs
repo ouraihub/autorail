@@ -1,6 +1,6 @@
 //! `AppPrefService`: host-side preferences in `app_prefs` (native-multi-agent 06 §4, 08).
 
-use thinkrail_core::{AppPrefService, AppPrefs, AppearancePrefs, LogLevel, Result};
+use autorail_core::{AppPrefService, AppPrefs, AppearancePrefs, LogLevel, Result};
 use tracing::debug;
 
 use crate::{

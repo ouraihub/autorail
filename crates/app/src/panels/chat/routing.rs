@@ -2,11 +2,11 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use gpui_kit::Context;
-use thinkrail_core::{
+use autorail_core::{
     AgentSession, ChatId, HostToolOptions, ModelChoice, ProjectId, RouteRequest, SessionPhase,
     ThinkingLevel, WorkspaceId,
 };
+use gpui_kit::Context;
 
 use super::{ChatPanel, engine::dispose_engine};
 use crate::state::run;
@@ -211,10 +211,7 @@ impl ChatPanel {
             return false;
         }
         if effort.is_some_and(|level| !choice.model.efforts.contains(&level)) {
-            self.report(
-                &thinkrail_core::Error::invalid("模型不支持指定推理强度"),
-                cx,
-            );
+            self.report(&autorail_core::Error::invalid("模型不支持指定推理强度"), cx);
             return false;
         }
         if !self.model_picker.begin_switch(&id) {

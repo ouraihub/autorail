@@ -6,8 +6,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use autorail_core::{CommandScope, CommandSource, SlashCommand};
 use serde_yaml_ng::Value as Yaml;
-use thinkrail_core::{CommandScope, CommandSource, SlashCommand};
 use tracing::{debug, warn};
 
 /// Skill commands for a chat in `cwd`, roots in DSH's priority order: the project's

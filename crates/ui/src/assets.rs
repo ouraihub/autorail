@@ -1,5 +1,5 @@
 //! The asset source the app registers: the component library's default icons plus the Lucide
-//! icons ThinkRail's own components use (selected at compile time, nothing downloaded).
+//! icons AutoRail's own components use (selected at compile time, nothing downloaded).
 
 use std::borrow::Cow;
 

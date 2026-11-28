@@ -4,6 +4,12 @@
 
 use std::path::PathBuf;
 
+use autorail_core::Readiness;
+use autorail_ui::{
+    AutorailTheme,
+    components::label,
+    metrics::{space, text},
+};
 use gpui_kit::{
     App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, PathPromptOptions,
     Render, Styled as _, Subscription, Window,
@@ -16,12 +22,6 @@ use gpui_kit::{
         switch::Switch,
     },
     px,
-};
-use thinkrail_core::Readiness;
-use thinkrail_ui::{
-    ThinkrailTheme,
-    components::label,
-    metrics::{space, text},
 };
 
 use crate::{
@@ -47,7 +47,7 @@ pub fn open(state: Entity<AppState>, window: &mut Window, cx: &mut App) {
                 cx.update(|cx| {
                     state.update(cx, |state, cx| {
                         state.report(
-                            &thinkrail_core::Error::external(
+                            &autorail_core::Error::external(
                                 "目录选择失败 [DIRECTORY_PICKER_FAILED]",
                             ),
                             cx,
@@ -107,11 +107,11 @@ fn confirm_init(state: Entity<AppState>, path: PathBuf, window: &mut Window, cx:
     });
 }
 
-/// Default location for new projects: `~/thinkrail` (original ThinkRail).
+/// Default location for new projects: `~/autorail` (original ThinkRail).
 fn default_parent() -> String {
     std::env::var_os("USERPROFILE")
         .or_else(|| std::env::var_os("HOME"))
-        .map(|home| PathBuf::from(home).join("thinkrail").display().to_string())
+        .map(|home| PathBuf::from(home).join("autorail").display().to_string())
         .unwrap_or_default()
 }
 
@@ -152,7 +152,7 @@ impl CreateForm {
                             this.error = Some("目录选择失败 [DIRECTORY_PICKER_FAILED]".into());
                             this.state.update(cx, |state, cx| {
                                 state.report(
-                                    &thinkrail_core::Error::external(
+                                    &autorail_core::Error::external(
                                         "目录选择失败 [DIRECTORY_PICKER_FAILED]",
                                     ),
                                     cx,
@@ -240,7 +240,7 @@ impl CreateForm {
 
 impl Render for CreateForm {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let r = ThinkrailTheme::global(cx).roles;
+        let r = AutorailTheme::global(cx).roles;
         let preview = self.target(cx).map_or_else(
             || s::CREATE_PATH_HINT.to_owned(),
             |p| p.display().to_string(),

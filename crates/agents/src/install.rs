@@ -9,11 +9,9 @@ use std::{
     process::Command,
 };
 
+use autorail_core::{BackendKind, EngineInstall, EngineSetup, EngineSource, Error, Launch, Result};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use thinkrail_core::{
-    BackendKind, EngineInstall, EngineSetup, EngineSource, Error, Launch, Result,
-};
 use tracing::{info, warn};
 
 /// A runtime archive: official URL, its SHA-256 and the executable inside it.

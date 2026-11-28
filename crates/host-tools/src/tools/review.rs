@@ -1,9 +1,9 @@
 //! `resolve_comment`: marking a review comment or a reviewer finding the model received as
 //! resolved.
 
+use autorail_core::{PlanScope, Result, ReviewId, ReviewState};
+use autorail_plan_review::verdict;
 use serde_json::Value;
-use thinkrail_core::{PlanScope, Result, ReviewId, ReviewState};
-use thinkrail_plan_review::verdict;
 
 use super::args::string;
 use super::{HostTools, Outcome, classify, refuse};

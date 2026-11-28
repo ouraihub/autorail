@@ -1,8 +1,8 @@
 //! The `todo_*` plan tools: listing, adding, updating, removing, promoting, writing and summarising.
 
+use autorail_core::{PlanItemId, PlanScope, PlanStatus, Result};
+use autorail_plan_review::plan_ops::{self, ItemPatch, NewItem, WriteGroup, WriteItem};
 use serde_json::Value;
-use thinkrail_core::{PlanItemId, PlanScope, PlanStatus, Result};
-use thinkrail_plan_review::plan_ops::{self, ItemPatch, NewItem, WriteGroup, WriteItem};
 
 use super::args::{field, optional_status, parse_status, string};
 use super::render::{
